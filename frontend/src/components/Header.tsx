@@ -7,7 +7,8 @@ import { FiBook, FiMenu, FiSearch, FiX } from "react-icons/fi";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "/", label: "最新研究" },
+  { href: "/", label: "每日論文" },
+  { href: "/research", label: "研究速報" },
   { href: "/discoveries", label: "新聞統整" },
   { href: "/topics", label: "全部主題" },
 ];

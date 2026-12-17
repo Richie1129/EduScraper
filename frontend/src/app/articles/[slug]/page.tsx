@@ -107,7 +107,7 @@ export default async function ArticlePage({ params }: Props) {
               {(article.tags ?? []).map((tag) => (
                 <Link
                   key={tag}
-                  href={`/?tag=${encodeURIComponent(tag)}`}
+                  href={`/research?tag=${encodeURIComponent(tag)}`}
                   className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:hover:bg-blue-500/20"
                 >
                   {tag}

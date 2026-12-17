@@ -93,6 +93,13 @@ deploy/deploy-vm.sh --env-only           # 只同步 app.env 與 compose 設定�
 - 手動觸發管線（在 VM 上，或 `ssh "$DEPLOY_HOST"`；連線資訊見未進版控的 `deploy/deploy.local.env`）：
   `docker exec eduscraper-app python -m pipeline.main --limit 20`（可加 `--sources arxiv` 只跑特定來源）
 
+### 每日論文精讀（首頁）
+
+- 首頁 `/` 是每日 arXiv 論文清單（技術 5 篇、科技教育 5 篇），舊的研究速報首頁搬到 `/research`，文章頁、新聞統整、電子報、RSS 與排程都不變
+- 資料在 `frontend/content/papers.json`，欄位見 `frontend/src/lib/papers.ts`；`read` 欄位非空代表有精讀頁
+- 精讀頁是獨立 HTML：`frontend/public/read/<arXiv ID>.html`，共用樣式 `frontend/public/read/site.css`；因 CSP 限制不可載入外部字型或腳本
+- 新增一天的論文：在 JSON 加入 10 筆、放上精讀頁，推上 main 即自動部署（不需資料庫）
+
 ## 架構說明
 
 ### 資料流

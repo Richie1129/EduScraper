@@ -72,7 +72,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     {item.tags.slice(0, 4).map((tag) => (
                       <Link
                         key={tag}
-                        href={`/?tag=${encodeURIComponent(tag)}`}
+                        href={`/research?tag=${encodeURIComponent(tag)}`}
                         className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:hover:bg-blue-500/20"
                       >
                         {tag}

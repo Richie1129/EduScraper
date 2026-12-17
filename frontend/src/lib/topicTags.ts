@@ -58,7 +58,7 @@ function fallbackTopicLabel(value: string): string {
 }
 
 export function getTopicHref(value: string): string {
-  return `/?tag=${encodeURIComponent(value)}`;
+  return `/research?tag=${encodeURIComponent(value)}`;
 }
 
 export function getTopicLabel(value: string): string {
