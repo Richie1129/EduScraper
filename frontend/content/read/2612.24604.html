@@ -1,0 +1,443 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆表格</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">技術 · 精讀 · 收錄 2026-12-16</div>
+<h1>只聽聲音、不看文字的語言模型，算力多 10 倍時該把錢花在哪？答案是模型大 5 倍、資料只多 2.2 倍，但語法和常識仍明顯輸給文字模型</h1>
+<p class="small">Adel Moumen（University of Cambridge 工程系，於 Apple 實習期間完成）、Eeshan Gunesh Dhekane、Dan Busbridge、Tatiana Likhomanenko、Zakaria Aldeneh、Jie Chi、Maureen de Seyssel（Apple）· arXiv:2612.24604v1 [cs.CL] · 2026-12-15 提交 · 預印本，未標示會議或期刊 · 正文 6 節、1 張主表、3 張主圖，附錄 A–L 另有 5 張表、9 張圖</p>
+<p>作者用 Mimi 這種「同時編碼說了什麼和怎麼說」的語音 token，從零訓練了 52 種大小與資料量組合、每組 3 個隨機種子的純語音語言模型。他們發現驗證損失（validation loss）能預測多數語言、說話者與聲學指標，損失本身遵守一條可外推的 scaling law：用較小算力擬合，預測沒看過的算力預算誤差 0.307%，一路外推到 7B 參數誤差 0.251%。最佳配置偏重加大模型（N* ∝ C<sup>0.70</sup>，D* ∝ C<sup>0.34</sup>）。和用同一批語料逐字稿訓練的文字模型相比，同算力下文字模型在三項語言測驗平均領先約 17.7 個百分點。</p>
+<p><b>但要打折：</b>只有一種 tokenizer、一種架構、只有英語對話語料，第一碼本權重固定為 10，所以 scaling law 是在這一組條件下成立。「語音需要多出幾個數量級的算力」靠的是只有 6 個點的文字模型和一條 R²=0.11 的語音擬合線，作者自己也說把差距歸因於模態只是假設。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="fit" aria-pressed="true">定律準不準</button>
+<button type="button" data-v="alloc" aria-pressed="false">算力該怎麼分</button>
+<button type="button" data-v="gap" aria-pressed="false">語音 vs 文字</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">擬合 R²</div><div class="big" id="m1">0.9972</div></div>
+<div><div class="small" id="m2l">留出預算誤差</div><div class="big" id="m2">0.307%</div></div>
+<div><div class="small" id="m3l">外推到 1B–7B 誤差</div><div class="big" id="m3">0.251%</div></div>
+</div>
+<p class="small" id="mnote">三個數字都是論文 §4.3、§4.4 與附錄 F 表 4 報告的平均相對誤差（MRE）。用 7 個算力預算擬合，留出 3×10<sup>20</sup> FLOPs 那一個預算來測。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>損失的 scaling law 預測力很強：留出預算誤差 0.307%，1B–7B 外推誤差 0.251% <span class="t">論文 §4.3、§4.4</span>。我用表 4 的係數加上附錄 D 的 FLOPs 公式重新求最佳配置，得到 N* 指數 0.709、D* 指數 0.343、D/N 斜率 −0.366，和論文的 0.70、0.34、−0.373 幾乎一樣 <span class="t c">從表算的</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>「驗證損失是可靠的代理指標」只對一部分能力成立。sStoryCloze 的 ρ 只有 −0.41，ARC-Easy 與 HellaSwag 停在 25% 機率水準，情緒一致性和 ProsAudit 詞彙題甚至隨損失下降而變差 <span class="t">論文 §4.2</span>。而且這個「損失」是第一碼本加權 10 倍的損失，這個權重本身就讓房間聲學一致性少了約 10 個百分點 <span class="t">論文附錄 C 表 3</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>「語音模型要多出幾個數量級的算力才追得上文字模型」是不是模態本身的代價。文字模型只有 6 個、資料量比固定，語音 sSC 擬合 R²=0.11 <span class="t">論文附錄 I 表 6</span>；sTC 的 83 倍我算得出來，sBLiMP 的 104 倍我用圖 3 的係數算不出來 <span class="t c">從表算的</span>。作者自己也說模態解釋是假設 <span class="t">論文 §6</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和每一張主要圖，看數字撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §4.3</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的表重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">本頁依 PDF 版 v1 精讀，出處用章節編號（§）與表、圖編號標示。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、各節標題、結論與限制</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">實證型的 scaling law 研究。做大規模訓練實驗、擬合參數化定律、再訓練更大的模型驗證外推，最後和配對的文字模型比較 <span class="t">論文 §1、§3</span>。</td></tr>
+<tr><td data-l="5C">背景 Context</td><td data-l="答案">接在文字 LM 的 Kaplan 2020、Chinchilla（Hoffmann 2022）之後；語音這邊接 GSLM（Lakhotia 2021）、Mimi（Défossez 2024），並回應 Cuervo &amp; Marxer 2024「語音模型語言能力成長比文字慢」的結論 <span class="t">論文 §1、§5</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">關鍵假設有三個：Mimi token 能代表語音的所有面向；一套固定架構與超參數轉移（µP、CompleteP）在 40M 到 7B 都接近最佳；第一碼本權重 10 不會改變 scaling 的形狀。前兩個有合理依據，第三個沒有被測過 <span class="t g">推論</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 驗證損失能追蹤 33 項指標中的多數；(2) 一條耦合式 scaling law，最佳配置偏重加大模型；(3) 外推到 7B 仍準；(4) 和同語料文字模型比，語言能力成長軌跡不同 <span class="t">論文 §1</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">整體清楚，附錄把 FLOPs 公式、超參數、擬合係數都寫出來，可重算。但 D 有時叫 token、有時叫 frame，種子之間的變異沒有給數字（見「對不上的地方」）。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>想用 scaling law 規劃算力的人；做語音對話系統、口說評量、課堂語音分析，想知道「純語音模型能學到多少語言知識」的人。學習科學裡做口語互動或語音家教的研究者，可以從第二輪的圖 1 和圖 3 讀出：只靠聲音訓練的模型，事實知識幾乎是零。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>只想知道「哪個語音模型最好用」的人。這篇不做對話後訓練，也不比聽寫或語音辨識，模型沒有公開，作者說明沒有用在任何產品 <span class="t">論文 Research Scope</span>。</p></div>
+</div>
+<h3>8 個術語</h3>
+<dl class="gloss">
+<dt>Mimi 與 RVQ 碼本</dt><dd>Mimi 是一種語音 tokenizer，每秒 12.5 個 frame，用殘差向量量化（RVQ）把一個 frame 拆成多層碼本，每層 2048 個代碼。第 1 層經過語意蒸餾，偏向「說了什麼」；第 2 層以後偏向「誰在說、怎麼說、在什麼環境」。本篇只用前 8 層。</dd>
+<dt>延遲碼本模式</dt><dd>delayed codebook pattern。第 q 層往後挪 q−1 步，讓模型預測細層時已經看過同一 frame 的粗層，一個 frame 只需要一步 transformer。</dd>
+<dt>第一碼本權重 w₁</dt><dd>訓練損失是 8 層交叉熵的加權平均，本篇把第 1 層權重設為 10、其他為 1（論文記為 CW10）。這個「損失」就是整篇 scaling law 的縱軸。</dd>
+<dt>IsoFLOP</dt><dd>固定總算力 C，掃過不同的「模型大小 N × 資料量 D」組合，找出損失最低的那一點。換 8 個算力預算重複，就能看最佳 N、D 怎麼隨 C 成長。</dd>
+<dt>N 與 D</dt><dd>N 是不含嵌入層的骨幹參數量，N=12Ld²；D 是訓練時看過的序列位置數，對語音而言是 Mimi 的 frame 步數，一個 frame 含 8 個 token。</dd>
+<dt>µP 與 CompleteP</dt><dd>讓超參數能從小模型直接轉移到大模型的參數化方法，µP 處理寬度、CompleteP 處理深度。本篇只在 40M 的小模型上調一次學習率，之後所有大小沿用。</dd>
+<dt>耦合式 scaling law（Skaling）</dt><dd>L̂=(A/N<sup>α</sup>+B/D<sup>β</sup>)<sup>k</sup>+E。比 Chinchilla 的加法式多一個指數 k，讓模型大小和資料量的影響不是單純相加。E 是語音 token 無法再降的熵。</dd>
+<dt>MRE 與 Spearman ρ</dt><dd>MRE 是預測損失和實際損失相差的平均百分比。Spearman ρ 是等級相關，本篇用它看「損失越低、某指標是否越好」。正負號要看指標方向：準確率要負的 ρ 才是好事，錯誤率或距離要正的 ρ 才是好事。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆表格：每張表、每張圖到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 1.5 小時</span><span><b>只讀</b> §3 實驗設定、§4 結果、附錄 B–L</span><span><b>做法</b> 能重算的就重算，寫下每張表與圖證明與沒證明的事</span></div>
+
+<h3>方法：一種 tokenizer、一種架構、52 組配置各跑 3 個種子</h3>
+<p>語料是約 700 萬小時的英語對話語音，來自授權與公開來源；驗證損失在 LibriHeavy test-clean-large 上算 <span class="t">論文 §3.3</span>。模型是從零訓練的 decoder-only transformer，寬度固定為 d=64L、每個 attention head 128 維，AdamW、cosine 學習率、每步 524,288 個位置、資料不重複 <span class="t">論文 §3.1、附錄 B</span>。</p>
+<div class="o"><div class="en">“we fix one representative tokeniser and transformer architecture across all runs to isolate the effect of scale.”</div><div class="zh">我們在所有實驗中固定一種具代表性的 tokenizer 與 transformer 架構，以分離出規模本身的效果。</div><div class="small">論文 §3.1</div></div>
+<p>8 個算力預算從 1.8×10<sup>18</sup> 到 3×10<sup>20</sup> FLOPs，約 50 種配置（附錄圖 6 註明是 52 種），每種跑 3 個種子（1337、1338、1339），合計超過 150 次訓練，模型 40M 到 3B <span class="t">論文 §3.2</span>。52×3=156，和「超過 150 次」一致 <span class="t c">從表算的</span>。</p>
+<div class="o"><div class="en">“all runs inherit hyperparameters zero-shot from a single base proxy.”</div><div class="zh">所有實驗都直接沿用同一個基準小模型調出的超參數，不再另外調整。</div><div class="small">論文 §3.1：基準模型 40M、4 層，訓練 10k 步，選出 η₀=0.5、λ₀=6×10⁻³、β₂=0.95。</div></div>
+<p>這樣做的好處是乾淨：不會有「大模型調得比較好」的干擾。代價是所有結論都綁在這一組選擇上，換 tokenizer、換語言或換第一碼本權重，曲線可能不一樣 <span class="t g">推論</span>。作者在 §6 也把這點列為限制 <span class="t">論文 §6</span>。</p>
+
+<h3>表 1：從零訓練的純語音模型，和「先用文字模型初始化」的對手比</h3>
+<table><thead><tr><th>模型</th><th class="num">N</th><th class="num">D</th><th class="num">sBLiMP</th><th class="num">sWUGGY</th><th class="num">sSC</th><th class="num">sTC</th><th class="num">SALMon</th></tr></thead><tbody>
+<tr><th>Spirit LM Base（語音＋文字）</th><td class="num">7B</td><td class="num">~175B</td><td class="num">58.5</td><td class="num">66.8</td><td class="num">61.0</td><td class="num">82.9</td><td class="num">56.7</td></tr>
+<tr><th>Spirit LM Expressive（語音＋文字）</th><td class="num">7B</td><td class="num">~175B</td><td class="num">54.6</td><td class="num">64.7</td><td class="num">56.9</td><td class="num">75.4</td><td class="num">65.7</td></tr>
+<tr><th>Llama-Mimi-8B（文字初始化）</th><td class="num">8B</td><td class="num">~26.2B</td><td class="num">58.0</td><td class="num">67.7</td><td class="num">50.7</td><td class="num">67.6</td><td class="num hl">73.4</td></tr>
+<tr><th>Flow-SLM-1B（文字初始化）</th><td class="num">1B</td><td class="num">~2B</td><td class="num">60.1</td><td class="num">69.9</td><td class="num">51.1</td><td class="num">68.2</td><td class="num">67.8</td></tr>
+<tr><th>Flow-SLM-1B-Ext（文字初始化）</th><td class="num">1B</td><td class="num">~2.9B</td><td class="num">61.3</td><td class="num hl">70.7</td><td class="num">51.8</td><td class="num">70.9</td><td class="num">67.2</td></tr>
+<tr><th>本篇 IsoFLOP 最佳（3×10<sup>20</sup>）</th><td class="num">1.61B</td><td class="num">28.1B</td><td class="num">60.9</td><td class="num">67.3</td><td class="num">54.9</td><td class="num">70.0</td><td class="num">70.4</td></tr>
+<tr><th>本篇 1B</th><td class="num">1.1B</td><td class="num">13B</td><td class="num">59.0</td><td class="num">67.2</td><td class="num">53.8</td><td class="num">69.7</td><td class="num">69.7</td></tr>
+<tr><th>本篇 3B</th><td class="num">3.2B</td><td class="num">23B</td><td class="num">61.5</td><td class="num">67.6</td><td class="num hl2">55.4</td><td class="num">69.5</td><td class="num">69.9</td></tr>
+<tr><th>本篇 5B</th><td class="num">4.8B</td><td class="num">32.6B</td><td class="num hl2">62.7</td><td class="num">68.1</td><td class="num">55.0</td><td class="num">70.9</td><td class="num">70.4</td></tr>
+<tr><th>本篇 7B</th><td class="num">7B</td><td class="num">36.4B</td><td class="num">62.5</td><td class="num">68.7</td><td class="num">54.4</td><td class="num hl2">72.8</td><td class="num">71.7</td></tr>
+</tbody></table>
+<p class="small">論文 §4.1 表 1，準確率 %，機率水準 50%。藍底是純語音模型（不含 Spirit LM）中各欄最高，橘底是對手領先的欄位；這是我依表中數字標的。</p>
+<p><b>這張表證明了什麼：</b>從零訓練、沒有任何文字監督的純語音模型，已經能和「用文字模型初始化」的對手打平或小勝。7B 比 Llama-Mimi-8B 在 sBLiMP、sSC、sTC 高 4.5、3.7、5.2 個百分點 <span class="t c">從表算的</span>，對應論文 §4.4 說的「在語法與常識上高 3.7–5.2 個百分點」<span class="t">論文 §4.4</span>。</p>
+<div class="o"><div class="en">“confirming a competitive baseline aligned with expected unified-token performance”</div><div class="zh">這確認了一個有競爭力的基準，表現符合統一 token 模型的預期水準。</div><div class="small">論文 §4.1</div></div>
+<p><b>沒證明什麼：</b>Llama-Mimi-8B 在 SALMon 仍領先 1.7 個百分點，Flow-SLM 在 sWUGGY 領先 <span class="t c">從表算的</span>。同時，這些對手的訓練資料、資料單位（frame 或 token）都不同，D 欄不能直接比。sBLiMP、sSC、sTC 是作者用 Kokoro 語音重新合成的版本 <span class="t">論文 §3.4</span>，對手的數字是在同一批音檔上重測，還是引用原論文，我在正文沒讀到明確說明 <span class="t q">還不確定</span>。另外，Spirit LM 在 sSC、sTC 明顯較高（61.0、82.9），顯示加入文字仍是提升語意與常識最直接的辦法 <span class="t g">推論</span>。</p>
+
+<h3>圖 1：驗證損失越低，哪些能力跟著變好？</h3>
+<p>圖 1 把 52 種配置（每點是 3 個種子平均）的 12 項代表指標畫成「指標 vs 驗證損失」散點圖，標上 Spearman ρ；完整 33 項在附錄圖 6 <span class="t">論文 §4.2</span>。論文沒有把圖上的資料點列成表，這裡只把圖上標註的 ρ 重畫出來：</p>
+<div class="duo">
+<div class="bars">
+<div class="bar"><span>sBLiMP 語法</span><div class="tr"><div class="f" style="width:98%"></div></div><span class="v">−0.98</span></div>
+<div class="bar"><span>AudioBox 音質</span><div class="tr"><div class="f" style="width:97%"></div></div><span class="v">−0.97</span></div>
+<div class="bar"><span>SALMon 房間</span><div class="tr"><div class="f" style="width:95%"></div></div><span class="v">−0.95</span></div>
+<div class="bar"><span>SBERT 語意</span><div class="tr"><div class="f" style="width:92%"></div></div><span class="v">−0.92</span></div>
+<div class="bar"><span>pJSD 1-gram</span><div class="tr"><div class="f" style="width:88%"></div></div><span class="v">+0.88</span></div>
+<div class="bar"><span>sTopicCloze</span><div class="tr"><div class="f" style="width:85%"></div></div><span class="v">−0.85</span></div>
+<div class="bar"><span>WavLM 說話者</span><div class="tr"><div class="f" style="width:77%"></div></div><span class="v">−0.77</span></div>
+<div class="bar"><span>FAD 音訊距離</span><div class="tr"><div class="f" style="width:76%"></div></div><span class="v">+0.76</span></div>
+<div class="bar"><span>GenPPL</span><div class="tr"><div class="f" style="width:73%"></div></div><span class="v">+0.73</span></div>
+<div class="bar"><span>sStoryCloze</span><div class="tr"><div class="f" style="width:41%"></div></div><span class="v">−0.41</span></div>
+<div class="bar me"><span>情緒對齊</span><div class="tr"><div class="f" style="width:74%"></div></div><span class="v">−0.74</span></div>
+<div class="bar me"><span>ProsAudit 詞彙</span><div class="tr"><div class="f" style="width:93%"></div></div><span class="v">+0.93</span></div>
+</div>
+<div>
+<p class="small">論文 §4.2 圖 1 標註的 Spearman ρ；條長是 |ρ|。灰色是「損失越低越好」而且方向正確的指標；橘色兩項要小心：情緒對齊雖然方向對，但只從 46% 升到 49%，仍在 50% 機率水準附近；ProsAudit 詞彙的 +0.93 代表準確率隨損失下降而<b>下降</b>（77.5% → 74.0%）。</p>
+<p class="small">讀 ρ 的方法：準確率、相似度類指標，ρ 為負表示損失越低越好；pJSD、GenPPL、FAD 這類「越低越好」的指標，ρ 為正才是好事。</p>
+</div>
+</div>
+<p><b>這張圖證明了什麼：</b>對語法（sBLiMP）、詞彙（sWUGGY ρ=−0.93）、說話者一致性（SALMon 說話者與性別 ρ=−0.94）、音質（AudioBox ρ=−0.97）這些能力，壓低驗證損失幾乎就等於提升能力 <span class="t">論文 §4.2</span>。所以後面拿損失做 scaling law 的縱軸，有實際意義。</p>
+<p><b>沒證明什麼：</b>三類能力不跟著損失走 <span class="t">論文 §4.2</span>：</p>
+<ul>
+<li>早早飽和：ProsAudit 在最小預算 1.8×10<sup>18</sup> FLOPs 就已經飽和，詞彙題 77.5% 甚至高於人類的 60.4%。</li>
+<li>反方向漂移：ProsAudit 詞彙從 77.5% 降到 74.0%（ρ=+0.93），SALMon 情緒一致性從 74% 降到 69%（ρ=+0.88）。作者推測更強的模型可能對刺激材料裡的人工痕跡（剪接的停頓、合成的轉接）更敏感。</li>
+<li>幾乎不動：ARC-Easy、MS-ARC-Easy、HellaSwag 停在 25% 機率水準；兩個「語意與聲學對齊」題都在 50% 附近。</li>
+</ul>
+<div class="o"><div class="en">“remain flat near the 25% chance floor, underscoring the difficulty of extracting factual knowledge from speech alone at these scales”</div><div class="zh">（這些題目）一直停在 25% 的機率水準附近，凸顯在這些規模下，只靠語音很難學到事實知識。</div><div class="small">論文 §4.2</div></div>
+<p>情緒一致性的反向漂移有另一種可能解釋：訓練時把第一碼本（偏語意）加權 10 倍，而附錄 C 表 3 顯示這個權重本身就會讓情緒一致性下降 5.19 個百分點 <span class="t">論文附錄 C</span>。模型越會壓低這個加權損失，越可能把容量讓給第一碼本 <span class="t g">推論</span>。論文沒有用不同訓練權重重跑 scaling 來排除這個解釋 <span class="t q">還不確定</span>。</p>
+
+<h3>圖 2：IsoFLOP 曲線，算力越多最佳模型越大</h3>
+<p>圖 2 的 (a)(b) 是 8 個預算各自的「損失 vs N」「損失 vs D」U 型曲線，星號是每條曲線的最低點；(c) 是最佳 D/N 隨算力下降，斜率 −0.373 <span class="t">論文 §4.3 圖 2</span>。圖上的資料點論文沒有列成表，所以我改用表 4 的擬合係數，沿著論文的架構規則（d=64L）和附錄 D 的 FLOPs 公式，自己求出每個預算的最佳配置：</p>
+<table><thead><tr><th>算力 C（FLOPs）</th><th class="num">最佳層數 L*</th><th class="num">N*</th><th class="num">D*（frame）</th><th class="num">D*/N*</th><th class="num">預測最低損失</th></tr></thead><tbody>
+<tr><th>1.8×10<sup>18</sup></th><td class="num">10.8</td><td class="num">61M</td><td class="num">3.43B</td><td class="num">56.1</td><td class="num">3.664</td></tr>
+<tr><th>9×10<sup>18</sup></th><td class="num">15.8</td><td class="num">194M</td><td class="num">6.17B</td><td class="num">31.8</td><td class="num">3.493</td></tr>
+<tr><th>3×10<sup>19</sup></th><td class="num">21.0</td><td class="num">455M</td><td class="num">9.34B</td><td class="num">20.5</td><td class="num">3.383</td></tr>
+<tr><th>9×10<sup>19</sup></th><td class="num">27.2</td><td class="num">988M</td><td class="num">13.5B</td><td class="num">13.6</td><td class="num">3.292</td></tr>
+<tr><th>1.8×10<sup>20</sup></th><td class="num">32.0</td><td class="num">1.61B</td><td class="num">16.9B</td><td class="num">10.5</td><td class="num">3.240</td></tr>
+<tr><th>3×10<sup>20</sup></th><td class="num hl">36.0</td><td class="num hl">2.30B</td><td class="num hl">19.9B</td><td class="num">8.7</td><td class="num">3.203</td></tr>
+<tr><th>1.5×10<sup>21</sup></th><td class="num">52.4</td><td class="num">7.09B</td><td class="num">33.3B</td><td class="num">4.7</td><td class="num">3.097</td></tr>
+</tbody></table>
+<p class="small">全部是我用表 4 的 Skaling 係數重算 <span class="t c">從表算的</span>。層數當成連續變數；輸出層用 Q·K·h，假設 K 不補齊（K=2048），論文寫有補齊但沒給數字。</p>
+<div class="eq"><code>f(L) = 6(N + N<sub>out</sub>) + 6·L·h·T，N = 12·L·h²，h = 64L，N<sub>out</sub> = 8·2048·h，T = 2048<br>對每個 C：在 D = C / f(L) 的限制下，求 L̂(N, D) = (A/N<sup>α</sup> + B/D<sup>β</sup>)<sup>k</sup> + E 的最小值<br>對 8 個預算做 log–log 迴歸：N* ∝ C<sup>0.709</sup>，D* ∝ C<sup>0.343</sup>，(D/N)* ∝ C<sup>−0.366</sup></code>
+<p class="small">論文報告 0.70、0.34、−0.373 <span class="t">論文 §4.3</span>，我的結果相差不到 0.01 <span class="t c">從表算的</span>。D* 範圍 3.43B–19.9B 也和論文 §3.2 寫的「最佳資料量 3.5B–20.3B」相符。</p></div>
+<p><b>這張圖證明了什麼：</b>每多 10 倍算力，最佳模型大約變成 5.0 倍（10<sup>0.70</sup>=5.01），資料只多 2.2 倍（10<sup>0.34</sup>=2.19）<span class="t c">從表算的</span>。文字 LM 的 Chinchilla 結果是兩者大約各 3.16 倍 <span class="t">論文 §4.3</span>。所以語音模型要把預算優先花在加大模型。</p>
+<p><b>沒證明什麼：</b>兩點。第一，0.70 + 0.34 = 1.04，不等於 1；如果算力只是 6ND，兩個指數相加必須是 1。我用純 6ND 重算，得到 0.693 與 0.307 <span class="t c">從表算的</span>。差別來自附錄 D 的 FLOPs 公式把輸出層與 attention 也算進去，小模型時這兩項占比大。論文沒有解釋這個差 <span class="t g">推論</span>。第二，3×10<sup>20</sup> 預算實際最好的是 1.61B／28.1B（表 1），但定律預測最佳在 2.30B／19.9B 附近；兩者的預測損失只差 0.14% <span class="t c">從表算的</span>，代表最低點附近很平，確切的最佳配置沒有指數看起來那麼確定 <span class="t g">推論</span>。</p>
+
+<h3>表 4 與圖 4：兩種 scaling law 都擬合得很好，但外推到 7B 會差 1.6%</h3>
+<table><thead><tr><th>定律形式</th><th class="num">E</th><th class="num">A</th><th class="num">α</th><th class="num">B</th><th class="num">β</th><th class="num">k</th><th class="num">R²</th><th class="num">訓練 MRE</th><th class="num">留出 MRE</th></tr></thead><tbody>
+<tr><th>Skaling（耦合式）</th><td class="num">2.312</td><td class="num">915.31</td><td class="num">0.3507</td><td class="num">3.156×10<sup>7</sup></td><td class="num">0.7923</td><td class="num">0.3176</td><td class="num hl2">0.9972</td><td class="num hl2">0.163%</td><td class="num hl2">0.307%</td></tr>
+<tr><th>Chinchilla（加法式，k=1）</th><td class="num">2.8604</td><td class="num">22.51</td><td class="num">0.2077</td><td class="num">3.306×10<sup>4</sup></td><td class="num">0.5325</td><td class="num">1</td><td class="num">0.9872</td><td class="num">0.349%</td><td class="num">0.529%</td></tr>
+</tbody></table>
+<p class="small">論文附錄 F 表 4。擬合用 Huber 損失（δ=10⁻³）在 log 殘差上，L-BFGS-B 多起點；用 C ≤ 1.8×10<sup>20</sup> 的 45 組配置擬合，留出 3×10<sup>20</sup> 的 7 組 <span class="t">論文 §4.3、附錄 F</span>。45+7=52，和圖 6 的配置數一致 <span class="t c">從表算的</span>。</p>
+<div class="eq"><code>L̂(N, D) = (A / N<sup>α</sup> + B / D<sup>β</sup>)<sup>k</sup> + E　　（論文式 2）<br>MRE = (1/M) Σ |L̂<sub>i</sub> − L<sub>i</sub>| / L<sub>i</sub></code></div>
+<p>論文只給 1B–7B 的平均誤差 0.251%，沒有逐一列出觀測損失 <span class="t">論文 §4.4</span>。我把表 2 的 N 和表 1 的 D 代進兩條定律，得到預測值：</p>
+<table><thead><tr><th>模型</th><th class="num">N（骨幹）</th><th class="num">D（frame）</th><th class="num">Skaling 預測</th><th class="num">Chinchilla 預測</th><th class="num">兩者差</th></tr></thead><tbody>
+<tr><th>1B</th><td class="num">1.079B</td><td class="num">13B</td><td class="num">3.289</td><td class="num">3.296</td><td class="num">0.2%</td></tr>
+<tr><th>3B</th><td class="num">3.146B</td><td class="num">23B</td><td class="num">3.172</td><td class="num">3.201</td><td class="num">0.9%</td></tr>
+<tr><th>5B</th><td class="num">4.784B</td><td class="num">32.6B</td><td class="num">3.123</td><td class="num">3.164</td><td class="num">1.3%</td></tr>
+<tr><th>7B</th><td class="num">6.911B</td><td class="num">36.4B</td><td class="num hl2">3.093</td><td class="num hl">3.143</td><td class="num hl">1.6%</td></tr>
+</tbody></table>
+<p class="small">全部是我代公式算的 <span class="t c">從表算的</span>；觀測值論文沒列，只能從圖 4a 看出所有點都落在 ±1% 以內 <span class="t">論文附錄 F 圖 4</span>。</p>
+<p><b>這張表證明了什麼：</b>兩條定律在訓練範圍內都很準（MRE 0.163% vs 0.349%），但往外推就分開了：到 7B 時差 1.6%，是論文報告外推誤差（0.25%）的 6 倍多 <span class="t c">從表算的</span>。換句話說，外推實驗真正檢驗的是「定律形式選對了沒」，而實驗結果支持耦合式 <span class="t g">推論</span>。</p>
+<div class="o"><div class="en">“Achieved validation losses across 1B–7B spoken LMs match our extrapolated predictions within 0.25% mean relative error”</div><div class="zh">1B 到 7B 純語音模型實際達到的驗證損失，與我們外推的預測值平均相對誤差在 0.25% 以內。</div><div class="small">論文 §4.4</div></div>
+<p><b>沒證明什麼：</b>外推只有 4 個點，沒有逐點數值，也沒有種子間的標準差，所以看不出 0.25% 是不是落在重跑的隨機變異之內 <span class="t q">還不確定</span>。</p>
+
+<h3>表 2：1B–7B 四個「照定律配置」的模型</h3>
+<table><thead><tr><th>模型</th><th class="num">層數 L</th><th class="num">寬度 d</th><th class="num">heads</th><th class="num">骨幹 N</th><th class="num">總參數</th><th class="num">D（表 1）</th><th class="num">我算的 C</th><th class="num">D/N</th></tr></thead><tbody>
+<tr><th>1B</th><td class="num">28</td><td class="num">1792</td><td class="num">14</td><td class="num">1.079B</td><td class="num">1.139B</td><td class="num">13B</td><td class="num">9.5×10<sup>19</sup></td><td class="num">12.0</td></tr>
+<tr><th>3B</th><td class="num">40</td><td class="num">2560</td><td class="num">20</td><td class="num">3.146B</td><td class="num">3.231B</td><td class="num">23B</td><td class="num">4.7×10<sup>20</sup></td><td class="num">7.3</td></tr>
+<tr><th>5B</th><td class="num">46</td><td class="num">2944</td><td class="num">23</td><td class="num">4.784B</td><td class="num">4.882B</td><td class="num">32.6B</td><td class="num">1.0×10<sup>21</sup></td><td class="num">6.8</td></tr>
+<tr><th>7B</th><td class="num">52</td><td class="num">3328</td><td class="num">26</td><td class="num">6.911B</td><td class="num">7.022B</td><td class="num">36.4B</td><td class="num">1.6×10<sup>21</sup></td><td class="num">5.3</td></tr>
+</tbody></table>
+<p class="small">前 6 欄是論文附錄 B 表 2；後兩欄我用附錄 D 公式重算 <span class="t c">從表算的</span>。N=12Ld² 每一列都對得上，例如 12×52×3328² = 6.911B。</p>
+<p><b>這張表證明了什麼：</b>7B 的算力我算出 1.6×10<sup>21</sup>，和論文說的「約 1.5×10<sup>21</sup> FLOPs」相符 <span class="t c">從表算的</span>。D/N 從 12 降到 5.3，比 Chinchilla 文字模型常用的約 20 小很多，正是「偏重模型」的直接體現 <span class="t g">推論</span>。另一個量感：700 萬小時語料約 3.15×10<sup>11</sup> 個 frame，7B 只看了其中 11.6% <span class="t c">從表算的</span>，所以「資料不重複」這個條件在本篇沒有壓力 <span class="t g">推論</span>。</p>
+
+<h3>圖 5：放大到 7B，多數指標變好，但不是每一項都單調</h3>
+<div class="bars">
+<div class="bar"><span>sBLiMP 語法</span><div class="tr"><div class="f" style="width:70%"></div></div><span class="v">+3.5</span></div>
+<div class="bar"><span>sTC 主題常識</span><div class="tr"><div class="f" style="width:62%"></div></div><span class="v">+3.1</span></div>
+<div class="bar"><span>SALMon</span><div class="tr"><div class="f" style="width:40%"></div></div><span class="v">+2.0</span></div>
+<div class="bar"><span>sWUGGY 詞彙</span><div class="tr"><div class="f" style="width:30%"></div></div><span class="v">+1.5</span></div>
+<div class="bar me"><span>sSC 故事常識</span><div class="tr"><div class="f" style="width:12%"></div></div><span class="v">+0.6</span></div>
+</div>
+<p class="small">7B 減 1B 的百分點差，用表 1 算 <span class="t c">從表算的</span>。算力相差約 16.9 倍（9.5×10<sup>19</sup> → 1.6×10<sup>21</sup>）。</p>
+<p><b>這張圖證明了什麼：</b>7B 在五項都比 1B 好，連續生成指標（SBERT、GenPPL、FAD、AudioBox）也穩定進步 <span class="t">論文 §4.4、附錄 G</span>。</p>
+<div class="o"><div class="en">“Individual tasks nevertheless exhibit different scaling trends.”</div><div class="zh">不過，個別任務呈現不同的擴展趨勢。</div><div class="small">論文附錄 G</div></div>
+<p><b>沒證明什麼：</b>語法在 5B 最高（62.7 vs 7B 的 62.5），故事常識在 3B 最高（55.4）<span class="t">論文 §4.4</span>。損失一直在降，但 sSC 從 3B 到 7B 掉了 1.0 個百分點，和圖 1 裡 sSC 只有 ρ=−0.41 一致：故事常識幾乎不靠規模 <span class="t g">推論</span>。因為沒有標準差，0.2 到 1.0 個百分點的倒退是不是雜訊，無法判斷 <span class="t q">還不確定</span>。</p>
+
+<h3>圖 3 與表 6：同一批語料，語音模型和文字模型的語言能力差多少</h3>
+<p>作者用同一批對話語料的逐字稿，從零訓練 6 個文字模型（85M–1.61B），架構與參數化相同，再拿 sBLiMP、sSC、sTC、ARC-Easy 的文字版來測 <span class="t">論文 §4.5、附錄 H</span>。這樣比起過去「語音模型用有聲書、文字模型用 The Pile」的比較公平。</p>
+<table><thead><tr><th>任務</th><th class="num">文字 γ（R²）</th><th class="num">語音 γ（R²）</th><th class="num">文字 @1.7×10<sup>18</sup></th><th class="num">語音 @1.7×10<sup>18</sup></th><th class="num">文字 @3×10<sup>20</sup></th><th class="num">語音 @3×10<sup>20</sup></th></tr></thead><tbody>
+<tr><th>sBLiMP</th><td class="num">0.011（0.69）</td><td class="num">0.020（0.98）</td><td class="num">73.3</td><td class="num">53.9</td><td class="num">77.6</td><td class="num">59.8</td></tr>
+<tr><th>sTopicCloze</th><td class="num">0.023（0.91）</td><td class="num">0.012（0.78）</td><td class="num">85.1</td><td class="num">67.4</td><td class="num">95.8</td><td class="num">71.7</td></tr>
+<tr><th>sStoryCloze</th><td class="num">0.039（0.99）</td><td class="num hl">0.002（0.11）</td><td class="num">56.0</td><td class="num">53.0</td><td class="num">68.6</td><td class="num">53.5</td></tr>
+<tr><th>ARC-Easy</th><td class="num">0.059（0.96）</td><td class="num hl">−0.008（0.75）</td><td class="num">30.3</td><td class="num">27.4</td><td class="num">41.2</td><td class="num">26.3</td></tr>
+</tbody></table>
+<p class="small">γ 與 R² 是論文附錄 I 表 6；四個準確率欄是我用圖 3 標註的擬合式 A·C<sup>γ</sup> 代入算的 <span class="t c">從表算的</span>，例如 sBLiMP 文字 46.2×(3×10<sup>20</sup>)<sup>0.011</sup> ≈ 77.6。論文報告文字 ARC-Easy 從 31.4% 升到 41.6%，語音停在 26–27% <span class="t">論文 §4.5</span>，和我代式子的結果接近。</p>
+<div class="bars">
+<div class="bar"><span>sTC 差距</span><div class="tr"><div class="f" style="width:23%"></div></div><span class="v">約 23</span></div>
+<div class="bar"><span>sBLiMP 差距</span><div class="tr"><div class="f" style="width:20%"></div></div><span class="v">約 20</span></div>
+<div class="bar"><span>sSC 差距</span><div class="tr"><div class="f" style="width:10%"></div></div><span class="v">約 10</span></div>
+<div class="bar me"><span>三項平均</span><div class="tr"><div class="f" style="width:17.7%"></div></div><span class="v">17.7</span></div>
+</div>
+<p class="small">同算力下文字模型領先的百分點，論文 §4.5。(20+10+23)/3 = 17.67 <span class="t c">從表算的</span>。</p>
+<div class="eq"><code>要讓語音得到「文字算力多 10 倍」的同等進步，語音算力要乘上 10<sup>r</sup>，r = γ<sub>text</sub> / γ<sub>speech</sub><br>sTC：r = 0.023 / 0.012 = 1.917，10<sup>1.917</sup> ≈ 82.5 倍（論文：約 83 倍）<br>sBLiMP：論文說要在 3×10<sup>20</sup> 之外再多約 104 倍算力才補得上差距，我用圖 3 的係數試了三種算法，都得不到 104</code>
+<p class="small">sTC 的 83 倍我重算一致 <span class="t c">從表算的</span>。sBLiMP 我試過：語音曲線追到文字在 3×10<sup>20</sup> 的水準需要約 4.5×10<sup>5</sup> 倍；兩條曲線相交在 10<sup>33</sup> FLOPs；10<sup>1/r</sup> 只有 66 倍。104 倍怎麼來的，論文沒寫算式 <span class="t q">還不確定</span>。</p></div>
+<p><b>這張圖證明了什麼：</b>在同一批語料下，最小的文字模型（85M、1.7×10<sup>18</sup> FLOPs）就已經贏過 3×10<sup>20</sup> 的語音模型 <span class="t">論文 §4.5</span>。這不能只用「語音每個字需要更多 token」解釋：語音每秒 12.5 個 frame、文字約每秒 4 個子詞，相差約 3.1 倍；28.1B 個 frame 約等於 9B 個文字 token，仍然輸給只看 1.29B 個 token 的文字模型 <span class="t">論文 §4.5</span>，算式 12.5/4=3.125、28.1/3.125≈9.0 <span class="t c">從表算的</span>。</p>
+<div class="o"><div class="en">“speech-only pre-training fails to surface at these scales”</div><div class="zh">（語料裡可萃取的事實訊號）在這些規模下，純語音預訓練沒能把它學出來。</div><div class="small">論文 §4.5</div></div>
+<p><b>沒證明什麼：</b>文字模型沒有做 IsoFLOP，而是固定 D/N≈15.13 只訓練 6 個 <span class="t">論文附錄 H</span>；文字 sBLiMP 擬合 R² 只有 0.69，語音 sSC 的 R² 只有 0.11，也就是 sSC 的「斜率接近 0」幾乎是雜訊 <span class="t">論文附錄 I</span>。用一個 R²=0.11 的斜率算「要多幾倍算力」沒有意義，作者在 sSC 上也只說「慢很多」而沒有給倍數，這點處理得當 <span class="t g">推論</span>。作者把差距稱為可能是「an inherent modality trade-off」（模態本身的取捨），但在 §6 承認這只是假設 <span class="t">論文 §4.5、§6</span>。</p>
+
+<h3>表 5：文字模型的算力我也重算一次</h3>
+<table><thead><tr><th class="num">層數</th><th class="num">寬度</th><th class="num">骨幹 N</th><th class="num">token D</th><th class="num">論文 C</th><th class="num">我算的 C</th><th class="num">D/N</th></tr></thead><tbody>
+<tr><td class="num">12</td><td class="num">768</td><td class="num">84.93M</td><td class="num">1.29B</td><td class="num">1.7×10<sup>18</sup></td><td class="num">1.71×10<sup>18</sup></td><td class="num">15.2</td></tr>
+<tr><td class="num">16</td><td class="num">1024</td><td class="num">201.33M</td><td class="num">3.05B</td><td class="num">7.1×10<sup>18</sup></td><td class="num">7.15×10<sup>18</sup></td><td class="num">15.1</td></tr>
+<tr><td class="num">20</td><td class="num">1280</td><td class="num">393.22M</td><td class="num">5.95B</td><td class="num">2.3×10<sup>19</sup></td><td class="num">2.29×10<sup>19</sup></td><td class="num">15.1</td></tr>
+<tr><td class="num">24</td><td class="num">1536</td><td class="num">679.48M</td><td class="num">10.28B</td><td class="num">6.1×10<sup>19</sup></td><td class="num">6.10×10<sup>19</sup></td><td class="num">15.1</td></tr>
+<tr><td class="num">28</td><td class="num">1792</td><td class="num">1.079B</td><td class="num">16.33B</td><td class="num">1.4×10<sup>20</sup></td><td class="num">1.42×10<sup>20</sup></td><td class="num">15.1</td></tr>
+<tr><td class="num">32</td><td class="num">2048</td><td class="num">1.611B</td><td class="num">24.37B</td><td class="num">3.0×10<sup>20</sup></td><td class="num">3.01×10<sup>20</sup></td><td class="num">15.1</td></tr>
+</tbody></table>
+<p class="small">前 5 欄是論文附錄 H 表 5（另有 heads 與更新步數欄，此處省略）。我用 f = 6(N + V·h) + 6·L·h·2048、C = D·f 重算，V 用 Qwen2.5 補齊後的 151,936 <span class="t c">從表算的</span>；這個 V 是我假設的，論文只寫 V<sub>pad</sub>。</p>
+<p><b>這張表證明了什麼：</b>文字與語音兩邊用同一套 FLOPs 會計方式，六個預算都重算得出來，算力確實是對齊的 <span class="t c">從表算的</span>。<b>沒證明什麼：</b>D/N≈15 是作者「假設的 Chinchilla 式比例」，不是文字模型自己的最佳配置，所以文字端每個點可能都不是最佳，差距可能被低估或高估 <span class="t g">推論</span>。</p>
+
+<h3>表 3：第一碼本權重 w₁，語言能力和聲學一致性的拉鋸</h3>
+<div class="duo">
+<div>
+<table><thead><tr><th>w₁</th><th class="num">語言平均</th><th class="num">一致性平均</th><th class="num">對齊平均</th><th class="num">總平均</th></tr></thead><tbody>
+<tr><th>1</th><td class="num">54.61</td><td class="num hl2">77.86</td><td class="num">48.16</td><td class="num">60.21</td></tr>
+<tr><th>5</th><td class="num">60.10</td><td class="num">75.13</td><td class="num">50.17</td><td class="num">61.80</td></tr>
+<tr><th>10（採用）</th><td class="num">60.78</td><td class="num">74.26</td><td class="num">50.84</td><td class="num hl2">61.96</td></tr>
+<tr><th>25</th><td class="num">61.61</td><td class="num">71.83</td><td class="num">51.34</td><td class="num">61.59</td></tr>
+<tr><th>50</th><td class="num hl2">61.75</td><td class="num">70.41</td><td class="num hl2">51.59</td><td class="num">61.25</td></tr>
+<tr><th>100</th><td class="num">61.04</td><td class="num">70.53</td><td class="num">51.51</td><td class="num">61.03</td></tr>
+</tbody></table>
+<p class="small">論文附錄 C 表 3（%）。三種深度（14、18、22 層）、三個預算平均；總平均是三組平均再平均。</p>
+</div>
+<div class="bars">
+<div class="bar"><span>房間一致性</span><div class="tr"><div class="f" style="width:100%"></div></div><span class="v">−10.05</span></div>
+<div class="bar"><span>背景一致性</span><div class="tr"><div class="f" style="width:51.9%"></div></div><span class="v">−5.19</span></div>
+<div class="bar"><span>情緒一致性</span><div class="tr"><div class="f" style="width:51.9%"></div></div><span class="v">−5.19</span></div>
+<div class="bar me"><span>sWUGGY</span><div class="tr"><div class="f" style="width:99.6%"></div></div><span class="v">+9.96</span></div>
+<div class="bar me"><span>sTC</span><div class="tr"><div class="f" style="width:71.8%"></div></div><span class="v">+7.18</span></div>
+<div class="bar me"><span>sBLiMP</span><div class="tr"><div class="f" style="width:59.2%"></div></div><span class="v">+5.92</span></div>
+</div>
+</div>
+<p class="small">右圖是 w₁=10 相對 w₁=1 的百分點變化，論文表 3；橘色是進步，灰色是退步。</p>
+<p>三組平均與總平均我全部重算，和論文一致（例如 w₁=10：語言 (53.41+66.72+65.66+57.33)/4 = 60.78，總平均 (60.78+74.26+50.84)/3 = 61.96）<span class="t c">從表算的</span>。唯一差 0.01 的是 w₁=5 的對齊平均（我算 50.16，論文 50.17），屬於四捨五入 <span class="t c">從表算的</span>。</p>
+<p><b>這張表證明了什麼：</b>w₁=10 的總平均最高；再往上加，語言最多只多 0.97 個百分點（61.75−60.78），一致性卻再掉 2.4–3.9 個百分點 <span class="t">論文附錄 C</span>，我重算一致 <span class="t c">從表算的</span>。</p>
+<p><b>沒證明什麼：</b>「總平均」把三組等權平均，是作者選的權重；如果你在意聲學一致性，w₁=1 才是最好的。更重要的是，整篇 scaling law 都只在 w₁=10 下擬合，換權重之後指數會不會變，沒有測 <span class="t g">推論</span>。</p>
+
+<h3>圖 6–12：換驗證集、換評估權重，相關係數幾乎不變</h3>
+<table><thead><tr><th>指標</th><th class="num">圖 6 clean</th><th class="num">圖 7 other</th><th class="num">圖 8 同領域</th><th class="num">圖 9 等權重</th><th class="num">圖 11 只算第一碼本</th></tr></thead><tbody>
+<tr><th>sBLiMP</th><td class="num">−0.98</td><td class="num">−0.98</td><td class="num">−0.98</td><td class="num">−0.98</td><td class="num">−0.98</td></tr>
+<tr><th>sStoryCloze</th><td class="num">−0.41</td><td class="num">−0.41</td><td class="num">−0.41</td><td class="num">−0.40</td><td class="num">−0.43</td></tr>
+<tr><th>SALMon 說話者</th><td class="num">−0.94</td><td class="num">−0.94</td><td class="num">−0.94</td><td class="num">−0.94</td><td class="num">−0.94</td></tr>
+<tr><th>SALMon 情緒一致性</th><td class="num">+0.88</td><td class="num">+0.88</td><td class="num">+0.88</td><td class="num">+0.88</td><td class="num">+0.87</td></tr>
+<tr><th>SALMon 背景（全部）</th><td class="num hl">−0.23</td><td class="num">−0.24</td><td class="num">−0.24</td><td class="num">約 −0.23</td><td class="num">約 −0.22</td></tr>
+<tr><th>ARC-Easy</th><td class="num hl">+0.49</td><td class="num">+0.49</td><td class="num">+0.50</td><td class="num">+0.50</td><td class="num">約 +0.49</td></tr>
+</tbody></table>
+<p class="small">數字是從附錄 J–L 各圖的標註讀出，PDF 抽取的圖中文字可能有誤 <span class="t q">還不確定</span>。圖 10、12 是 test-other 的兩種權重版本，結果相同，此處省略。</p>
+<p><b>這組圖證明了什麼：</b>不管用哪個驗證集，或在評估時把損失改成等權重、只算第一碼本，指標與損失的等級相關幾乎不動 <span class="t">論文 §4.2、附錄 J–L</span>。所以「損失能代表能力」不是 test-clean 一個資料集的巧合。</p>
+<p><b>沒證明什麼：</b>這些改的是「評估時怎麼算損失」，模型本身都是用 w₁=10 訓練的，所以不能回答「換訓練權重會怎樣」<span class="t g">推論</span>。另外，正文說 ρ 的變化都 ≤ 0.01，但 sStoryCloze 在圖 11 讀到 −0.43，差 0.02；背景一致性「全部類別」版本 ρ 只有約 −0.23，正文只報了同領域版本的 0.90 <span class="t q">還不確定</span>。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 0.70 + 0.34 不等於 1</h3><p>若 C 與 N·D 成正比，最佳 N、D 的指數加起來必然是 1。論文的 1.04 來自附錄 D 把輸出層和 attention 算進 FLOPs：我沿用那個公式重算得 0.709／0.343，改用純 6ND 只得 0.693／0.307 <span class="t c">從表算的</span>。論文沒說明這點，拿 0.34 去和文字模型的 0.5 比之前，要先知道兩邊的算力會計方式不同 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>2. 「更有資料效率」是和誰比？</h3><p>摘要說最佳配置讓語音模型「at scale」比文字模型更有資料效率 <span class="t">論文摘要</span>。但本篇自己的文字模型沒有做 IsoFLOP，D/N 固定 15.13 <span class="t">論文附錄 H</span>；比較對象其實是文獻裡的 Chinchilla。而且語音的 D 是 frame，一個 frame 有 8 個 token，文字的 D 是子詞，單位不同 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>3. token 和 frame 混用</h3><p>§3.2 說 D 是「training frame steps」，§4.5 說 28.1B frames，但 §3.1 寫「每步 524,288 tokens」，§3.2 也寫最佳資料量「3.5B–20.3B tokens」<span class="t">論文 §3.1、§3.2、§4.5</span>。對照附錄 D，這些「tokens」應該都是 frame 位置數；換成真的 token 要乘 8 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>4. 104 倍算不出來</h3><p>sTC 的 83 倍可以從表 6 的指數重算（10<sup>1.917</sup>≈82.5），sBLiMP 的「約 104 倍」我用圖 3 的擬合式試了三種算法都對不上，論文沒寫算式 <span class="t c">從表算的</span> <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>5. 實測最佳點和定律最佳點不一樣</h3><p>3×10<sup>20</sup> 預算實測最好的是 1.61B／28.1B <span class="t">論文表 1</span>，定律算出的最佳點約是 2.30B／19.9B <span class="t c">從表算的</span>。兩者預測損失只差 0.14%，說明最低點附近很平；掃描的配置裡是否有接近 2.3B 的點，論文沒列 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>6. 有三個種子，卻沒有標準差</h3><p>每組配置跑 3 個種子，但正文沒有任何標準差數字，只有圖 2 圖例寫「± SD」<span class="t">論文 §3.2、圖 2</span>。所以 3B、5B、7B 之間 0.2–1.0 個百分點的倒退，以及 0.25% 的外推誤差，都無法判斷是否超出重跑雜訊 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>7. 「flat」的 ARC-Easy，ρ 卻不是 0</h3><p>正文說 ARC-Easy 等題目「停在 25% 附近」<span class="t">論文 §4.2</span>，但附錄圖 6 標註的 ρ 約 +0.49，意思是損失越低、準確率反而略降 <span class="t q">還不確定</span>。在機率水準附近的小幅波動，可能只是雜訊，但「平」和「中度正相關」不是同一件事 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>8. 對手分數的來源沒寫清楚</h3><p>sBLiMP、sSC、sTC 是作者用 Kokoro 語音重新合成的版本 <span class="t">論文 §3.4</span>，表 1 的對手數字是在同一批音檔上重測，還是引用各自論文，我沒讀到說明 <span class="t q">還不確定</span>。若是引用，「勝過 Llama-Mimi-8B 3.7–5.2 個百分點」就混了測驗版本的差異 <span class="t g">推論</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §4.5、§6 限制、附錄 C、D、F、H</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>Mimi 的前 8 層碼本能代表語音的語言、說話者與聲學面向。</b> 撐點：Mimi 的設計與既有文獻 <span class="t">論文 §2、§3.1</span>。強度：中，因為只測一種 tokenizer，而且只用 32 層中的前 8 層。</li>
+<li><b>驗證損失能代表多數能力。</b> 撐點：33 項指標的 Spearman ρ，換三個驗證集與兩種評估權重都穩定 <span class="t">論文 §4.2、附錄 J–L</span>。強度：對語法、詞彙、說話者、音質是高；對故事常識、事實知識、情緒與對齊是弱。</li>
+<li><b>損失遵守耦合式 scaling law。</b> 撐點：R²=0.9972、留出 MRE 0.307% <span class="t">論文附錄 F 表 4</span>。強度：高，而且係數公開，可以重算。</li>
+<li><b>最佳配置偏重加大模型（N* ∝ C<sup>0.70</sup>）。</b> 撐點：由第 3 環推導，我重算得 0.709 <span class="t c">從表算的</span>。強度：中高。指數穩，但最低點很平，而且 D 的指數受 FLOPs 會計方式影響。</li>
+<li><b>定律可外推到 7B。</b> 撐點：4 個模型平均誤差 0.251% <span class="t">論文 §4.4</span>。強度：中。點數少、沒有逐點值、沒有種子變異；但它確實分辨得出耦合式比加法式好（兩者在 7B 差 1.6%）<span class="t c">從表算的</span>。</li>
+<li><b>語音模型要多幾個數量級的算力才追得上文字模型，可能是模態本身的代價。</b> 撐點：圖 3、表 6 <span class="t">論文 §4.5</span>。強度：弱到中。文字模型只有 6 個、資料量比固定，sSC 的語音擬合 R²=0.11，104 倍無法重算，作者自己也稱之為假設。這是最弱的一環。</li>
+</ol>
+
+<h3>你的版本：用小算力把關鍵發現重做一次</h3>
+<p>不需要 7B，也能檢驗本篇最可疑的兩件事：第一碼本權重會不會改變 scaling 指數，以及語音與文字的差距在小規模是否已經成形。如果你的研究方向是學習科學裡的口語互動或語音家教，第 4 週的對照也能直接告訴你：只靠語音資料的模型，在課堂對話這類材料上能學到多少語言知識 <span class="t g">推論</span>。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>用本頁的程式和表 4 係數，重現最佳配置指數與 1B–7B 預測損失；再把 FLOPs 改成純 6ND，確認 0.34 會變成約 0.31。</p></div>
+<div class="card"><b>第 2 週</b><p>用公開的 Mimi tokenizer 與公開英語語音語料，在 10<sup>17</sup>–10<sup>18</sup> FLOPs 做 3 個預算、每個 4–5 種大小的小型 IsoFLOP，每組至少 3 個種子，記錄標準差。</p></div>
+<div class="card"><b>第 3 週</b><p>同一組實驗改用 w₁=1 與 w₁=10 各跑一次，各自擬合 scaling law，看 α、β 與 N* 指數是否改變，並檢查情緒一致性的反向漂移是否消失。</p></div>
+<div class="card"><b>第 4 週</b><p>用同語料的逐字稿訓練文字模型，這次也做 IsoFLOP，而不是固定 D/N；比較 sBLiMP 的差距，並把所有「要多幾倍算力」的算式寫清楚。</p></div>
+</div>
+<p>重算用的程式（只用論文表 1、2、4、5、6 的數字，不需要原始資料）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># pip install numpy scipy
+import numpy as np
+from scipy.optimize import minimize_scalar
+
+# 附錄 F 表 4：Skaling（耦合式）與 Chinchilla（加法式）係數
+E, A, al, B, be, k = 2.312, 915.31, 0.3507, 3.156e7, 0.7923, 0.3176
+Ec, Ac, alc, Bc, bec = 2.8604, 22.51, 0.2077, 3.306e4, 0.5325
+Ls = lambda N, D: (A / N**al + B / D**be)**k + E
+Lc = lambda N, D: Ec + Ac / N**alc + Bc / D**bec
+
+# 若 C 正比於 N*D，最佳指數有封閉解（k 與 E 不影響最小值的位置）
+print("6ND 封閉解 a, b =", be / (al + be), al / (al + be))   # 0.693, 0.307
+
+# 附錄 B、D：d = 64L，N = 12 L d^2，f = 6(N + Q*K*d) + 6 L d T，C = D * f
+Q, K, T = 8, 2048, 2048            # K 未補齊是我的假設
+def arch(L):
+    d = 64 * L
+    N = 12 * L * d * d
+    return N, 6 * (N + Q * K * d) + 6 * L * d * T
+
+Cs = [1.8e18, 3e18, 9e18, 1.8e19, 3e19, 9e19, 1.8e20, 3e20]
+opt = []
+for C in Cs:
+    g = lambda x: Ls(arch(np.exp(x))[0], C / arch(np.exp(x))[1])
+    r = minimize_scalar(g, bounds=(np.log(2), np.log(200)), method="bounded")
+    N, f = arch(np.exp(r.x)); opt.append((N, C / f))
+    print(f"C={C:.1e}  N*={N/1e9:.3f}B  D*={C/f/1e9:.2f}B  L*={r.fun:.4f}")
+opt = np.array(opt); lc = np.log(Cs)
+print("N* 指數", np.polyfit(lc, np.log(opt[:, 0]), 1)[0])           # 約 0.709
+print("D* 指數", np.polyfit(lc, np.log(opt[:, 1]), 1)[0])           # 約 0.343
+print("D/N 斜率", np.polyfit(lc, np.log(opt[:, 1] / opt[:, 0]), 1)[0])  # 約 -0.366
+
+# 表 2 + 表 1：1B-7B 的預測損失（論文只給平均誤差 0.251%）
+for name, L, d, D in [("1B", 28, 1792, 13e9), ("3B", 40, 2560, 23e9),
+                      ("5B", 46, 2944, 32.6e9), ("7B", 52, 3328, 36.4e9)]:
+    N = 12 * L * d * d
+    C = D * (6 * (N + Q * K * d) + 6 * L * d * T)
+    print(name, f"C={C:.2e}", f"Skaling={Ls(N, D):.4f}", f"Chinchilla={Lc(N, D):.4f}")
+
+# 表 6：語音要多幾倍算力才有「文字多 10 倍」的進步
+print("sTC 倍數", 10 ** (0.023 / 0.012))     # 約 82.5，論文寫約 83
+
+# 表 5：文字模型的算力（V 用 151,936 是我的假設）
+V = 151936
+for L, d, D in [(12, 768, 1.29e9), (32, 2048, 24.37e9)]:
+    N = 12 * L * d * d
+    print("text", L, f"{D * (6 * (N + V * d) + 6 * L * d * T):.3e}")   # 1.7e18, 3.0e20</pre>
+<p class="small">每一行的預期輸出都寫在註解裡；我實際跑過，數字和本頁表格一致 <span class="t c">從表算的</span>。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. 為什麼 N* 和 D* 的指數加起來是 1.04，不是 1？</summary><p>因為本篇的算力不是單純的 6ND，而是 C = D·[6(N + N<sub>out</sub>) + 6LhT]，把輸出層和 attention 也算進去 <span class="t">論文附錄 D</span>。這兩項在小模型時占比大，算力就不和 N 成正比。我用這個公式重算得 0.709 與 0.343，改成純 6ND 則是 0.693 與 0.307 <span class="t c">從表算的</span>。論文沒有解釋這點。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. 驗證損失越低，為什麼情緒一致性和 ProsAudit 詞彙題反而變差？</summary><p>作者的解釋是更強的模型可能對刺激材料的人工痕跡更敏感 <span class="t">論文 §4.2</span>。另一個可能是訓練時第一碼本加權 10 倍：表 3 顯示這個權重本身就讓情緒一致性降 5.19 個百分點 <span class="t">論文附錄 C</span>，越會壓低加權損失的模型，可能越偏向語意層 <span class="t g">推論</span>。要分辨兩者，需要用不同訓練權重重跑 scaling，論文沒做 <span class="t q">還不確定</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 「capacity-hungry」在實務上是什麼意思？為什麼摘要又說它讓語音模型更有資料效率？</summary><p>算力多 10 倍時，模型要大約 5 倍、資料只多約 2.2 倍 <span class="t c">從表算的</span>；D/N 從小預算的 50 多降到 7B 的約 5 <span class="t c">從表算的</span>。每個參數看的資料變少，所以作者說「資料效率」<span class="t">論文摘要</span>。但這是和文獻中的 Chinchilla 比，不是和本篇自己的文字模型比，而且兩邊的 D 單位不同（frame vs 子詞）<span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 耦合式和加法式 scaling law 差在哪？你怎麼知道該選哪一個？</summary><p>耦合式多了指數 k，讓模型與資料的貢獻不是單純相加 <span class="t">論文 §4.3</span>。在訓練範圍內兩者 R² 都高（0.9972 vs 0.9872），但留出預算的誤差 0.307% vs 0.529% <span class="t">論文表 4</span>。外推到 7B 時兩者預測相差 1.6% <span class="t c">從表算的</span>，而實測誤差只有 0.251%，所以外推實驗才是選定律形式的關鍵證據。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 「同算力下文字模型領先 17.7 個百分點」可以歸因於模態嗎？</summary><p>還不行。好的一面是語料相同，排除了「語料不同」這個混淆 <span class="t">論文 §4.5</span>。但 token 粒度、有效語境長度、語音變異都還不同；文字模型只有 6 個、D/N 固定；sSC 語音擬合 R²=0.11 <span class="t">論文附錄 H、I</span>。作者自己在 §6 說模態取捨只是假設 <span class="t">論文 §6</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 為什麼選 w₁=10？代價是什麼？</summary><p>在三種深度、三個預算的消融裡，w₁=10 的總平均最高（61.96）<span class="t">論文附錄 C 表 3</span>。代價是聲學一致性：房間一致性比 w₁=1 低 10.05 個百分點，背景與情緒一致性各低 5.19。總平均把三組等權，若研究重點是說話者或環境聲學，最佳選擇會不同 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 每組跑了 3 個種子，卻沒報標準差，影響在哪？</summary><p>圖 2 圖例寫「3-seed mean ± SD」，但正文沒有任何標準差數值 <span class="t">論文 §3.2、圖 2</span>。因此表 1 裡 3B 到 7B 的小幅倒退（sSC 55.4 → 54.4）和 0.25% 的外推誤差，都無法判斷是否只是重跑雜訊 <span class="t q">還不確定</span>。報告 scaling 實驗時，種子變異應該和平均值一起給。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 這篇對學習科學或教育科技研究有什麼用？</summary><p>有兩點可以帶走。第一，純語音模型在 ARC-Easy 這類事實題停在機率水準 <span class="t">論文 §4.2、§4.5</span>，做語音家教或口說評量時，不能指望只靠語音訓練的模型提供內容知識，要有文字模型或檢索支撐 <span class="t g">推論</span>。第二，本篇示範了一個好習慣：先檢查「損失」和你在乎的指標是否真的相關，再拿損失當最佳化目標。學習分析裡用代理指標評估學習時，同樣需要這一步 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇是 Apple 和劍橋的預印本，問的是：一個只聽聲音、完全不看文字的語言模型，給它更多算力時，該加大模型還是加資料？作者用 Mimi 語音 token 從零訓練了 52 種配置、各 3 個種子，發現驗證損失能預測多數能力，而且遵守一條很準的 scaling law：外推到 7B，誤差只有 0.25%。結論是算力多 10 倍，模型要大約 5 倍、資料只多約 2.2 倍，比文字模型更偏重模型。我用他們公開的係數自己重算，指數對得上。但有兩件事要打折：第一，損失降低不代表所有能力都進步，故事常識和事實知識幾乎不動，情緒一致性甚至變差；第二，和同語料的文字模型比，語音模型在語言測驗上平均落後約 18 個百分點，但文字模型只有 6 個點，作者自己也說這是不是模態的代價還只是假設。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 CC BY 4.0 授權，允許全文翻譯；但本頁製作時能取得的是 PDF 的文字抽取，無法逐段核對英文原文是否完整無誤。為了不讓讀者看到可能拼錯的「原文」，這裡改成逐節中文導讀：每節用自己的話講清楚，只引一兩句短引文並附中譯。需要原文時請直接讀「來源」裡的 PDF。</p>
+
+<h3>摘要</h3>
+<p>研究對象是用「統一語音 token」訓練的純語音語言模型，這種 token 同時包含語言內容、副語言線索與聲學資訊。作者在 700 萬小時語料上用 IsoFLOP 訓練 50 多個模型，發現驗證損失能可靠地代表語言、聲音與聲學性質，並推導出偏重模型容量的 scaling law，外推到 7B 仍準。和用同一語料逐字稿訓練的文字模型相比，語音模型需要多出幾個數量級的算力，才能達到相近的語言能力 <span class="t">論文摘要</span>。</p>
+<div class="o"><div class="en">“validation loss is a reliable proxy”</div><div class="zh">驗證損失是可靠的代理指標。</div><div class="small">論文摘要</div></div>
+<div class="o"><div class="en">“spoken LMs requiring orders of magnitude more compute to reach comparable linguistic accuracy.”</div><div class="zh">語音模型需要多出幾個數量級的算力，才能達到相當的語言準確率。</div><div class="small">論文摘要</div></div>
+
+<h3>§1 緒論</h3>
+<p>語音同時帶著語言內容、怎麼說（副語言）、誰在說（說話者特徵）和環境聲學。早期的語音模型只用偏語音學的離散單位，丟掉了其他面向；SpeechTokenizer 與 Mimi 這類統一 tokenizer 讓一個自迴歸模型可以同時學「說什麼」和「怎麼說」。文字模型已知損失會隨參數與資料呈冪律下降，且和下游表現高度相關，作者想知道語音模型是否也如此。過去的研究有三個缺口：只看偏語音學的單位、和不同語料的文字模型比（把模態和語料混在一起）、或用表現較差的設定。本篇提出三個問題：損失能否追蹤各類能力、損失是否遵守可預測的 scaling law、以及在同一語料上語音與文字模型的語言能力如何比較 <span class="t">論文 §1</span>。</p>
+<div class="o"><div class="en">“If spoken LMs obey analogous laws, all dimensions of speech should improve predictably with compute.”</div><div class="zh">如果語音模型遵守類似的定律，語音的所有面向都應該隨算力可預測地進步。</div><div class="small">論文 §1。整篇其實就是在檢驗這句話，而答案是「多數面向是，少數不是」。</div></div>
+
+<h3>§2 預備知識</h3>
+<p>一個語音語言模型有三個部分：凍結的 tokenizer 把聲音轉成多層碼本的離散 token；可訓練的自迴歸 transformer 學這些 token；凍結的解碼器把 token 還原成聲音。第一層碼本經過語意蒸餾偏向語音結構，其餘各層帶說話者與聲學細節。模型用延遲碼本模式，讓細層看得到同一 frame 的粗層；損失是各層交叉熵的加權平均（式 1），通常加重第一層 <span class="t">論文 §2</span>。</p>
+<div class="o"><div class="en">“Because linguistic, vocal, and acoustic properties are all encoded in s, the spoken LM models them jointly”</div><div class="zh">因為語言、聲音與聲學性質都被編碼在 s 裡，語音模型會同時建模它們。</div><div class="small">論文 §2</div></div>
+
+<h3>§3 實驗設定</h3>
+<p>§3.1：Mimi 每秒 12.5 個 frame、每層 2048 個代碼，保留前 8 層，w₁=10。架構寬度隨深度線性成長（d=64L），AdamW、cosine 學習率、FP8 線性層。超參數只在 40M 小模型上調一次，靠 µP 與 CompleteP 轉移到所有大小。§3.2：8 個算力預算，約 50 種配置，每種 3 個種子。§3.3：約 700 萬小時英語對話語音；驗證集是 LibriHeavy test-clean-large。§3.4：評估分語言、副語言與說話者、聲學三大類，包含似然比較題（sBLiMP、sWUGGY、sSC、sTC、ARC-Easy、HellaSwag、SALMon、ProsAudit）與續寫生成指標（pJSD、GenPPL、SBERT、WavLM 說話者相似度、FAD、AudioBox、DNSMOS、NISQA）<span class="t">論文 §3</span>。</p>
+<div class="o"><div class="en">“Linear layers use FP8 precision and all remaining operations use FP32.”</div><div class="zh">線性層使用 FP8 精度，其餘運算使用 FP32。</div><div class="small">論文 §3.1</div></div>
+
+<h3>§4.1 基準比較</h3>
+<p>3×10<sup>20</sup> 預算下最好的模型（1.61B、28.1B frame），在 sBLiMP、sSC、sTC 勝過 Llama-Mimi-8B，在 sSC 與 SALMon 勝過 Flow-SLM，但 sWUGGY 較低。作者認為這確認了實驗設定是有競爭力的基準 <span class="t">論文 §4.1</span>。</p>
+
+<h3>§4.2 驗證損失能否預測語音性質</h3>
+<p>作者先擔心：加權損失下降，可能只是局部預測更細，不代表語言或聲音更連貫。所以在拿損失當 scaling 目標前，先檢查 33 項指標。結果是語法、詞彙、主題常識、說話者、音質都和損失高度相關；韻律敏感度很早就飽和，情緒一致性與韻律詞彙題甚至輕微變差；事實知識題與語意聲學對齊題幾乎沒有進步。換驗證集或換評估權重，相關係數幾乎不變 <span class="t">論文 §4.2</span>。</p>
+<div class="o"><div class="en">“stronger models may grow more sensitive to stimulus artefacts”</div><div class="zh">更強的模型可能對刺激材料中的人工痕跡更加敏感。</div><div class="small">論文 §4.2，作者對反向漂移的解釋。</div></div>
+
+<h3>§4.3 擬合 scaling law</h3>
+<p>作者採用 Videau 等人的耦合式定律 L̂=(A/N<sup>α</sup>+B/D<sup>β</sup>)<sup>k</sup>+E，在 7 個預算上擬合、留出最大預算測試。得到 α=0.351、β=0.792、k=0.318、E=2.312，R²=0.9972，留出誤差 0.307%，比連續擴散語音模型的 0.80% 好。由定律求出最佳配置 N* ∝ C<sup>0.70</sup>、D* ∝ C<sup>0.34</sup>，和文字模型兩者約各 0.5 的結果不同 <span class="t">論文 §4.3</span>。</p>
+<div class="o"><div class="en">“The fit attains R2 = 0.9972 with 0.163% train and 0.307% held-out mean relative error (MRE).”</div><div class="zh">擬合達到 R² = 0.9972，訓練集平均相對誤差 0.163%，留出集 0.307%。</div><div class="small">論文 §4.3</div></div>
+
+<h3>§4.4 放大到 7B</h3>
+<p>依定律配置訓練 1B、3B、5B、7B，最大約 1.5×10<sup>21</sup> FLOPs，實際損失和外推預測平均只差 0.251%。7B 在五項基準都比 1B 好，在語法與常識上比 Llama-Mimi-8B 高 3.7–5.2 個百分點，在 SALMon 比 Flow-SLM 高約 4 個百分點；但個別任務在 3B 或 5B 就到頂 <span class="t">論文 §4.4</span>。</p>
+<div class="o"><div class="en">“Compute-optimal scaling extrapolates accurately up to 7B parameters from scratch.”</div><div class="zh">算力最佳的擴展方式，從零訓練到 7B 參數都能準確外推。</div><div class="small">論文 §4.4</div></div>
+
+<h3>§4.5 語音與文字的語言能力比較</h3>
+<p>為了排除語料差異，作者用同一語料的逐字稿訓練 6 個文字模型，架構相同。同算力下文字模型在 sBLiMP、sSC、sTC 平均領先約 17.7 個百分點；最小的文字模型就贏過最大預算的語音模型。ARC-Easy 上文字模型從 31.4% 升到 41.6%，語音模型停在 26–27%。token 速率差約 3 倍，解釋不了差距。以 sTC 而言，語音要多約 83 倍算力，才有文字多 10 倍的進步 <span class="t">論文 §4.5</span>。</p>
+<div class="o"><div class="en">“an inherent modality trade-off”</div><div class="zh">（這可能反映）模態本身固有的取捨。</div><div class="small">論文 §4.5。作者在 §6 補充，這個歸因仍是假設。</div></div>
+
+<h3>§5 相關研究</h3>
+<p>作者整理兩條脈絡。生成式語音語言模型從 GSLM 的離散單位加聲碼器，發展到 SpeechTokenizer、Mimi 的統一 RVQ token，近來很多系統改用文字模型初始化或交錯文字；本篇刻意只做從零訓練。語音 scaling law 方面，過去研究多半只看幾個檢查點，或只看偏語音學單位、或混淆語料差異；本篇的定位是第一個在統一 token 上從零訓練、外推到 7B、並和同語料文字模型比較的算力最佳 scaling law <span class="t">論文 §5</span>。</p>
+<div class="o"><div class="en">“preclude prosodic, speaker, and acoustic evaluation while confounding modality with corpus differences”</div><div class="zh">（過去的做法）無法評估韻律、說話者與聲學，同時把模態和語料差異混在一起。</div><div class="small">論文 §5，對 Cuervo &amp; Marxer 2024 的評語。</div></div>
+
+<h3>§6 結論與限制</h3>
+<p>結論重述三點：損失能可靠追蹤多數能力；scaling law 偏重模型容量，外推到 7B 準確；語音與文字模型的語言能力成長軌跡不同，語音需要多幾個數量級的算力。限制有四：只測 Mimi、一種架構、英語對話語料；配對語料仍無法排除 token 粒度、語境長度與語音變異的差異，所以模態解釋是假設；只用自動指標，沒有人類評估；只研究預訓練，沒有對話後訓練或全雙工互動 <span class="t">論文 §6、Impact Statement</span>。</p>
+<div class="o"><div class="en">“reflecting the potential cost of partitioning capacity across the diverse information encoded in speech”</div><div class="zh">這反映了把模型容量分配給語音中各種不同資訊時，可能付出的代價。</div><div class="small">論文 §6</div></div>
+
+<h3>研究範圍、影響聲明與 AI 使用聲明</h3>
+<p>作者聲明本研究純粹為了研究目的，所研究的模型與設定都沒有用在任何產品中。影響聲明提到正面用途（更有效率地分配算力、低資源語言的輔助溝通），也提醒說話者一致性與音質的進步可能被用來冒充聲音，而且自然的聲音可能讓使用者過度信任內容。AI 使用聲明說生成式 AI 協助了草稿、修稿與寫程式，作者審閱並負全責 <span class="t">論文 Research Scope、Impact Statement、AI Disclosure</span>。</p>
+<div class="o"><div class="en">“improved audio quality does not guarantee accurate or coherent content”</div><div class="zh">更好的音質並不保證內容正確或連貫。</div><div class="small">論文 Impact Statement</div></div>
+
+<h3>附錄 A–L</h3>
+<p>A 是作者貢獻：第一作者負責全部技術工作與主要寫作，Apple 的作者提供 scaling law 方法、資料與督導。B 是架構細節與 1B–7B 的配置（表 2）。C 是第一碼本權重消融（表 3）。D 是 FLOPs 公式。E 是每項評估的細節，例如 GenPPL 用 Whisper 轉寫再由 Qwen2.5-1.5B 計算困惑度。F 是兩種 scaling law 的係數（表 4）與外推圖（圖 4）。G 是 1B–7B 的所有指標（圖 5）。H 是文字模型的設定（表 5）。I 是語音與文字的 scaling 指數（表 6）。J–L 是換驗證集與換評估權重後的 33 項指標散點圖（圖 6–12）<span class="t">論文附錄</span>。</p>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Moumen, A., Dhekane, E. G., Busbridge, D., Likhomanenko, T., Aldeneh, Z., Chi, J., &amp; de Seyssel, M. (2026). <i>Scaling Laws for Speech-Only Language Models</i>. arXiv:2612.24604v1 [cs.CL]. 預印本。授權：CC BY 4.0。</p>
+<p><a href="https://arxiv.org/abs/2612.24604">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.24604v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.24604v1">PDF</a></p>
+<p class="small">本頁依 PDF v1 精讀，引文取自 PDF 文字抽取。圖表為依論文數字重畫，沒有轉載原圖。重算、推論與重做計畫為精讀者所作，不代表原作者觀點。</p>
+</div></section>

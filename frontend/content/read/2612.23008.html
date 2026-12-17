@@ -1,0 +1,339 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆圖表</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">科技教育 · 精讀 · 收錄 2026-12-16</div>
+<h1>讓本地端 LLM 看 1,072 段結對寫程式的影片、替學生的投入度打分：號稱和人評一致 κ=0.78，拆開來看，投入評分本身是 0.72</h1>
+<p class="small">Stella Xin Yin、Zhengyuan Liu（兩人同等貢獻；HTML 版在 Liu 名下標 A*STAR，Yin 未單獨標單位）、Dion Hoe-Lian Goh（Nanyang Technological University）、Nancy F. Chen（A*STAR）· arXiv:2612.23008v1 [cs.HC，交叉列於 cs.AI] · 2026-10-07 提交 · AIED 2026 論文的擴充版 · 正文 7 節、3 張圖、附錄 2 張表</p>
+<p>作者用兩個在本機跑的 Qwen3 模型，把 13 組、26 位學生結對程式設計的影片轉成臉部動作、視線、情緒與對話紀錄，再依 Fredricks 的認知、情緒、行為三向度打 1 到 5 分，並一路從單一任務彙整到一堂課、再到整門課的報告。結論是：多模態和人評的一致度（κ=0.78）高於任何單一模態（0.47–0.57），LLM 評分也和學生自評中度相關（r 約 0.59–0.66）。</p>
+<p><b>但要打折：</b>0.78 其實是「臉部與視線、情緒、對話轉錄、投入評分」四項 κ 的平均，其中轉錄高達 0.93；只看投入評分是 0.72。圖 3 標示的 r 值也和正文不一樣，自評分數的級距和題數對不起來。最吸引人的「一人的情緒穩住另一人」只來自一組個案。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="claim" aria-pressed="true">論文怎麼報</button>
+<button type="button" data-v="rating" aria-pressed="false">拆開四項 κ</button>
+<button type="button" data-v="self" aria-pressed="false">和學生自評比</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">多模態 vs 人評</div><div class="big" id="m1">κ 0.78</div></div>
+<div><div class="small" id="m2l">最好的單一模態（對話）</div><div class="big" id="m2">κ 0.57</div></div>
+<div><div class="small" id="m3l">兩位人類評分者之間</div><div class="big" id="m3">κ 0.86</div></div>
+</div>
+<p class="small" id="mnote">三個數字都是論文 §5.1、§5.2 寫的。論文沒有給信賴區間，也沒說 κ 是否加權。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>整套流程在本機跑得起來，而且三層彙整的數字前後一致。我從圖 2 讀出第 8 組 13 個任務的逐項分數，重算每個任務的三向度平均，和圖 2c 的折線值全部對上；課堂層的星等也剛好等於 13 個任務分數平均後四捨五入（學生 1 三向度約 3.2、2.8、3.0，給 3 星；學生 2 約 3.8、3.7、3.8，給 4 星）<span class="t c">從表算的</span>。圖 3 的三個 p 值也和 n=26 時由 r 算出的 p 值相符 <span class="t c">從表算的</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>「多模態 κ=0.78，遠高於單一模態 0.47–0.57」<span class="t">論文 §5.2</span>。但 §5.1 的 0.78 是四項 κ 的平均，(0.71+0.75+0.93+0.72)/4=0.78 <span class="t c">從表算的</span>；和單模態「投入評分」同類可比的是 0.72 <span class="t g">推論</span>。差距從 0.21 縮成 0.15，而且全部只跑一次、沒有信賴區間 <span class="t">論文 §4.3、§5</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>「一位夥伴穩定的情緒投入像錨一樣，慢慢拉高另一位的認知與行為參與」<span class="t">論文 §6.1</span>。這只來自第 8 組一個個案。我用圖 2 讀出的分數算延遲相關，兩個方向一樣強（0.60 與 0.57），扣掉兩人共同上升的趨勢後只剩 0.26、p=.41 <span class="t c">從表算的</span>。方向性目前看不出來 <span class="t q">還不確定</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張圖和表，看數字撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §5.1</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的數字或圖重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">這份 HTML 版沒有頁碼，所以出處用章節編號（§）標示。論文採 CC BY-NC-SA 4.0 授權，本頁不放原圖，關鍵數字用表格和長條重畫；從圖上讀出的數值是目測，標為「從表算的」時都附了讀法。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、各節標題、§5 開頭、結論</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">系統與方法展示論文：提出一套多模態學習分析（MMLA）框架，用一門課的資料做效度檢驗和一個個案示範。不是介入研究，沒有學習成效資料 <span class="t">論文 §1、§4.3</span>。</td></tr>
+<tr><td data-l="5C">背景 Context</td><td data-l="答案">接在 Fredricks 等人（2004）三向度投入理論、以臉部表情與視線預測投入的研究（Chen 2023、Grafsgaard 2013），以及作者群先前的對話編碼研究（Yin 2025b，LAK）之後；資料集與 AIED 2026 版本相同 <span class="t">論文 §2、§3</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">關鍵假設是「從一台筆電鏡頭看得到的臉、視線、情緒加上對話，足以推論學生的認知與情緒投入」。作者在 §6.2 自己承認皺眉可能是困惑、專注或身體不適，靠多模態交叉比對來降低誤判，但沒有單獨驗證這個交叉比對的效果 <span class="t g">推論</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 把語言與非語言線索放進同一條時間軸；(2) 任務、課堂、課程三層的敘述式報告，不只給一個分數；(3) 全部在本機跑，不把兒童影像送到外部 API <span class="t">論文 §1、§4.3</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">流程圖清楚，評分規準放在附錄很完整。但關鍵統計細節少：κ 是否加權、每個 κ 用了多少筆評分、自評何時施測、專家評了幾份報告，都沒寫。正文和附錄對「中性表情算不算低投入」的說法相反（見「對不上的地方」）。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>做協作學習、結對程式設計、學習投入測量的人；想用多模態大模型處理課堂影片、又必須顧及兒童隱私而只能本機部署的人；在找「LLM 當評分者」怎麼驗證的例子的人。對學習分析與自主學習研究，它示範了一種把過程資料寫成教師看得懂的敘述報告的做法。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>只想知道「多模態投入偵測準不準」的人。這篇只有 26 位學生、一門課、一個模型組合，沒有和既有偵測方法比，也沒有報告學生後來學得怎樣 <span class="t">論文 §7</span>。</p></div>
+</div>
+<h3>8 個術語</h3>
+<dl class="gloss">
+<dt>MMLA 多模態學習分析</dt><dd>同時用影像、聲音、對話、操作紀錄等多種資料來源分析學習過程，而不只看測驗分數或單一日誌。</dd>
+<dt>三向度投入</dt><dd>Fredricks 等人（2004）把投入分成行為（努力、堅持、求助）、認知（想得多深）、情緒（興趣、價值感、情感）三面。本篇每個任務都在這三向度各打 1 到 5 分。</dd>
+<dt>FACS 與 AU</dt><dd>臉部動作編碼系統把表情拆成一個個動作單位（Action Unit）。本篇選 12 個，例如 AU4 皺眉、AU7 眼瞼收緊代表專注，AU6、AU12 代表正向情緒，AU25 到 27 代表說話時的嘴部動作。</dd>
+<dt>共同注意 joint attention</dt><dd>兩位夥伴同時看同一個地方。本篇把它當成高品質協作投入的指標，但只用一台筆電內建鏡頭判斷。</dd>
+<dt>駕駛與領航（driver / navigator）</dt><dd>結對程式設計的兩個角色：駕駛操作鍵盤滑鼠寫程式，領航觀察、找錯、給建議，兩人輪流交換。</dd>
+<dt>Cohen's κ</dt><dd>兩位評分者扣掉「碰運氣也會一致」之後的一致度。本篇的投入評分是 1 到 5 的順序量尺，一般會用加權 κ，但論文沒說用了哪一種。</dd>
+<dt>消融比較 ablation</dt><dd>一次只給模型一種輸入（只給臉部、只給視線、只給情緒、只給對話），看拿掉其他資訊後表現掉多少。本篇用這個方法說明多模態的價值。</dd>
+<dt>收斂效度 convergent validity</dt><dd>同一個構念用不同方法量，結果應該相關。本篇拿 LLM 評分和學生自評問卷的 Pearson 相關當證據。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆圖表：每張圖表到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 1 小時</span><span><b>只讀</b> §3 情境、§4 框架、§5 結果、3 張圖、附錄 2 張表</span><span><b>做法</b> 能重算就重算，寫下它證明與沒證明的事</span></div>
+
+<h3>研究情境：26 位學生、4 堂課、1,072 段任務影片</h3>
+<p>經倫理審查（IRB-2024-062）後招募 26 位學生上一門用 Code.org 的程式課，共 4 堂、每堂約 25 個結對任務、每堂 45 分鐘的結對練習 <span class="t">論文 §3</span>。四堂主題依序是循序、除錯、迴圈（畫圖形）、事件（星際大戰角色做遊戲）<span class="t">論文 §3</span>。投入度另外用問卷自評：行為 3 題（α=.82）、情緒 4 題（α=.90）、認知 3 題（α=.79）<span class="t">論文 §3</span>。</p>
+<div class="eq"><code>26 位學生 ÷ 2 = 13 組<br>102 個任務 ÷ 4 堂 = 25.5 個／堂（論文寫「約 25」）<br>1,072 段影片 ÷ 13 組 = 平均每組 82.5 段，少於 102<br>13 組 × 4 堂 × 45 分鐘 = 39 小時的結對練習<br>人工標註 100 ÷ 1,072 = 9.3%（論文寫 10%）</code>
+<p class="small">全部是我用 §1、§3、§4.3 的數字算的 <span class="t c">從表算的</span>。每組平均只完成約 82 個任務，表示有組別沒做完或影片缺漏，論文沒說怎麼處理 <span class="t q">還不確定</span>。</p></div>
+<p>學生年齡或年級在正文中沒有寫，但 §4.3 稱資料是「兒童的影音紀錄」<span class="t">論文 §4.3</span>，§6.2 也討論臉部辨識對兒童誤差較高 <span class="t">論文 §6.2</span>。</p>
+
+<h3>圖 1：框架三段式，資料蒐集、三層彙整、分析與回饋</h3>
+<p>圖 1 分成三塊：左邊是資料蒐集（OBS 錄影、去識別化、自評問卷）與處理（切段、非語言特徵、對話轉錄、時間對齊）；中間是三層彙整（任務層的臉部、視線、情緒、對話；課堂層把兩位學生的任務分數合成趨勢與亮點；課程層把每週摘要合成整體報告）；右邊是四種分析（人工驗證、單模態比較、軌跡描述、與自評相關）和產出的學生報告與教師鷹架建議 <span class="t">論文 §4、圖 1</span>。</p>
+<p>模型分工：Qwen3-Omni-30B-A3B-Instruct 負責從影片抽特徵並標時間戳，影片切成 45 秒一段處理後再接回；Qwen3-30B-A3B-Thinking 以溫度 0.2 負責打分與寫理由 <span class="t">論文 §4.3</span>。說話者分辨用了視覺輔助的 diarization <span class="t">論文 §4.3</span>。</p>
+<div class="o"><div class="en">“using closed-source, API-based models (e.g., Gemini, GPT-4o) would require transmitting raw biometric data to external servers”</div><div class="zh">使用閉源、透過 API 的模型（例如 Gemini、GPT-4o），就必須把原始生物特徵資料傳到外部伺服器。</div><div class="small">論文 §4.3</div></div>
+<p><b>這張圖證明了什麼：</b>它只說明架構，不提供任何準確度證據。值得注意的是，抽特徵和打分是兩個模型、兩個步驟，所以最後的投入分數會疊加兩層誤差：特徵抽錯，打分再好也救不回來 <span class="t g">推論</span>。</p>
+
+<h3>附錄表 1：每個向度要看哪些線索</h3>
+<table class="stack"><thead><tr><th>向度</th><th>臉部</th><th>視線</th><th>情緒</th><th>對話</th></tr></thead><tbody>
+<tr><td data-l="向度">認知</td><td data-l="臉部">AU4、AU7 可能代表專注；AU1、AU2、AU5 可能伴隨驚訝、不確定或頓悟</td><td data-l="視線">持續看任務資源，且同時有推理證據時才算</td><td data-l="情緒">只當脈絡；情緒類別本身不足以證明認知投入</td><td data-l="對話">解釋、理由、延伸、相關提問、策略性求助</td></tr>
+<tr><td data-l="向度">情緒</td><td data-l="臉部">AU6、AU12 正向；AU15、AU17 可能負向</td><td data-l="視線">不單獨評分，只當脈絡</td><td data-l="情緒">與任務相關的享受、興趣、時機合宜的驚訝；中性或負向要配合參與與對話解讀</td><td data-l="對話">興趣、享受、鼓勵、支持；持續敵意或明說沒興趣代表較低</td></tr>
+<tr><td data-l="向度">行為</td><td data-l="臉部">AU25 到 27 可能伴隨說話，需用音訊或對話佐證</td><td data-l="視線">看螢幕、資源或夥伴，且有協調的視線轉移</td><td data-l="情緒">不單獨評分，只當脈絡</td><td data-l="對話">與任務相關的貢獻、輪流回應、協調、持續參與；長時間離題代表較低</td></tr>
+</tbody></table>
+<p class="small">論文附錄 A 表 1，中文為我的摘譯。</p>
+<p><b>這張表證明了什麼：</b>規準寫得很謹慎，多處用「可能」並要求跨模態佐證，等於承認單一線索不可靠 <span class="t">論文附錄 A</span>。但這也解釋了消融結果：只給臉部或只給情緒時，模型按規準本來就該說「證據不足」，單模態 κ 偏低有一部分是設計使然，不一定代表多模態有額外的「融合」價值 <span class="t g">推論</span>。</p>
+
+<h3>附錄表 2：1 到 5 分的評分規準</h3>
+<table class="stack"><thead><tr><th>分數</th><th>認知</th><th>情緒</th><th>行為</th></tr></thead><tbody>
+<tr><td data-l="分數">1 很低</td><td data-l="認知">幾乎看不到理解上的投入，發言多半無關或缺乏推理</td><td data-l="情緒">反覆表達沒興趣或敵意，並退出任務或合作</td><td data-l="行為">大多離題，或有機會參與卻長時間不參與</td></tr>
+<tr><td data-l="分數">3 中等</td><td data-l="認知">間歇出現相關提問或解釋，推理不穩定</td><td data-l="情緒">有些興趣、享受或支持，情感投入起伏</td><td data-l="行為">大致參與，偶爾分心或協調失誤</td></tr>
+<tr><td data-l="分數">5 很高</td><td data-l="認知">持續且延伸的推理，連結想法、評估替代方案或修正策略</td><td data-l="情緒">持續明顯的情感投入，包含熱忱、鼓勵、面對挑戰的建設性反應</td><td data-l="行為">持續主動參與，貢獻一直推進任務並支持協調</td></tr>
+</tbody></table>
+<p class="small">論文附錄 A 表 2 節錄（2 分與 4 分略），中文為我的摘譯。</p>
+<div class="o"><div class="en">“Neutral expressions, negative emotions, or silence alone do not establish low engagement.”</div><div class="zh">光是中性表情、負向情緒或沉默，不足以認定投入低。</div><div class="small">論文附錄 A 表 2 註</div></div>
+<p><b>這張表證明了什麼：</b>附錄的規準另外規定「看不到的證據記為證據不足，而不是給低分」<span class="t">論文附錄 A</span>。但正文從沒報告有多少任務被標為證據不足，也沒說這些任務怎麼進入課堂與課程層的平均 <span class="t q">還不確定</span>。</p>
+
+<h3>§5.1 與 §5.2 的 κ：0.78 是怎麼來的</h3>
+<div class="duo">
+<div class="bars">
+<div class="bar bl"><span>兩位人類之間</span><div class="tr"><div class="f" style="width:86%"></div></div><span class="v">.86</span></div>
+<div class="bar"><span>臉部與視線</span><div class="tr"><div class="f" style="width:71%"></div></div><span class="v">.71</span></div>
+<div class="bar"><span>情緒分類</span><div class="tr"><div class="f" style="width:75%"></div></div><span class="v">.75</span></div>
+<div class="bar"><span>對話轉錄</span><div class="tr"><div class="f" style="width:93%"></div></div><span class="v">.93</span></div>
+<div class="bar me"><span>投入評分</span><div class="tr"><div class="f" style="width:72%"></div></div><span class="v">.72</span></div>
+<div class="bar bl"><span>四項平均</span><div class="tr"><div class="f" style="width:78%"></div></div><span class="v">.78</span></div>
+</div>
+<div class="bars">
+<div class="bar"><span>只給臉部</span><div class="tr"><div class="f" style="width:49%"></div></div><span class="v">.49</span></div>
+<div class="bar"><span>只給視線</span><div class="tr"><div class="f" style="width:54%"></div></div><span class="v">.54</span></div>
+<div class="bar"><span>只給情緒</span><div class="tr"><div class="f" style="width:47%"></div></div><span class="v">.47</span></div>
+<div class="bar"><span>只給對話</span><div class="tr"><div class="f" style="width:57%"></div></div><span class="v">.57</span></div>
+<div class="bar me"><span>多模態（論文寫的）</span><div class="tr"><div class="f" style="width:78%"></div></div><span class="v">.78</span></div>
+</div>
+</div>
+<p class="small">左：論文 §5.1，人類與 LLM 在四個子任務上的 κ；右：論文 §5.2，各輸入條件下投入評分與人評的 κ。橘色是本頁要比較的兩個數字。</p>
+<div class="eq"><code>(0.71 + 0.75 + 0.93 + 0.72) / 4 = 3.11 / 4 = 0.7775 ≈ 0.78</code>
+<p class="small">§5.1 寫的是「人類與 LLM 的平均一致度 κ=0.78」，再分列四項；四項平均正好是 0.78 <span class="t c">從表算的</span>。§5.2 又把多模態投入評分寫成 0.78，和這個平均值相同 <span class="t">論文 §5.2</span>。最可能的情況是 §5.2 直接沿用了四項平均，而投入評分本身是 0.72 <span class="t g">推論</span>。也可能 §5.2 用了不同的設定或樣本，論文沒有說明 <span class="t q">還不確定</span>。</p></div>
+<p><b>這組數字證明了什麼：</b>就算用 0.72 比，多模態仍高於所有單模態（最高 0.57），方向沒變 <span class="t c">從表算的</span>。但「對話轉錄 κ=0.93」本身就很奇怪：轉錄一般用字錯率評估，κ 要先把轉錄切成類別才能算，論文沒說怎麼切 <span class="t q">還不確定</span>。另外 κ 沒有信賴區間；如果投入評分約 100 筆、假設機率一致度 0.35，0.72 的 95% 區間大約是 0.60 到 0.84，單模態 0.57 的區間約 0.43 到 0.71，兩者靠得比文字描述近 <span class="t g">推論</span>。</p>
+<p>專家評估：兩位教育專家用 5 點量表評 LLM 報告，準確 M=3.9、相關 M=4.2、可行動 M=4.1 <span class="t">論文 §5.1</span>。沒有標準差、評了幾份報告、兩位專家彼此一致度，也沒有對照組（例如人寫的報告）<span class="t g">推論</span>。</p>
+
+<h3>圖 2：第 8 組的一堂課，三層報告長什麼樣</h3>
+<p>圖 2 是第 8 組的完整報告：左邊是第 7 個任務的任務層側寫（兩位學生的臉部、視線、情緒時間戳與對話節錄，加上三向度星等和一句重點）；右上是課堂層，13 個任務的逐項分數折線、兩人平均分數的協作動態圖，以及亮點與待改進處；下方是課程層，四堂課的全部任務折線與教師建議 <span class="t">論文 §5.3、圖 2</span>。下表是我從圖 2 右上的折線讀出的分數（認知／情緒／行為），平均欄可以和圖 2c 的點對照：</p>
+<table><thead><tr><th class="num">任務</th><th>學生 1 認／情／行</th><th class="num">學生 1 平均</th><th>學生 2 認／情／行</th><th class="num">學生 2 平均</th></tr></thead><tbody>
+<tr><td class="num">1</td><td>1／1／1</td><td class="num hl">1.00</td><td>2／2／2</td><td class="num">2.00</td></tr>
+<tr><td class="num">2</td><td>1／1／1</td><td class="num hl">1.00</td><td>3／3／3</td><td class="num">3.00</td></tr>
+<tr><td class="num">3</td><td>4／3／4</td><td class="num">3.67</td><td>4／4／4</td><td class="num">4.00</td></tr>
+<tr><td class="num">4</td><td>3／3／3</td><td class="num">3.00</td><td>4／4／5</td><td class="num">4.33</td></tr>
+<tr><td class="num">5</td><td>3／3／3</td><td class="num">3.00</td><td>5／3／4</td><td class="num">4.00</td></tr>
+<tr><td class="num">6</td><td>2／2／1</td><td class="num hl">1.67</td><td>5／3／5</td><td class="num">4.33</td></tr>
+<tr><td class="num">7</td><td>2／3／2</td><td class="num hl">2.33</td><td>4／4／3</td><td class="num">3.67</td></tr>
+<tr><td class="num">8</td><td>3／3／3</td><td class="num">3.00</td><td>4／3／4</td><td class="num">3.67</td></tr>
+<tr><td class="num">9</td><td>5／4／5</td><td class="num hl2">4.67</td><td>4／4／4</td><td class="num hl2">4.00</td></tr>
+<tr><td class="num">10</td><td>4／4／4</td><td class="num hl2">4.00</td><td>4／5／5</td><td class="num hl2">4.67</td></tr>
+<tr><td class="num">11</td><td>5／4／4</td><td class="num hl2">4.33</td><td>4／4／4</td><td class="num hl2">4.00</td></tr>
+<tr><td class="num">12</td><td>4／3／4</td><td class="num hl2">3.67</td><td>4／5／5</td><td class="num hl2">4.67</td></tr>
+<tr><td class="num">13</td><td>4／3／4</td><td class="num">3.67</td><td>3／4／2</td><td class="num">3.00</td></tr>
+</tbody></table>
+<p class="small">從論文圖 2 右上的折線目測讀出，每一列的平均都和圖 2c 標的值一致，所以讀數可信 <span class="t c">從表算的</span>。橘底是圖上標為「協作脫離」的任務，藍底是標為「協作高峰」的任務 9 到 12。</p>
+<div class="eq"><code>學生 1：認知 41/13 = 3.15、情緒 37/13 = 2.85、行為 39/13 = 3.00 → 圖上 3／3／3 星<br>學生 2：認知 50/13 = 3.85、情緒 48/13 = 3.69、行為 50/13 = 3.85 → 圖上 4／4／4 星</code>
+<p class="small">課堂層星等就是任務分數的平均四捨五入 <span class="t c">從表算的</span>。也就是說，這一層的「LLM 綜合判斷」在數字上和直接取平均沒有差別 <span class="t g">推論</span>。</p></div>
+<p><b>這張圖證明了什麼：</b>它證明報告的格式可行、內部數字一致，但它是作者挑的一組示範，不是準確度證據 <span class="t g">推論</span>。有兩處要小心。第一，任務 6、7 被標成「協作脫離」，但那時學生 2 的平均是 4.33 和 3.67，脫離的只有學生 1 <span class="t c">從表算的</span>。第二，論文說學生 2「一直很正向」，可是學生 2 的情緒分在任務 1 是 2、任務 5、6、8 是 3，並不穩定 <span class="t c">從表算的</span>。這一堂課只有 13 個任務，少於每堂約 25 個的設計 <span class="t c">從表算的</span>，論文沒說是做得慢還是影片缺漏 <span class="t q">還不確定</span>。</p>
+
+<h3>圖 3：LLM 評分和學生自評，中度相關</h3>
+<table><thead><tr><th>向度</th><th class="num">圖 3 標示 r</th><th class="num">圖 3 標示 p</th><th class="num">正文 r</th><th class="num">正文 p</th><th class="num">我重算的 p（n=26）</th></tr></thead><tbody>
+<tr><td>情緒</td><td class="num hl">0.648</td><td class="num">0.000</td><td class="num hl">0.66</td><td class="num">&lt; .001</td><td class="num">.0003</td></tr>
+<tr><td>認知</td><td class="num hl">0.626</td><td class="num">0.001</td><td class="num hl">0.64</td><td class="num">&lt; .001</td><td class="num">.0006</td></tr>
+<tr><td>行為</td><td class="num">0.589</td><td class="num">0.002</td><td class="num">0.59</td><td class="num">&lt; .01</td><td class="num">.0015</td></tr>
+</tbody></table>
+<p class="small">圖 3 數值框中的 r、p 與論文 §5.4 正文。重算用 t = r√(n−2)/√(1−r²)，n=26 為參與人數 <span class="t c">從表算的</span>。</p>
+<p>用圖上的 r 值與 n=26 算出的 p 值，和圖上標的 p 完全吻合，表示圖是用 26 人算的 <span class="t c">從表算的</span>。但正文把情緒和認知的 r 寫成 0.66、0.64，比圖上多了約 0.012 到 0.014，不是四捨五入能解釋的 <span class="t c">從表算的</span>。</p>
+<div class="eq"><code>r = 0.648，n = 26：Fisher z 95% 區間 ≈ [0.35, 0.83]，r² = 0.42<br>r = 0.626：[0.32, 0.82]，r² = 0.39<br>r = 0.589：[0.26, 0.79]，r² = 0.35</code>
+<p class="small">區間下限只有 0.26 到 0.35；LLM 評分最多解釋自評約四成的變異 <span class="t c">從表算的</span>。</p></div>
+<div class="o"><div class="en">“LLM ratings also showed wider distributions and more outliers at the lower end, suggesting that they may capture disengagement that retrospective self-reports overlook.”</div><div class="zh">LLM 評分的分布也比較寬、低分端的離群值較多，顯示它們可能抓到回溯式自評忽略的投入不足。</div><div class="small">論文 §5.4（作者隨後也說這需要進一步驗證）</div></div>
+<p>但從圖 3 目測，三個向度都是<b>自評</b>的範圍比較寬：情緒自評約 2.2 到 5.0、LLM 約 3.0 到 4.5；認知自評約 2.0 到 5.0、LLM 約 2.5 到 4.7；行為自評約 3.0 到 5.0、LLM 約 3.2 到 4.8 <span class="t g">推論</span>。論文說的「分布」可能指另一張沒放進來的圖 <span class="t q">還不確定</span>。</p>
+<p><b>這張圖證明了什麼：</b>有中度的收斂效度，但只有 26 個點，而且自評何時施測（每堂課後或課程結束時）沒寫；如果自評只做一次，就是拿整門課約 80 個任務的平均和一次回憶比 <span class="t q">還不確定</span>。行為向度的回歸線明顯被兩個 LLM 評分約 3.2 的點拉動 <span class="t g">推論</span>。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 「多模態 κ=0.78」其實是四項平均</h3><p>§5.1 的平均 κ=0.78 等於臉部視線 .71、情緒 .75、轉錄 .93、投入評分 .72 的平均 <span class="t c">從表算的</span>。§5.2 拿同一個 0.78 和單模態「投入評分」比 <span class="t">論文 §5.2</span>。同類可比的應是 0.72 <span class="t g">推論</span>。摘要沒有報這個數字，papers.json 的一句話重點直接引用了 0.78。</p></div>
+<div class="card"><h3>2. 圖 3 的 r 和正文不同</h3><p>圖上情緒 r=0.648、認知 r=0.626；正文寫 0.66、0.64 <span class="t">論文圖 3、§5.4</span>。行為兩處都是 0.59。可能正文用了另一次分析或打錯 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>3. 正文和附錄對「中性表情」的規定相反</h3><p>§4.1 說「負向情緒或中性情感給較低分」<span class="t">論文 §4.1</span>；附錄表 2 的註說「光是中性表情、負向情緒或沉默不足以認定投入低」<span class="t">論文附錄 A</span>。不知道模型實際用的是哪一版提示 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>4. 自評分數的級距和題數對不起來</h3><p>情緒量表 4 題，平均分只會是 0.25 的倍數；認知 3 題，只會是三分之一的倍數 <span class="t">論文 §3</span>。但圖 3 的情緒與認知自評出現 4.2、4.6、3.4、2.2 這類 0.2 級距的值；行為（3 題）則出現 4.33、4.67，符合題數 <span class="t g">推論</span>。可能是多次施測平均，或題數寫錯 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>5. 「LLM 分布較寬」和圖相反</h3><p>§5.4 說 LLM 評分分布較寬、低端離群值多 <span class="t">論文 §5.4</span>，但圖 3 上三個向度都是自評的範圍較寬 <span class="t g">推論</span>。作者自己也補了一句「分布差異本身不能證明更敏感」<span class="t">論文 §5.4</span>。</p></div>
+<div class="card"><h3>6. 一個任務、兩個學生，「協作脫離」標錯對象</h3><p>圖 2c 把任務 6、7 標成「協作脫離」，但學生 2 當時分數是 4.33、3.67 <span class="t c">從表算的</span>。§6.1 說學生 2「一直很正向」，學生 2 的情緒分其實在 2 到 5 之間起伏 <span class="t c">從表算的</span>。</p></div>
+<div class="card"><h3>7. 1,072 段影片和 13 組 × 102 任務對不上</h3><p>13 × 102 = 1,326，比 1,072 多 254 段 <span class="t c">從表算的</span>。各組完成數不同很正常，但論文沒有報各組任務數，也沒說缺漏怎麼處理 <span class="t q">還不確定</span>。人工標註的 100 段是 9.3%，論文寫 10% <span class="t c">從表算的</span>。</p></div>
+<div class="card"><h3>8. 擴充版多了什麼，論文沒說</h3><p>資料集引用同一群作者的 AIED 2026 論文 <span class="t">論文 §3、參考文獻</span>，arXiv 摘要頁註明本文是其擴充版 <span class="t">arXiv 摘要頁</span>。正文沒有標出哪些分析是新的，例如附錄規準、§6.2 到 §6.3 的討論是否為新增 <span class="t q">還不確定</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §4.3 設定、§5、§6.2、§7 限制</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>本機的多模態大模型能從課堂影片抽出可信的臉部、視線、情緒與對話紀錄。</b> 撐點：子任務 κ 0.71、0.75、0.93 <span class="t">論文 §5.1</span>。強度：中。只在 100 段上驗證，而臉部與視線被合併成一個 κ，看不出共同注意判得準不準 <span class="t g">推論</span>。</li>
+<li><b>依規準打的投入分數和人評一致。</b> 撐點：κ=0.72（投入評分）<span class="t">論文 §5.1</span>。強度：中。未說明是否加權、幾筆評分、有沒有信賴區間。</li>
+<li><b>多模態比單模態好。</b> 撐點：0.78 對 0.47–0.57 <span class="t">論文 §5.2</span>。強度：中偏弱。方向成立，但 0.78 很可能是四項平均，可比的是 0.72；單模態低分部分來自規準本身要求跨模態佐證 <span class="t g">推論</span>。</li>
+<li><b>LLM 分數有收斂效度。</b> 撐點：與自評 r 0.59 到 0.65，n=26 <span class="t">論文圖 3</span>。強度：中。樣本小、區間寬，正文與圖的 r 不一致。</li>
+<li><b>三層報告對教師有用。</b> 撐點：兩位專家評分 3.9 到 4.2 <span class="t">論文 §5.1</span>，以及一組個案 <span class="t">論文 §5.3</span>。強度：弱。沒有教師實際使用、沒有對照。</li>
+<li><b>一人的情緒投入能帶動夥伴。</b> 撐點：第 8 組的折線 <span class="t">論文 §6.1</span>。強度：最弱。單一個案、無檢定；我的延遲相關兩個方向一樣，去趨勢後消失 <span class="t c">從表算的</span>。這也是最值得接手的一環。</li>
+</ol>
+
+<h3>你的版本：四週重做，把「錨定效應」變成可檢驗的問題</h3>
+<p>對學習分析與自主學習研究來說，這篇最有價值的不是準確度數字，而是「共享調節」的假說：夥伴的情緒狀態會不會調節另一人的投入 <span class="t g">推論</span>。要回答它，需要的是全部 13 組的任務層分數，以及比較嚴謹的時間序列分析。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>取得或重建任務層的三向度分數（每組約 80 個任務）。先只用規準、讓兩位人類評 20% 的任務，報告加權 κ 與 95% 區間，並記錄「證據不足」的比例。</p></div>
+<div class="card"><b>第 2 週</b><p>重做消融：同一批任務、同一提示、每種輸入跑 5 次，分開報告投入評分的 κ 與重跑的變異；把「規準要求跨模態佐證」和「真正的融合效益」拆開，例如加一組「全部模態但打亂時間對齊」。</p></div>
+<div class="card"><b>第 3 週</b><p>檢驗錨定假說：每組做延遲相關或交叉延遲模型，先扣掉共同時間趨勢與任務難度，再用多層次模型把 13 組合併估計，看「夥伴情緒在 t」對「本人投入在 t+1」的效果是否高於反方向。</p></div>
+<div class="card"><b>第 4 週</b><p>效度與公平：自評在每堂課後施測，和同一堂的 LLM 分數比；依性別或族裔分組比較 LLM 與人評的誤差，回應作者在 §7 自己提的偏誤問題。</p></div>
+</div>
+<p>重算用的程式（只用論文報告的數字和從圖 2 讀出的分數，不需要原始資料）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># pip install numpy scipy
+import numpy as np
+from scipy import stats
+
+# 1. §5.1 四項 κ 的平均
+ks = {"臉部與視線": 0.71, "情緒": 0.75, "對話轉錄": 0.93, "投入評分": 0.72}
+print("四項平均 κ =", round(np.mean(list(ks.values())), 4))   # 0.7775
+
+# 2. 圖 3：由 r 和 n=26 算 p 值與 Fisher z 區間
+def r_test(r, n=26):
+    t = r * np.sqrt(n - 2) / np.sqrt(1 - r * r)
+    p = 2 * stats.t.sf(t, n - 2)
+    z, se = np.arctanh(r), 1 / np.sqrt(n - 3)
+    return round(p, 4), np.tanh([z - 1.96 * se, z + 1.96 * se]).round(2)
+for name, r in [("情緒(圖)", .648), ("認知(圖)", .626), ("行為", .589),
+                ("情緒(正文)", .66), ("認知(正文)", .64)]:
+    print(name, r, r_test(r))
+
+# 3. 第 8 組：從圖 2 讀出的 13 個任務分數（認知、情緒、行為）
+s1 = {"cog": [1,1,4,3,3,2,2,3,5,4,5,4,4],
+      "emo": [1,1,3,3,3,2,3,3,4,4,4,3,3],
+      "beh": [1,1,4,3,3,1,2,3,5,4,4,4,4]}
+s2 = {"cog": [2,3,4,4,5,5,4,4,4,4,4,4,3],
+      "emo": [2,3,4,4,3,3,4,3,4,5,4,5,4],
+      "beh": [2,3,4,5,4,5,3,4,4,5,4,5,2]}
+for who, s in [("學生1", s1), ("學生2", s2)]:
+    print(who, {k: round(np.mean(v), 2) for k, v in s.items()})  # 四捨五入後即星等
+m1 = np.mean(list(s1.values()), axis=0)       # 學生 1 每個任務的三向度平均
+e2 = np.array(s2["emo"], dtype=float)         # 學生 2 的情緒分數
+print("圖 2c 學生 1：", m1.round(2))
+
+# 4. 錨定假說的簡單檢查：延遲相關，兩個方向都算，再扣掉線性趨勢
+t = np.arange(13)
+def detrend(y):
+    return y - np.polyval(np.polyfit(t, y, 1), t)
+print("學生2情緒(t)→學生1(t+1)", stats.pearsonr(e2[:-1], m1[1:]))
+print("學生1(t)→學生2情緒(t+1)", stats.pearsonr(m1[:-1], e2[1:]))
+d1, d2 = detrend(m1), detrend(e2)
+print("去趨勢後 正向", stats.pearsonr(d2[:-1], d1[1:]))
+print("去趨勢後 反向", stats.pearsonr(d1[:-1], d2[1:]))
+
+# 5. κ 的粗略區間（假設 n=100、機率一致度 pe=0.35；論文沒給這兩個數）
+for k in (0.72, 0.78, 0.57, 0.47):
+    pe = 0.35; po = k * (1 - pe) + pe
+    se = np.sqrt(po * (1 - po) / 100) / (1 - pe)
+    print(k, "≈", round(k - 1.96 * se, 2), "到", round(k + 1.96 * se, 2))</pre>
+<p class="small">我實際執行的結果：四項平均 0.7775；延遲相關正向 r=0.60（p=.038）、反向 r=0.57（p=.052），去趨勢後兩者都約 0.25 到 0.26（p&gt;.4）<span class="t c">從表算的</span>。第 5 段的區間依賴假設的 n 和 pe，只能當量級參考 <span class="t g">推論</span>。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. 論文說多模態 κ=0.78，你要怎麼引用這個數字？</summary><p>要說清楚它是什麼的一致度。§5.1 的 0.78 是臉部視線、情緒、轉錄、投入評分四項 κ 的平均，算出來正好 0.7775 <span class="t c">從表算的</span>；只看投入評分是 0.72 <span class="t">論文 §5.1</span>。引用時寫「投入評分 κ=0.72，多模態仍高於單模態的 0.47 到 0.57」比較安全 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. 消融比較能證明「融合」有額外價值嗎？</summary><p>不能完全證明。規準本身要求跨模態佐證，例如情緒與視線在某些向度「不單獨評分」<span class="t">論文附錄 A</span>，所以只給一種輸入時分數本來就會不穩。要證明融合的價值，需要對照「全部模態但打亂時間對齊」之類的條件，看時間對齊本身有沒有貢獻 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 為什麼用本機的 Qwen3 而不用 GPT-4o 或 Gemini？代價是什麼？</summary><p>因為資料是兒童的影音紀錄，送到外部 API 等於傳出生物特徵資料 <span class="t">論文 §4.3</span>。代價是模型能力受限，影片得切成 45 秒一段再接回 <span class="t">論文 §4.3</span>；論文沒有和更大的模型比，所以不知道換模型準確度會差多少 <span class="t q">還不確定</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 和學生自評 r 約 0.6，算是好的效度證據嗎？</summary><p>算中度的收斂證據，但有限制：只有 26 人，r=0.589 的 95% 區間約 0.26 到 0.79 <span class="t c">從表算的</span>；自評是回溯式、何時施測沒寫；圖與正文的 r 也不一致 <span class="t">論文圖 3、§5.4</span>。而且兩個方法都可能受同一種「外顯表現」影響，相關不代表兩者都量到內在的認知投入 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 一台筆電鏡頭能判斷「共同注意」嗎？</summary><p>很難直接判斷。兩人坐在同一台筆電前，鏡頭只能看到他們的臉朝向螢幕或朝向彼此，看不到確切注視點 <span class="t g">推論</span>。論文把臉部與視線合併算一個 κ=0.71 <span class="t">論文 §5.1</span>，無法單獨評估視線，更不用說共同注意。作者也承認小組變大時共同注意會更模糊 <span class="t">論文 §6.3</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 「一人的情緒是另一人的錨」這個發現，要怎麼才能成立？</summary><p>目前只有第 8 組一個個案 <span class="t">論文 §6.1</span>。從圖 2 讀出的分數看，兩個方向的延遲相關差不多，扣掉共同上升趨勢後也不顯著 <span class="t c">從表算的</span>。要成立，至少要在 13 組上做交叉延遲分析，控制任務難度與時間趨勢，並說明為什麼方向是「情緒帶動參與」而不是反過來 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 臉部辨識對兒童與不同族群的偏誤，這篇怎麼處理？</summary><p>作者在 §6.2 與 §7 承認臉部辨識對兒童誤差較高、在種族、性別、年齡上有表現差異 <span class="t">論文 §6.2、§7</span>，處理方式是多模態交叉比對、輸出敘述而非二元分類、以及多層彙整來平滑瞬間誤判 <span class="t">論文 §6.2</span>。但沒有任何分組的誤差分析，所以這些緩解手段有沒有用並未被檢驗 <span class="t q">還不確定</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果教師真的拿這份報告用，你最擔心什麼？</summary><p>第一，課堂層星等其實就是任務分數平均 <span class="t c">從表算的</span>，看起來像「綜合判斷」卻沒有額外資訊；第二，標籤可能誤導，例如把只有一人脫離的任務標成「協作脫離」<span class="t c">從表算的</span>；第三，規準正文與附錄對中性表情的說法相反，教師無從知道低分是因為真的不投入還是證據不足 <span class="t">論文 §4.1、附錄 A</span>。需要的是教師實際使用的研究，而不只是兩位專家打分 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇是新加坡南洋理工和 A*STAR 團隊在 AIED 2026 論文上的擴充版。他們讓兩個在本機跑的 Qwen3 模型看 13 組學生結對寫程式的 1,072 段影片，從臉部動作、視線、情緒和對話推論認知、情緒、行為三種投入，再從單一任務彙整成一堂課、一整門課的報告。他們報告和人評的一致度 κ 0.78，高於只用單一模態的 0.47 到 0.57，和學生自評也有 0.6 左右的相關。但我拆開來看，0.78 是四個子任務的平均，其中轉錄就有 0.93，投入評分本身是 0.72；圖上的相關係數和正文也不一致。最有意思的主張是「一個人的穩定情緒能帶動夥伴」，可是只有一組個案，我用圖上的分數算，方向性看不出來。我的結論是：本機多模態流程可行、報告格式值得參考，但準確度要用 0.72 來談，共享調節的假說還需要用全部組別認真檢驗。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 CC BY-NC-SA 4.0 授權，帶有「非商業」與「相同方式分享」條件，因此本頁不做全文翻譯，也不放原圖。這裡改成逐節中文導讀：每節用自己的話講清楚，只引一兩句關鍵短句並附中譯。需要原文時請直接讀「來源」裡的 HTML 全文。</p>
+
+<h3>摘要</h3>
+<p>作者認為既有投入評量多是靜態、看結果的；既有多模態學習分析又偏重個人、偏重視覺訊號，而且把豐富的行為資料壓成一個數字。他們提出一個用 LLM 的階層式框架，整合對話與非語言線索，把投入軌跡寫成可解讀的敘述，並在 13 組、102 個結對任務、1,072 段影片上示範。摘要本身沒有報告任何準確度數字。</p>
+<div class="o"><div class="en">“reduce rich behavioral data to numerical predictions”</div><div class="zh">把豐富的行為資料化約成數值預測。</div><div class="small">論文摘要，作者對既有方法的批評</div></div>
+
+<h3>§1 緒論</h3>
+<p>投入影響學生學到什麼、怎麼學。問卷與教師觀察是事後、主觀的，抓不到當下的變化；協作情境裡投入又是在互動中生成的，不是個人行為的加總。既有研究重視線與表情、忽略對話，又多處理靜態圖片或短片段，還常把投入當成一維的李克特分數。作者因此提出巢狀時間結構的框架，研究問題是：這個框架能多準確地從原始多模態資料辨識並綜合多尺度的投入模式。</p>
+<div class="o"><div class="en">“engagement is not merely the sum of individual behaviors and attitudes”</div><div class="zh">投入不只是個人行為與態度的總和。</div><div class="small">論文 §1</div></div>
+
+<h3>§2 文獻回顧</h3>
+<p>§2.1 介紹投入的定義與 Fredricks 的行為、認知、情緒三向度，並指出三者都和學習表現、滿意度、持續意願有關。§2.2 整理多模態學習分析在 K-12 程式、大學資工、數學師培、STEM 專題學習的應用，例如分析教師鷹架的即時與延遲效果、找出結對程式設計的四種協作群集。§2.3 說明各種資料模態：影像能看姿勢、手勢、表情與空間位置，音訊與對話則是參與的主要指標，作者群自己先前發展過任務相關、社會情緒、離題三向度的對話編碼。</p>
+
+<h3>§3 學習情境</h3>
+<p>26 位學生上 4 堂 Code.org 程式課，每堂約 25 個結對任務、45 分鐘練習，兩人輪流當駕駛與領航。投入另用問卷自評，三個分量表的 α 為 .79 到 .90。用 OBS 和筆電內建鏡頭與麥克風錄影，去識別化並裁切到只剩兩人的臉與上半身，共 1,072 段。所有分析模型都在本機執行，作者也提醒 LLM 的預測可能受人口特徵與雜訊影響，要謹慎解讀。</p>
+
+<h3>§4.1 資料處理</h3>
+<p>影片以任務為最小單位切段。抽取四類特徵：12 個臉部動作單位、視線方向（含夥伴間的共同注意）、七類情緒及 0 到 1 的強度、對話（說話時間、輪替、推理用語與協作用語，並用作者先前的編碼方案標註）。結對時學生大多坐著看螢幕，所以不納入手勢。所有串流用統一時間戳對齊，例如持續看螢幕、同時皺眉、又說出「因為、所以」，就是專注認知投入的證據。最後依三向度把線索對應到 5 點規準（附錄 A）。</p>
+<div class="o"><div class="en">“We did not include gesture features, as the pair programming setting involved with minimal large-scale body movements.”</div><div class="zh">我們沒有納入手勢特徵，因為結對程式設計的情境中很少有大幅度的肢體動作。</div><div class="small">論文 §4.1</div></div>
+
+<h3>§4.2 多模態融合與時間彙整</h3>
+<p>三層對應真實課程：任務層列出每位學生的特徵時間線並依規準給分附證據；課堂層把一堂課的任務彙整成趨勢、協作高峰與待改進處；課程層把各堂摘要合成最終報告，描述個人與小組的投入演變、脫離期，並提出有證據的鷹架建議。為了降噪，視覺特徵以「有起訖時間的事件」記錄，而不是每秒取樣，學生出鏡頭的時段也會記下。</p>
+
+<h3>§4.3 模型設定與分析方法</h3>
+<p>特徵抽取用 Qwen3-Omni-30B-A3B-Instruct，打分用 Qwen3-30B-A3B-Thinking、溫度 0.2，理由是兒童影音資料不能送到外部 API。長影片切成 45 秒一段再接回，並用視覺輔助分辨說話者。驗證分四部分：兩位評分者標註 100 段影片並算 κ、兩位教育專家用 5 點量表評報告；單模態消融；個案軌跡；與自評的 Pearson 相關。</p>
+
+<h3>§5.1 人工驗證</h3>
+<p>兩位人類之間 κ=0.86；人類與 LLM 平均 κ=0.78，細項為臉部與視線 0.71、情緒 0.75、對話轉錄 0.93、投入評分 0.72。專家給報告的準確、相關、可行動平均為 3.9、4.2、4.1。作者據此支持以 LLM 評估投入。本頁的「第二輪」說明了為什麼 0.78 要拆開看。</p>
+
+<h3>§5.2 單模態比較</h3>
+<p>一次只給一種模態時，和人評的一致度是臉部 0.49、視線 0.54、情緒 0.47、對話 0.57，多模態為 0.78。作者的解讀是整合模態提供更完整的評估基礎。</p>
+
+<h3>§5.3 投入軌跡個案</h3>
+<p>以第 8 組示範三層報告。任務層把兩位學生的特徵並排，LLM 依觀察給三向度分數並寫一句重點；課堂層把 13 個任務整理成每人的趨勢、脫離期與高峰期，指出學生 1 從早期脫離中恢復、學生 2 持續正向；課程層用折線呈現四堂課的演變，提出三項建議（例如把任務切短、借重學生 2 的正向情緒、加入視覺提示維持專注），並說這種報告也能跨課程彙整成學期報告。</p>
+
+<h3>§5.4 相關分析</h3>
+<p>參與者三向度的投入都偏高。LLM 評分與自評正相關：情緒 0.66、認知 0.64、行為 0.59（正文數字）。作者另提到 LLM 評分分布較寬、低端離群值較多，可能抓到自評忽略的脫離，但隨即說明分布差異本身不足以證明這點。</p>
+<div class="o"><div class="en">“differences in rating distributions alone do not establish greater sensitivity to disengagement”</div><div class="zh">光憑評分分布的差異，並不能確立它對投入不足更敏感。</div><div class="small">論文 §5.4</div></div>
+
+<h3>§6 討論與意涵</h3>
+<p>§6.1 從個案提出：一開始兩人投入不同步，但一方持續的情緒投入像調節的錨，逐漸提高另一方的認知與行為參與，作者認為這支持社會共享調節理論。§6.2 討論視覺線索的歧義（皺眉可能是挫折、困惑、不適或深度思考），以多模態交叉比對、敘述式輸出、多層彙整三種方式緩解。§6.3 討論擴展到更大小組時，視線與共同注意會更難判斷，社會懈怠與角色分化也會讓投入運作方式不同。§6.4 主張投入是動態狀態而非穩定特質，LLM 敘述能補上多模態學習分析的「可解釋性缺口」，報告目的是讓教師快速找到關鍵模式，而不是逐份閱讀。</p>
+<div class="o"><div class="en">“one partner’s sustained emotional engagement serves as a regulatory anchor”</div><div class="zh">一位夥伴持續的情緒投入，扮演了調節的錨。</div><div class="small">論文 §6.1</div></div>
+
+<h3>§7 結論與限制</h3>
+<p>作者重申框架能整合語言與非語言線索、捕捉投入的動態與多向度。限制有兩點：樣本小，統計檢定力與推論範圍有限；自動臉部分析在種族、性別、年齡上有偏誤，對兒童誤差特別高。未來應在更大、更多元的樣本與更長的介入期間驗證，檢查不同人口特徵的預測準確度，發展兒童專用模型與重視公平的分析流程。</p>
+
+<h3>附錄 A 投入對應與評分規準</h3>
+<p>表 1 列出三向度各自可參考的臉部、視線、情緒、對話線索，並強調所有線索都要放在任務脈絡和其他證據中解讀。表 2 是 1 到 5 分的規準，每個向度、每個分數各一段描述；註明每個向度在任務片段內分開評、看證據的頻率、持續時間與品質，看不到的證據記為證據不足而不給低分。本頁第二輪已摘譯兩張表的重點。</p>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Yin, S. X., Liu, Z., Goh, D. H.-L., &amp; Chen, N. F. (2026). <i>Multimodal Learning Analytics for Engagement Pattern Recognition in Collaborative Learning</i>. arXiv:2612.23008v1. AIED 2026 論文的擴充版。授權：CC BY-NC-SA 4.0。</p>
+<p><a href="https://arxiv.org/abs/2612.23008">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.23008v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.23008v1">PDF</a></p>
+<p class="small">本頁的重算、推論與重做計畫為精讀者所作，不代表原作者觀點。圖 2、圖 3 的數值為目測讀出；出處以章節編號標示，因 HTML 版沒有頁碼。</p>
+</div></section>

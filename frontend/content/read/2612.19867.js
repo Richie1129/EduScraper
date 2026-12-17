@@ -1,0 +1,8 @@
+{
+const M={claim:[["填問卷的學生","23"],["回饋時間合適（Q8）","4.57"],["校正後顯著的題目","6/8"],"三個數字都出自論文 §4.3 與表 6。平均分數是 1 到 5 的李克特量表，中立點是 3。"],resp:[["填問卷的學生","23"],["三班選課人數","103"],["回收率","22%"],"論文寫 23/96≈24%，96 不知從何來；22% 是用表 3 的選課人數 44+29+30=103 算的。B、C 兩班只回收 9/59（15%）。"],fail:[["三班合計不及格率","33.0%"],["過去自動評分（無 AI）","32.5%"],["過去人工評分","40.9%"],"33.0% 是把表 3 的 14+11+9=34 除以 103 算的；32.5% 與 40.9% 出自論文 §4.1 引用的 [22]，學期與評分方式不同，不能直接比。"]};
+const bs=document.querySelectorAll("#machine button");
+bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",x===b));const v=M[b.dataset.v];[1,2,3].forEach(i=>{document.getElementById("m"+i).textContent=v[i-1][1];document.getElementById("m"+i+"l").textContent=v[i-1][0]});document.getElementById("mnote").textContent=v[3]}));
+const ls=document.querySelectorAll("#full button"),full=document.getElementById("full");
+ls.forEach(b=>b.addEventListener("click",()=>{ls.forEach(x=>x.setAttribute("aria-pressed",x===b));full.classList.remove("zh","en");if(b.dataset.l!=="both")full.classList.add(b.dataset.l)}));
+const cp=document.getElementById("copy");cp&&cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("code").textContent);cp.textContent="已複製"}catch(e){cp.textContent="請手動選取複製"}});
+{const fix=()=>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>{if(!c.dataset.l&&h[i])c.dataset.l=h[i]}))});fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});}}

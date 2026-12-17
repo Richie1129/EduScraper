@@ -57,6 +57,7 @@
 .pr .bar.bl .f{background:var(--blue)}
 .pr .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 .pr .duo{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.pr .duo>*,.pr .two>*,.pr .three>*{min-width:0}
 .pr .lad{display:flex;flex-direction:column;gap:8px;margin:14px 0}
 .pr .lad .s{display:grid;grid-template-columns:200px 1fr 80px;gap:10px;align-items:center;font-size:14px}
 .pr .round{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:-4px 0 14px}

@@ -10,7 +10,18 @@
     "org": "Technical University of Munich；Munich Center for Machine Learning (MCML)",
     "title": "What Are We Measuring? Trivial Baselines and the Observability Ceiling in Video-Based Mind Wandering Detection",
     "gist": "影像偵測「心智游移」的已發表結果幾乎都沒超過「全部猜正類」的 F1 底線；作者整套管線 24 種設定也沒一個顯著超過，但同一管線在投入度偵測上有效。",
-    "read": ""
+    "read": "yes",
+    "zh_title": "用網路攝影機偵測學生「心不在焉」，十年來的成績其實和「全部猜分心」差不多？",
+    "authors": [
+      "Anna Bodonhelyi",
+      "Mete Alp Bahadır",
+      "Mengdi Wang",
+      "Enkelejda Kasneci"
+    ],
+    "venue": "AAAI-27（arXiv 註記將收錄於論文集）",
+    "read_desc": "少數類 F1 有一條「全部猜分心」的白送底線。作者用正對照證明管線會學，卻在三個心智游移資料集上 24 組全數沒顯著贏過底線，人類評分者也在機率水準；本頁重算全部表格、模擬門檻收斂，並指出標籤自陳才是沒排除的替代解釋。",
+    "read_updated": "2026-12-17",
+    "short_title": "影片偵測心智游移：十年成績贏不了「全部猜分心」底線"
   },
   {
     "id": "2612.23008",
@@ -18,12 +29,23 @@
     "pub": "2026-10-07",
     "day": "2026-12-16",
     "ver": "v1（2026-10-07）",
-    "arxiv_cat": "cs.HC",
+    "arxiv_cat": "cs.HC, cs.AI",
     "rel": "高",
     "org": "Nanyang Technological University；A*STAR（新加坡）",
     "title": "Multimodal Learning Analytics for Engagement Pattern Recognition in Collaborative Learning",
-    "gist": "用本地端 LLM 整合臉部、凝視、情緒與對話，對結對程式設計的投入度做任務／課堂／課程三層分析；多模態與人評一致度 κ=0.78，遠高於單一模態的 0.47–0.57。",
-    "read": ""
+    "gist": "用本地端 LLM 整合臉部、凝視、情緒與對話，對結對程式設計的投入度做任務／課堂／課程三層分析；投入評分與人評 κ=0.72（論文報的 0.78 是四項子任務平均），高於單一模態的 0.47–0.57。",
+    "read": "yes",
+    "zh_title": "讓本地端 LLM 看 1,072 段結對寫程式的影片、替學生的投入度打分：號稱和人評一致 κ=0.78，拆開來看，投入評分本身是 0.72",
+    "authors": [
+      "Stella Xin Yin",
+      "Zhengyuan Liu",
+      "Dion Hoe-Lian Goh",
+      "Nancy F. Chen"
+    ],
+    "venue": "AIED 2026 論文的擴充版",
+    "read_desc": "南洋理工與 A*STAR 用本機 Qwen3 從結對程式設計影片的臉部、視線、情緒與對話評三向度投入，產生三層報告。本頁重算發現 κ=0.78 是四項子任務平均，投入評分本身為 0.72，圖 3 的 r 也和正文不一致。",
+    "read_updated": "2026-12-17",
+    "short_title": "本地 LLM 多模態投入辨識：κ 0.78 拆開看"
   },
   {
     "id": "2612.23360",
@@ -59,8 +81,19 @@
     "rel": "中",
     "org": "Federal University of ABC（UFABC），巴西",
     "title": "Intelligent Feedback for Individualized Introductory Programming Exercises",
-    "gist": "把 LLM 回饋接進 Moodle VPL 的程式自動評分，支援每人不同的參數化題目；23 位學生問卷對及時性（4.57）與理解錯誤（4.30）評價最高，但無對照組。",
-    "read": ""
+    "gist": "把 LLM 回饋接進 Moodle VPL 的程式自動評分，支援每人不同的參數化題目；23 位學生（回收約 22%）對及時性（4.57）、想在別課使用（4.43）與理解錯誤（4.30）評價最高，「說明清楚」經校正後不顯著，且無對照組。",
+    "read": "yes",
+    "zh_title": "每人一份不同的程式題，再讓 LLM 即時回饋：學生說「回得快、想繼續用」，但「說得清楚」這一題其實沒通過校正",
+    "authors": [
+      "Francisco de Assis Zampirolli",
+      "Fernando Teubl",
+      "Paulo Henrique Pisani",
+      "Thiago Alexandre Paiares e Silva"
+    ],
+    "venue": "Computer Applications in Engineering Education 34(1), e70132（2026）",
+    "read_desc": "巴西 UFABC 把七個 Groq 上的 LLM 接進 Moodle VPL 自動評分，每次隨機挑一個給回饋。逐表重算 Holm 校正與回收率，並從表 6 反推出每題的 1 到 5 分人數；摘要說「清晰」顯著，校正後其實沒過。",
+    "read_updated": "2026-12-17",
+    "short_title": "LLM 回饋接進 Moodle VPL：23 人問卷拆開看"
   },
   {
     "id": "2612.21169",
@@ -68,12 +101,27 @@
     "pub": "2026-12-13",
     "day": "2026-12-15",
     "ver": "v1（2026-12-13）",
-    "arxiv_cat": "cs.CY",
+    "arxiv_cat": "cs.CY, cs.AI, cs.HC",
     "rel": "高",
     "org": "Worcester Polytechnic Institute；University of Central Florida",
     "title": "Is it \"the student\" or \"the misconception\"? Scaling feedback with large language models and examining when it helps",
-    "gist": "在 ASSISTments 對 21,692 位七年級學生做 RCT：LLM 針對常見錯誤答案的回饋比只給對錯有效（OR 1.15／1.07），與教師寫的回饋無顯著差異；對「在 ZPD 內」的錯誤最有幫助。",
-    "read": ""
+    "gist": "在 ASSISTments 以兩個 RCT（21,692 名中學生、七年級數學題）檢驗 LLM 替常見錯誤答案寫的提示：對前五題全錯的學生，當下改對 OR 1.15、下一題答對 OR 1.07；與教師提示沒測到差異（非等效檢定）；事後分析顯示對「部分理解」的錯誤幫助較大。",
+    "read": "yes",
+    "zh_title": "LLM 替常見錯誤答案寫的提示，對前五題全錯的學生多救回 3.5 個百分點；而學生「錯在哪裡」，還能再預測提示幫不幫得上",
+    "authors": [
+      "Eamon Worden",
+      "Jiayi Zhang",
+      "Shashank Sonkar",
+      "Yanping Pei",
+      "Sarah Miller",
+      "Wen-Chiang Ivan Lim",
+      "Morgan Lee",
+      "Adam Sales",
+      "Neil Heffernan"
+    ],
+    "read_desc": "WPI 團隊在 ASSISTments 以兩個隨機試驗、兩萬多名學生檢驗 LLM 替常見錯誤答案寫的提示。本頁重算預測機率與各類效果，指出 OR 1.15 只適用前五題全錯的學生、研究二不是等效、ZPD 分類是事後分析。",
+    "read_updated": "2026-12-17",
+    "short_title": "LLM 錯題提示 RCT：幫了誰、錯在哪才有用"
   },
   {
     "id": "2612.23422",
@@ -85,8 +133,22 @@
     "rel": "中",
     "org": "NVIDIA Corporation",
     "title": "NeMo Safe Synthesizer: Multimodal Synthetic Time Series Generation for Sensitive Data",
-    "gist": "用 LoRA 微調的小型 LLM 依時間順序生成混合數值、類別與自由文字的合成紀錄；只用合成資料訓練就保有 90.4% 的效用，成員推論攻擊幾乎等同亂猜。",
-    "read": ""
+    "gist": "用 LoRA 微調的小型 LLM 依群組順序生成混合數值、類別與自由文字的合成紀錄；在 ABCD 上只用合成資料訓練保有 90.4% 效用、沒有整段對話被照抄，但對話層級成員推論仍有小幅訊號（AUC 0.546）。",
+    "read": "yes",
+    "zh_title": "敏感的客服對話和時間序列不能外流，讓 LLM 照順序「重寫」一份假的，下游模型還學得會嗎？",
+    "authors": [
+      "Sean T. Yang",
+      "Nina Xu",
+      "Marjan Emadi",
+      "Alexa Haushalter",
+      "Aaron Gonzales",
+      "Matthew Kornfield",
+      "Kendrick Boyd",
+      "Maarten Van Segbroeck"
+    ],
+    "read_desc": "NVIDIA 用 LoRA 微調 3B 小模型，照群組順序生成含數值、類別與文字的合成紀錄。本頁重算 ABCD 的 90.4% 效用與 TimeMMD 比值，並指出對話層級成員推論 AUC 0.546 不是亂猜、真實基準偏弱。",
+    "read_updated": "2026-12-17",
+    "short_title": "NeMo Safe Synthesizer：有順序的合成資料"
   },
   {
     "id": "2612.23707",
@@ -99,7 +161,19 @@
     "org": "FAIR at Meta；University of Washington",
     "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
     "gist": "PARRY 讓同一模型的攻擊者與防守者在多輪對話中自我對抗訓練，多輪越獄成功率降 31–47 個百分點，過度拒答與一般能力幾乎不受影響。",
-    "read": ""
+    "read": "yes",
+    "zh_title": "打長期戰：用對抗式自我對弈訓練多輪對話安全",
+    "authors": [
+      "Mickel Liu",
+      "Arman Zharmagambetov",
+      "Liwei Jiang",
+      "Jacqueline He",
+      "Luke Zettlemoyer",
+      "Natasha Jaques"
+    ],
+    "read_desc": "PARRY 讓同一模型分飾攻防，攻擊者是掛在防守者上的 LoRA，兩邊在三輪對話中一起強化學習。七輪攻擊成功率降 31 到 47 點、誤拒低；但每組只訓練 3 次，對 SafeMT-SFT 的優勢在 8B、27B 上落在誤差內。",
+    "read_updated": "2026-12-17",
+    "short_title": "PARRY：多輪安全的對抗式自我對弈"
   },
   {
     "id": "2612.23239",
@@ -111,8 +185,29 @@
     "rel": "低",
     "org": "NVIDIA",
     "title": "SoloSpec: Turning Any LLM into Its Own Diffusion Drafter",
-    "gist": "只訓練一個 LoRA，讓模型自己一次擬出一整段草稿、再關掉 LoRA 自我驗證；不另加模型與 KV cache，batch 1 最高比一般自回歸解碼快 3.7 倍。",
-    "read": ""
+    "gist": "凍結原模型，只加一組 LoRA（掛在注意力與 GDN/Mamba 投影上，另有小型 LiteTree 排序頭），開 LoRA 一次擬出整段草稿、關掉再自我驗證；不另加草稿模型與 KV cache，batch 1 最高快 3.7 倍（DGX Spark 一趟式），RTX 兩趟式 1.31–3.07 倍。",
+    "read": "yes",
+    "zh_title": "凍結的 LLM 只加一組 LoRA，就能自己打草稿、自己驗證：單一使用者時快多少，代價又藏在哪？",
+    "authors": [
+      "Pavlo Molchanov",
+      "Ali Taghibakhshi",
+      "Gongfan Fang",
+      "Yonggan Fu",
+      "Shih-Yang Liu",
+      "Jindong Jiang",
+      "Lexington Whalen",
+      "Ruisi Cai",
+      "Marianne Arriola",
+      "Pin-Jui Ku",
+      "Hao Guo",
+      "Chenhan Yu",
+      "Nicolai Oswald",
+      "Andrii Skliar",
+      "Jan Kautz"
+    ],
+    "read_desc": "NVIDIA 在凍結的 LLM 上只加一組 LoRA，開啟時一次擬出整段草稿，關掉時用原權重驗證。本頁從表重算加速、區塊成本與接受長度比，並指出「只訓練注意力」與「最高 3.7 倍」條件不全、基準只量 2 到 30 題。",
+    "read_updated": "2026-12-17",
+    "short_title": "SoloSpec：一組 LoRA 讓 LLM 自己打草稿"
   },
   {
     "id": "2612.24604",
@@ -125,7 +220,20 @@
     "org": "Apple；University of Cambridge（第一作者於 Apple 實習期間完成）",
     "title": "Scaling Laws for Speech-Only Language Models",
     "gist": "純語音 LM 在 Mimi token 上可準確預測的 scaling law（α=0.351、β=0.792），最佳配置偏重加大模型；同算力下文字 LM 在語言能力上平均仍領先約 17.7 個百分點。",
-    "read": ""
+    "read": "yes",
+    "zh_title": "只聽聲音、不看文字的語言模型，算力多 10 倍時該把錢花在哪？答案是模型大 5 倍、資料只多 2.2 倍，但語法和常識仍明顯輸給文字模型",
+    "authors": [
+      "Adel Moumen",
+      "Eeshan Gunesh Dhekane",
+      "Dan Busbridge",
+      "Tatiana Likhomanenko",
+      "Zakaria Aldeneh",
+      "Jie Chi",
+      "Maureen de Seyssel"
+    ],
+    "read_desc": "Apple 與劍橋在 Mimi 語音 token 上從零訓練 52 種配置，得到可外推到 7B 的 scaling law：算力多 10 倍，模型約大 5 倍、資料只多 2.2 倍。本頁重算最佳配置指數、1B–7B 預測損失與語音對文字的算力倍數，並指出 104 倍算不出來、沒有種子標準差等問題。",
+    "read_updated": "2026-12-17",
+    "short_title": "純語音語言模型的 scaling law 精讀"
   },
   {
     "id": "2612.23324",
@@ -137,7 +245,21 @@
     "rel": "低",
     "org": "Salesforce AI Research",
     "title": "Guarding Agentic Conversations: Safety based Guard Models and Multi-Label Benchmark for Realtime Agent-to-Agent Traffic",
-    "gist": "提出代理對代理對話的 17 項違規分類、逐訊息多標籤基準 A2X-MultiLabel，以及單 GPU 可跑的 guard 模型；31B 版 micro F1 69.0，誤報遠低於託管 API。",
-    "read": ""
+    "gist": "提出代理對代理對話的 17 項違規分類與逐訊息多標籤基準 A2X-MultiLabel（多由 LLM 撰寫與標註），以及單 GPU 可跑的 guard 模型；31B 三種變體 micro F1 67.8–69.0，逐訊息誤擋乾淨訊息 1.2–1.9%，託管通用模型為 34.0%。",
+    "read": "yes",
+    "zh_title": "AI 代理彼此對話時，能不能每一則訊息都即時查 17 種違規？單張 GPU 的守門模型做到 F1 69，但考題是 AI 寫的，答案大多也是 AI 改的",
+    "authors": [
+      "Ray Joseph",
+      "Pranav Narayanan Venkit",
+      "Vaibhav Vats",
+      "Onkar Thorat",
+      "Yixin Mao",
+      "Silvio Savarese",
+      "Shafiq Joty",
+      "Chien-Sheng Wu"
+    ],
+    "read_desc": "Salesforce 以 782 場 LLM 撰寫的代理對話建立逐訊息 17 項多標籤基準，訓練 Gemma 4 守門模型，31B 誤擋乾淨訊息僅 1.2–1.9%。本頁重算發現 Jev 列數字自相矛盾、20 倍主張只對兩個變體成立。",
+    "read_updated": "2026-12-17",
+    "short_title": "代理對代理守門模型：17 項違規、F1 69 要打折"
   }
 ]

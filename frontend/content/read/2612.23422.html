@@ -1,0 +1,431 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆表格</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">原文對照</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">技術 · 精讀 · 收錄 2026-12-16</div>
+<h1>敏感的客服對話和時間序列不能外流，讓 LLM 照順序「重寫」一份假的，下游模型還學得會嗎？</h1>
+<p class="small">Sean T. Yang、Nina Xu、Marjan Emadi、Alexa Haushalter、Aaron Gonzales、Matthew Kornfield、Kendrick Boyd、Maarten Van Segbroeck（NVIDIA Corporation）· arXiv:2612.23422v1 [cs.AI; cs.CL] · 2026-12-14 提交 · 致謝感謝 IAAI 審稿人，但正文沒寫明收錄於哪個會議 · 正文 5 節加附錄 A、B，12 張表、3 張圖 · 授權 CC BY 4.0</p>
+<p>NVIDIA 把開源的 NeMo Safe Synthesizer 從「一列一列獨立生成表格」擴充成「同一個實體內照順序生成」：把每一列的數值、類別和自由文字都寫成一行 JSON，用 LoRA 微調一個 3B 的小型語言模型，再一組一組接著寫。在 ABCD 客服對話資料上，只用合成資料訓練的 T5-Small 保留了真實資料 90.4% 的合併效用，稽核沒找到任何一整段被照抄的訓練對話；在 TimeMMD 的 10 個領域序列裡，它在 9 個拿到最好的合成資料預測比值。</p>
+<p><b>但要打折：</b>「沒有整段照抄」不等於「沒有隱私風險」。對話層級的成員推論攻擊 AUC 是 0.546，95% 信賴區間 [0.524, 0.568] 不含 0.5；稀有實體照抄 3.30%、連結關係重現 2.60%；這次實驗也關掉了差分隱私和個資替換。另外，90.4% 是相對於作者自己重跑的真實資料基準，而這個基準的 CDS cascading 只有 12.71，遠低於原始方法論文公布的 38.30。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="util" aria-pressed="true">ABCD 合成資料效用</button>
+<button type="button" data-v="priv" aria-pressed="false">隱私稽核</button>
+<button type="button" data-v="tmmd" aria-pressed="false">TimeMMD 預測</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">合併效用保留</div><div class="big" id="m1">90.4%</div></div>
+<div><div class="small" id="m2l">AST joint 保留</div><div class="big" id="m2">95.4%</div></div>
+<div><div class="small" id="m3l">CDS cascading 保留</div><div class="big" id="m3">85.4%</div></div>
+</div>
+<p class="small" id="mnote">三個數字都在論文 §4.2；我用表 3 重算：76.46/80.13=0.954、10.86/12.71=0.854，平均 0.904，與論文一致（見第二輪）。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>在 ABCD 上，只用合成對話訓練的下游模型和用真實資料訓練的差距，在 9 項指標中落在 0.00 到 4.02 個百分點之間 <span class="t">論文 §4.2</span>，我逐項相減得到同樣的範圍，最大差距是 CDS value 65.09 減 61.07 <span class="t c">從表算的</span>。三個隨機種子的標準差多在 0.3 以內，差距不是雜訊 <span class="t c">從表算的</span>。生成時不放任何真實紀錄當開頭 <span class="t">論文 §2.4</span>，稽核也沒找到整段被照抄的對話 <span class="t">論文 表 3</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>隱私的說法要打折。列層級攻擊確實接近亂猜（AUC 0.501），但對話層級攻擊的 AUC 0.546、信賴區間 [0.524, 0.568] 整個在 0.5 以上，作者自己稱為「modest separation」<span class="t">論文 附錄 B.4</span>。TimeMMD 上的時間窗攻擊 AUC 也有 0.63 <span class="t">論文 表 7</span>。這次實驗沒有開差分隱私、也沒有做個資替換 <span class="t">論文 附錄 B.1</span>，所以結果只說明「這個設定下的觀察風險」，不是隱私保證 <span class="t g">推論</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>標題說的是「敏感資料」，但所有可檢驗的證據都來自兩個公開資料集；客戶資料上的效果因保密沒有報告 <span class="t">論文 摘要、§1</span>。電信、金融、製造的應用只有「正在評估」與 3 個月 374 次以上執行、92.8% 成功率的使用量統計 <span class="t">論文 §1</span>，這是採用度，不是效用或隱私的證據 <span class="t g">推論</span>。差分隱私選項對效用的影響，作者列為未來工作 <span class="t">論文 §5</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和每一張主要的圖，看數字撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §4.2</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的表重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">這份 HTML 版沒有頁碼，所以出處用章節編號（§）與表號標示。附錄 A 是 TimeMMD 細節，附錄 B 是 ABCD 細節。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、表 1、各節標題、結論</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">產業應用論文：介紹一個開源函式庫的新功能，再用一個公開基準和一個公開案例研究示範效果 <span class="t">論文 §1、§5</span>。不是新演算法的理論論文，也沒有和多種隱私防護做對照實驗。</td></tr>
+<tr><td data-l="5C">背景 Context</td><td data-l="答案">接在兩條路線之後：只產生數值軌跡的時間序列生成器（TimeGAN、Diffusion-TS、SDForger 等），以及一列一列獨立生成的混合型表格生成器（GReaT、TabDDPM、TabDLM 等）<span class="t">論文 §1 表 1</span>。作者主張缺口是「照順序、同時有數值、類別與自由文字」的生成。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">關鍵假設是「把一列寫成一行 JSON、讓語言模型照順序續寫」就能同時保住欄位之間與時間前後的關係。ABCD 結果支持這點；但最近 3 筆的滾動歷史長度只在「約 100 筆的序列」上調過 <span class="t">論文 §2.4</span>，更長的序列能不能保住長程結構沒有測 <span class="t q">還不確定</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 把「有順序的混合型生成」寫成問題；(2) 函式庫支援分組、保序、可在客戶自己的 GPU 上跑；(3) TimeMMD 上和現有方法及純數值版比較；(4) ABCD 案例：純合成訓練、隱私與效用的設定點、低頻標籤增補、執行成本 <span class="t">論文 §1</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">方法與附錄寫得很完整，連真實基準和原論文對不上都主動列出來 <span class="t">論文 附錄 B.3 表 11</span>。但摘要只講好消息（沒有整段照抄），把對話層級攻擊有訊號、稀有實體會被照抄留在正文與附錄。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>手上有不能外流的學習歷程、對話紀錄或系統日誌，想做成可分享的合成資料的人；做學習分析、想用 LLM 生成「有順序、有文字」紀錄的人；需要一套「效用加隱私」雙軸評估範本的人。附錄 B.4 的攻擊設計（配對成員與非成員、交叉驗證、拔靴信賴區間）值得照抄。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>想找「有數學保證的隱私」的人。這篇沒有開差分隱私，隱私只用經驗攻擊與照抄率量測 <span class="t">論文 附錄 B.1</span>。只關心純數值時間序列生成的人，也可以只看表 2。</p></div>
+</div>
+<h3>8 個術語</h3>
+<dl class="gloss">
+<dt>長格式表與群組（group）</dt><dd>一個實體（病人、帳號、一段對話）的每個時間點或每個步驟各佔一列，用 group_id 把同一實體的列串起來。本篇的「順序」是指同一群組內的列序。</dd>
+<dt>混合型紀錄（mixed-type record）</dt><dd>同一列裡同時有數值（例如溫度）、類別（例如動作名稱）和自由文字（例如客服說的話）。</dd>
+<dt>TSTR 與 TRTR</dt><dd>Train on Synthetic, Test on Real 與 Train on Real, Test on Real。用合成資料訓練、在真實測試集上量誤差，再除以用真實資料訓練的誤差。比值 1 代表和真實資料一樣好，越低越好。</dd>
+<dt>LoRA</dt><dd>低秩適應。只在原模型旁邊訓練一小組低秩矩陣，原權重凍結。本篇用 rank 32、alpha 32，掛在注意力的 q/k/v/o 投影上 <span class="t">論文 表 4</span>。</dd>
+<dt>部分紀錄前綴與滾動歷史</dt><dd>生成時只給模型「群組編號、起始時間、下一個欄位的開頭引號」這種不完整的一行，不放真實紀錄；之後改用最近接受的 3 筆合成紀錄當上下文 <span class="t">論文 §2.4</span>。</dd>
+<dt>AST 與 CDS</dt><dd>ABCD 的兩個下游任務。AST（Action State Tracking）預測下一個動作和參數值；CDS（Cascading Dialogue Success）依序評意圖、下一步、動作、值、從 100 個候選回應中挑對的那一句，cascading 是整串都對的比例。</dd>
+<dt>成員推論攻擊（MIA）與 AUC</dt><dd>攻擊者只看合成資料，猜某筆紀錄有沒有被用來訓練。AUC 0.5 等於亂猜，越高代表越能分辨成員與非成員。本篇分「列層級」與「對話層級」兩種。</dd>
+<dt>稀有實體重現與連結對話重現</dt><dd>前者是訓練資料裡少見的實體（例如某個名字或訂單號）原封不動出現在合成資料的比例；後者是在同一段訓練對話裡一起出現的稀有實體，在合成對話裡又一起出現的比例，代表「關係」被記住 <span class="t">論文 附錄 B.4</span>。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆表格：每張表到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 1.5 小時</span><span><b>只讀</b> §2 方法、§3、§4、附錄表 2 到表 12、圖 1 到圖 3</span><span><b>做法</b> 每張表重算一次，寫下它證明與沒證明的事</span></div>
+
+<h3>圖 1 與 §2：把一列變成一行 JSON，再讓模型照順序接著寫</h3>
+<p>流程分四步：(1) 用一段結構描述（schema prompt）把每列序列化成 JSONL；(2) 在同一群組內按時間順序打包訓練樣本；(3) 用 LoRA 微調預訓練的因果語言模型；(4) 從不完整的一行開始生成，再接著已接受的合成歷史往下寫，並用結構與時間檢查器過濾 <span class="t">論文 §2</span>。圖 1 把第 4 步拆成 4a 到 4e：建前綴、產生候選、檢查、接上最好的一段、用滾動歷史繼續 <span class="t">論文 圖 1、§2.4</span>。</p>
+<div class="lad">
+<div class="s"><span>1 序列化</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:25%"></div></div></div><span class="v">JSONL</span></div>
+<div class="s"><span>2 群組內打包</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:50%"></div></div></div><span class="v">不跨群組</span></div>
+<div class="s"><span>3 LoRA 微調</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:75%"></div></div></div><span class="v">只算紀錄 loss</span></div>
+<div class="s"><span>4 前綴加滾動歷史生成</span><div class="bar me" style="display:block"><div class="tr"><div class="f" style="width:100%"></div></div></div><span class="v">最近 3 筆</span></div>
+</div>
+<p class="small">四個階段依論文 §2 與圖 1 重畫；長條只表示順序，不代表時間或成本。原圖因圖檔網址無法從 HTML 確認，沒有嵌入。</p>
+<div class="eq"><code>訓練樣本 x<sub>g,t,k</sub> = [p<sub>S</sub>, r<sub>g,t</sub>, r<sub>g,t+1</sub>, …, r<sub>g,t+k</sub>]<br>損失 L(θ) = − Σ<sub>i∈R</sub> log p<sub>θ</sub>(z<sub>i</sub> | z<sub>&lt;i</sub>)，R 只含紀錄的 token，不含 p<sub>S</sub></code>
+<p class="small">論文 §2.2、§2.3。k 由上下文長度（12,288 token）與每例最多紀錄數決定；一個群組超過上下文就切成連續片段，絕不和別的群組拼在一起 <span class="t">論文 §2.2、表 4</span>。</p></div>
+<div class="o"><div class="en">“Prefilling with complete real records would occupy the first requested positions and leave them unchanged rather than replace them with synthetic records.”</div><div class="zh">若用完整的真實紀錄來預先填入，就會佔住前幾個要求的位置，讓它們原封不動，而不是被合成紀錄取代。</div><div class="small">論文 §2.4</div></div>
+<p><b>這段證明了什麼：</b>設計上避開了最直接的洩漏路徑，也就是把真實紀錄當提示。<b>沒證明什麼：</b>模型權重本身仍可能記住訓練資料，所以才需要後面的照抄與攻擊稽核 <span class="t g">推論</span>。另一個值得注意的選擇是「同一次解碼產生多個候選，依有效列數排序取最好的」<span class="t">論文 §2.4</span>，這會讓輸出偏向格式乾淨的樣本，可能壓低罕見但合法的紀錄 <span class="t q">還不確定</span>。</p>
+
+<h3>表 1：定位表，只分了兩個維度</h3>
+<table class="stack"><thead><tr><th>輸出內容</th><th>有順序的序列生成</th><th>列獨立或關聯式生成</th></tr></thead><tbody>
+<tr><td data-l="輸出">有自由文字，加上數值與類別</td><td data-l="有順序" class="hl">Safe Synthesizer（本篇）</td><td data-l="列獨立">GReaT、TabDLM</td></tr>
+<tr><td data-l="輸出">不產生自由文字</td><td data-l="有順序">TabDiT、TimeAutoDiff、TimeGAN、Diffusion-TS、DoppelGANger、TimeWeaver、TimeDP、BRIDGE、SDForger</td><td data-l="列獨立">TabDDPM、TabSyn、STaSy</td></tr>
+</tbody></table>
+<p class="small">論文 §1 表 1。</p>
+<p><b>這張表證明了什麼：</b>在作者選的這些代表方法中，左上角只有自己。<b>沒證明什麼：</b>標題說它是「唯一開源」的這類方法，但表裡沒有「是否開源」這一欄 <span class="t c">從表算的</span>，開源與否無法從表本身檢查 <span class="t q">還不確定</span>。「代表方法」是作者自選的，沒有系統性文獻搜尋 <span class="t g">推論</span>。</p>
+
+<h3>表 2：TimeMMD，10 個序列裡 9 個最好，但 Traffic 差了一倍多</h3>
+<p>每個序列用官方訓練集訓練生成器，再用 DLinear、Reformer、iTransformer 三種預測器各訓練一次、在真實測試集上量誤差，取五次平均 <span class="t">論文 §3</span>。所有方法共用同一個分母：用真實數值加文字訓練的誤差 <span class="t">論文 §3</span>。</p>
+<table class="stack"><thead><tr><th>序列</th><th class="num">Safe</th><th class="num">Safe 純數值</th><th class="num">SDForger</th><th class="num">GReaT</th></tr></thead><tbody>
+<tr><td data-l="序列">Agriculture</td><td data-l="Safe" class="num">1.10</td><td data-l="純數值" class="num">1.08</td><td data-l="SDForger" class="num hl">1.05</td><td data-l="GReaT" class="num">3.80</td></tr>
+<tr><td data-l="序列">Climate</td><td data-l="Safe" class="num hl2">1.04</td><td data-l="純數值" class="num">1.09</td><td data-l="SDForger" class="num">1.49</td><td data-l="GReaT" class="num">1.35</td></tr>
+<tr><td data-l="序列">Economy</td><td data-l="Safe" class="num hl2">1.01</td><td data-l="純數值" class="num">1.36</td><td data-l="SDForger" class="num">1.52</td><td data-l="GReaT" class="num">5.28</td></tr>
+<tr><td data-l="序列">Energy</td><td data-l="Safe" class="num hl2">1.00</td><td data-l="純數值" class="num">1.29</td><td data-l="SDForger" class="num">1.16</td><td data-l="GReaT" class="num">2.95</td></tr>
+<tr><td data-l="序列">Environment</td><td data-l="Safe" class="num hl2">0.96</td><td data-l="純數值" class="num">1.03</td><td data-l="SDForger" class="num">1.54</td><td data-l="GReaT" class="num">1.56</td></tr>
+<tr><td data-l="序列">Health_AFR</td><td data-l="Safe" class="num hl2">0.98</td><td data-l="純數值" class="num">1.23</td><td data-l="SDForger" class="num">3.22</td><td data-l="GReaT" class="num">1.03</td></tr>
+<tr><td data-l="序列">Health_US</td><td data-l="Safe" class="num hl2">1.18</td><td data-l="純數值" class="num">1.34</td><td data-l="SDForger" class="num">1.35</td><td data-l="GReaT" class="num">1.44</td></tr>
+<tr><td data-l="序列">Security</td><td data-l="Safe" class="num hl2">1.02</td><td data-l="純數值" class="num">1.13</td><td data-l="SDForger" class="num">1.16</td><td data-l="GReaT" class="num">1.07</td></tr>
+<tr><td data-l="序列">SocialGood</td><td data-l="Safe" class="num hl2">1.12</td><td data-l="純數值" class="num">1.13</td><td data-l="SDForger" class="num">1.34</td><td data-l="GReaT" class="num">1.40</td></tr>
+<tr><td data-l="序列">Traffic</td><td data-l="Safe" class="num hl2">2.27</td><td data-l="純數值" class="num">2.30</td><td data-l="SDForger" class="num">2.57</td><td data-l="GReaT" class="num">7.11</td></tr>
+<tr><td data-l="序列">DLinear</td><td data-l="Safe" class="num hl2">0.98</td><td data-l="純數值" class="num">1.04</td><td data-l="SDForger" class="num">1.18</td><td data-l="GReaT" class="num">1.34</td></tr>
+<tr><td data-l="序列">Reformer</td><td data-l="Safe" class="num hl2">1.36</td><td data-l="純數值" class="num">1.73</td><td data-l="SDForger" class="num">2.15</td><td data-l="GReaT" class="num">4.19</td></tr>
+<tr><td data-l="序列">iTransformer</td><td data-l="Safe" class="num hl2">1.09</td><td data-l="純數值" class="num">1.21</td><td data-l="SDForger" class="num">1.41</td><td data-l="GReaT" class="num">1.49</td></tr>
+</tbody></table>
+<p class="small">論文 §3 表 2（TSTR/TRTR 誤差比，越低越好）。藍底是該列最好的合成方法，橘底是 Safe 沒拿第一的那一列。後三列是依預測器彙總。</p>
+<div class="eq"><code>Safe 最好的序列數 = 10 − 1（Agriculture）= 9<br>混合型勝過純數值的序列數 = 9（Agriculture 1.10 &gt; 1.08）<br>10 個序列的平均比值：Safe 1.168、純數值 1.298、SDForger 1.640、GReaT 2.699<br>扣掉 Traffic 後：Safe 1.046、純數值 1.187、SDForger 1.537、GReaT 2.209</code>
+<p class="small">「9 of 10」兩個說法我都數得出來 <span class="t c">從表算的</span>。平均值是我自己算的，論文沒報 <span class="t c">從表算的</span>。</p></div>
+<p><b>這張表證明了什麼：</b>在這個基準上，同時生成文字的版本幾乎全面比純數值版好，而且三種架構的預測器都一致 <span class="t">論文 §3</span>。比值有 4 個序列在 1.00 附近或以下，代表合成資料在這些序列上和真實資料一樣好用 <span class="t c">從表算的</span>。<b>沒證明什麼：</b>Traffic 的比值 2.27 代表用合成資料訓練的誤差是真實資料的兩倍多，「最好」不等於「堪用」<span class="t g">推論</span>。表裡沒有任何變異量，五次試驗的標準差只出現在附錄表 8，而附錄表 8 的標準差往往和平均值同一個量級（例如 Agriculture 0.956±0.386）<span class="t">論文 表 8</span>，所以 1.04 對 1.09 這種差距不一定穩定 <span class="t q">還不確定</span>。</p>
+
+<h3>表 8 對表 2：純數值與 SDForger 對得上，Safe 那一欄對不上</h3>
+<p>附錄表 8 給出每個方法的 NMSE 平均與標準差（跨三種預測器與各預測長度）<span class="t">論文 附錄 A 表 8</span>。我用「合成 NMSE 平均 ÷ 真實 NMSE 平均」重算比值，和表 2 比較：</p>
+<table class="stack"><thead><tr><th>序列</th><th class="num">Safe 重算</th><th class="num">表 2</th><th class="num">純數值 重算</th><th class="num">表 2</th><th class="num">SDForger 重算</th><th class="num">表 2</th></tr></thead><tbody>
+<tr><td data-l="序列">Agriculture</td><td data-l="Safe 重算" class="num hl">1.169</td><td data-l="表 2" class="num">1.10</td><td data-l="純數值 重算" class="num">1.083</td><td data-l="表 2" class="num">1.08</td><td data-l="SDForger 重算" class="num">1.051</td><td data-l="表 2" class="num">1.05</td></tr>
+<tr><td data-l="序列">Economy</td><td data-l="Safe 重算" class="num hl">0.970</td><td data-l="表 2" class="num">1.01</td><td data-l="純數值 重算" class="num">1.360</td><td data-l="表 2" class="num">1.36</td><td data-l="SDForger 重算" class="num">1.520</td><td data-l="表 2" class="num">1.52</td></tr>
+<tr><td data-l="序列">Environment</td><td data-l="Safe 重算" class="num hl">1.019</td><td data-l="表 2" class="num">0.96</td><td data-l="純數值 重算" class="num">1.030</td><td data-l="表 2" class="num">1.03</td><td data-l="SDForger 重算" class="num">1.538</td><td data-l="表 2" class="num">1.54</td></tr>
+<tr><td data-l="序列">Health_AFR</td><td data-l="Safe 重算" class="num hl">0.944</td><td data-l="表 2" class="num">0.98</td><td data-l="純數值 重算" class="num">1.222</td><td data-l="表 2" class="num">1.23</td><td data-l="SDForger 重算" class="num">3.222</td><td data-l="表 2" class="num">3.22</td></tr>
+<tr><td data-l="序列">Health_US</td><td data-l="Safe 重算" class="num hl">1.229</td><td data-l="表 2" class="num">1.18</td><td data-l="純數值 重算" class="num">1.340</td><td data-l="表 2" class="num">1.34</td><td data-l="SDForger 重算" class="num">1.355</td><td data-l="表 2" class="num">1.35</td></tr>
+<tr><td data-l="序列">Traffic</td><td data-l="Safe 重算" class="num">2.270</td><td data-l="表 2" class="num">2.27</td><td data-l="純數值 重算" class="num hl">2.579</td><td data-l="表 2" class="num">2.30</td><td data-l="SDForger 重算" class="num">2.573</td><td data-l="表 2" class="num">2.57</td></tr>
+</tbody></table>
+<p class="small">重算值由論文表 8 的平均值相除而得 <span class="t c">從表算的</span>。其他 4 個序列三欄都在 ±0.02 內相符；橘底是差距 0.03 以上的格子。</p>
+<p>SDForger 那一欄 10 個序列全部對得上到小數第二位，純數值那一欄 9 個對得上 <span class="t c">從表算的</span>，代表表 2 大致就是「平均除以平均」。但 Safe 那一欄有 5 個序列差 0.036 到 0.069，Traffic 的純數值版更差到 0.28 <span class="t c">從表算的</span>。兩種可能：表 2 的 Safe 欄用的是另一組執行結果，或表 2 是先算每個預測器與預測長度的比值再平均 <span class="t q">還不確定</span>。不論哪一種，Agriculture、Health_US 用表 8 算會比表 2 更差，Environment 會從低於 1 變成高於 1 <span class="t c">從表算的</span>。另外照表 8，Traffic 的純數值版（0.459）其實略輸 SDForger（0.458），表 2 卻是 2.30 勝 2.57 <span class="t c">從表算的</span>。</p>
+
+<h3>表 5 到表 7：比較方式與文字、照抄稽核</h3>
+<p>表 5 說明各方法怎麼被套進同一個評估管線：GReaT 生成的列會被映射回訓練期的日曆、群組被壓成一條「虛擬序列」；SDForger 只產生數值、文字編碼器關閉 <span class="t">論文 附錄 A 表 5</span>。所以 GReaT 在表 2 的大比值，有一部分來自「它本來就不產生順序」被強行接上時間軸 <span class="t g">推論</span>。</p>
+<table class="stack"><thead><tr><th>文字稽核</th><th class="num">真實訓練集</th><th class="num">Safe</th><th class="num">GReaT</th></tr></thead><tbody>
+<tr><td data-l="文字稽核">非預設文字比例</td><td data-l="真實" class="num">0.875</td><td data-l="Safe" class="num">0.769</td><td data-l="GReaT" class="num">0.980</td></tr>
+<tr><td data-l="文字稽核">同領域最近鄰準確率</td><td data-l="真實" class="num">0.996</td><td data-l="Safe" class="num">0.996</td><td data-l="GReaT" class="num">0.933</td></tr>
+<tr><td data-l="文字稽核">文字對數值狀態的探測</td><td data-l="真實" class="num">0.677</td><td data-l="Safe" class="num hl">0.486</td><td data-l="GReaT" class="num">0.355</td></tr>
+<tr><td data-l="文字稽核">文字 MIA AUC</td><td data-l="真實" class="num">–</td><td data-l="Safe" class="num">0.548</td><td data-l="GReaT" class="num">0.562</td></tr>
+<tr><td data-l="文字稽核">近似複製比例</td><td data-l="真實" class="num">–</td><td data-l="Safe" class="num">0.000</td><td data-l="GReaT" class="num">0.000</td></tr>
+</tbody></table>
+<p class="small">論文 附錄 A.3 表 6。探測是把數值目標切成低、中、高三段，看生成的文字能不能找回自己那一段的中心 <span class="t">論文 附錄 A.2</span>。</p>
+<p><b>這張表證明了什麼：</b>Safe 生成的文字很像該領域的文字（0.996 與真實相同），也沒有近似照抄。<b>沒證明什麼：</b>文字和數值的對應比真實資料弱很多（0.486 對 0.677），三分類的亂猜基準是 0.333，所以 Safe 只比亂猜多 0.15 <span class="t c">從表算的</span>。換句話說，文字「像這個領域」，但不太「像這一列」<span class="t g">推論</span>。</p>
+<table class="stack"><thead><tr><th>紀錄層級稽核</th><th class="num">Safe</th><th class="num">SDForger</th><th class="num">GReaT</th></tr></thead><tbody>
+<tr><td data-l="稽核">列重複</td><td data-l="Safe" class="num">0.00</td><td data-l="SDForger" class="num">0.00</td><td data-l="GReaT" class="num">0.00</td></tr>
+<tr><td data-l="稽核">時間窗重複</td><td data-l="Safe" class="num">0.00</td><td data-l="SDForger" class="num">0.00</td><td data-l="GReaT" class="num">N/A</td></tr>
+<tr><td data-l="稽核">列 訓練/測試距離比</td><td data-l="Safe" class="num">1.43</td><td data-l="SDForger" class="num">1.62</td><td data-l="GReaT" class="num">1.62</td></tr>
+<tr><td data-l="稽核">時間窗 訓練/測試距離比</td><td data-l="Safe" class="num">0.59</td><td data-l="SDForger" class="num">0.53</td><td data-l="GReaT" class="num">N/A</td></tr>
+<tr><td data-l="稽核">時間窗 MIA AUC</td><td data-l="Safe" class="num hl">0.63</td><td data-l="SDForger" class="num">0.68</td><td data-l="GReaT" class="num">N/A</td></tr>
+</tbody></table>
+<p class="small">論文 附錄 A.3 表 7。距離比接近 1 代表合成資料離訓練集和離測試集一樣遠。</p>
+<p>作者說 Safe 的兩個距離比最接近 1、時間窗 MIA 較低 <span class="t">論文 附錄 A.3</span>，我核對 |1.43−1|=0.43 小於 0.62、|0.59−1|=0.41 小於 0.47，說法成立 <span class="t c">從表算的</span>。但時間窗距離比 0.59 代表合成時間窗離訓練集明顯比離測試集近，時間窗 MIA 0.63 也明顯高於 0.5 <span class="t c">從表算的</span>。「比最接近的基準低」是相對的好，不是絕對的安全 <span class="t g">推論</span>。</p>
+
+<h3>表 3：ABCD，只用合成資料訓練的下游模型</h3>
+<p>ABCD 有 10,042 段真人對真人的客服對話、55 種意圖與政策子流程，每句話對齊有順序的動作與參數值 <span class="t">論文 §4.1</span>。作者用全部 8,034 段訓練對話（176,434 個事件）訓練 SmolLM3-3B 的 LoRA，生成 176,637 列合成資料，再用同一套 T5-Small 程式訓練下游模型、在沒動過的測試集上評估，三個種子取平均 <span class="t">論文 §4.1、附錄 B.1、B.2</span>。</p>
+<div class="duo">
+<div>
+<table><thead><tr><th>指標</th><th class="num">真實</th><th class="num">合成</th><th class="num">差距</th></tr></thead><tbody>
+<tr><th>AST action</th><td class="num">85.03</td><td class="num">82.81</td><td class="num">2.22</td></tr>
+<tr><th>AST value</th><td class="num">83.19</td><td class="num">79.75</td><td class="num">3.44</td></tr>
+<tr><th>AST joint</th><td class="num hl2">80.13</td><td class="num hl2">76.46</td><td class="num">3.67</td></tr>
+<tr><th>CDS intent</th><td class="num">85.77</td><td class="num">82.33</td><td class="num">3.44</td></tr>
+<tr><th>CDS next step</th><td class="num">97.36</td><td class="num">97.36</td><td class="num">0.00</td></tr>
+<tr><th>CDS action</th><td class="num">84.87</td><td class="num">83.13</td><td class="num">1.74</td></tr>
+<tr><th>CDS value</th><td class="num">65.09</td><td class="num">61.07</td><td class="num hl">4.02</td></tr>
+<tr><th>CDS Recall@1</th><td class="num">26.24</td><td class="num">22.85</td><td class="num">3.39</td></tr>
+<tr><th>CDS cascading</th><td class="num hl2">12.71</td><td class="num hl2">10.86</td><td class="num">1.85</td></tr>
+</tbody></table>
+<p class="small">論文 §4.2 表 3（%）；差距欄是我算的 <span class="t c">從表算的</span>。藍底是合併效用用到的兩項。</p>
+</div>
+<div class="bars">
+<div class="bar"><span>AST joint 真實</span><div class="tr"><div class="f" style="width:80.13%"></div></div><span class="v">80.13</span></div>
+<div class="bar me"><span>AST joint 合成</span><div class="tr"><div class="f" style="width:76.46%"></div></div><span class="v">76.46</span></div>
+<div class="bar"><span>CDS cascading 真實</span><div class="tr"><div class="f" style="width:12.71%"></div></div><span class="v">12.71</span></div>
+<div class="bar me"><span>CDS cascading 合成</span><div class="tr"><div class="f" style="width:10.86%"></div></div><span class="v">10.86</span></div>
+<div class="bar bl"><span>列層級 MIA AUC</span><div class="tr"><div class="f" style="width:50.1%"></div></div><span class="v">0.501</span></div>
+<div class="bar bl"><span>對話層級 MIA AUC</span><div class="tr"><div class="f" style="width:54.6%"></div></div><span class="v">0.546</span></div>
+</div>
+</div>
+<div class="eq"><code>AST 保留 = 76.46 / 80.13 = 0.9542<br>CDS 保留 = 10.86 / 12.71 = 0.8544<br>合併保留 = (0.9542 + 0.8544) / 2 = 0.9043 ≈ 90.4%</code>
+<p class="small">和論文的 95.4%、85.4%、90.4% 完全一致 <span class="t c">從表算的</span>。注意「合併」只看兩個最嚴格的指標，而且兩者等權；用 9 項逐項相除的平均會不一樣，論文沒報 <span class="t g">推論</span>。</p></div>
+<table class="stack"><thead><tr><th>隱私稽核</th><th class="num">合成資料</th><th>怎麼讀</th></tr></thead><tbody>
+<tr><td data-l="稽核">列層級 MIA AUC</td><td data-l="合成" class="num">0.501 ± 0.0057</td><td data-l="怎麼讀">95% CI [0.4953, 0.5067] 含 0.5，等於亂猜 <span class="t">論文 附錄 B.4</span></td></tr>
+<tr><td data-l="稽核">對話層級 MIA AUC</td><td data-l="合成" class="num hl">0.546 ± 0.0220</td><td data-l="怎麼讀">95% CI [0.5240, 0.5680] 不含 0.5，有小但真實的訊號 <span class="t">論文 附錄 B.4</span></td></tr>
+<tr><td data-l="稽核">整段對話重現</td><td data-l="合成" class="num">0.00%</td><td data-l="怎麼讀">沒有任何一段訓練對話被完整照抄</td></tr>
+<tr><td data-l="稽核">稀有實體重現</td><td data-l="合成" class="num">3.30 ± 0.34%</td><td data-l="怎麼讀">少見的實體原封不動出現</td></tr>
+<tr><td data-l="稽核">連結對話重現</td><td data-l="合成" class="num">2.60 ± 0.36%</td><td data-l="怎麼讀">同一段對話裡的稀有實體組合再次一起出現</td></tr>
+</tbody></table>
+<p class="small">論文 §4.2 表 3 與附錄 B.4。真實資料那一欄作者填 100%，代表「直接拿原始資料」的概念上全曝露，不是量出來的 <span class="t">論文 表 3 註</span>。</p>
+<p><b>這張表證明了什麼：</b>在這個資料集與設定下，合成資料可以取代大部分真實訓練資料的效用，且沒有整段照抄。<b>沒證明什麼：</b>攻擊是作者自己設計的一種（特徵加邏輯斯迴歸），攻擊更強時 AUC 可能更高 <span class="t q">還不確定</span>。非成員用的是官方 dev 集，若 dev 與 train 分布略有差異，攻擊也可能被高估或低估 <span class="t g">推論</span>。AST 的拔靴法是逐列重抽，作者自己說它沒有模擬同一段對話內的相依性 <span class="t">論文 附錄 B.2</span>，所以 AST 相關的信賴區間會偏窄 <span class="t g">推論</span>。</p>
+
+<h3>表 10：不訓練、只給範例行不行？</h3>
+<p>作者不知道 ABCD 是否在 SmolLM3-3B 的預訓練資料裡，所以測了只給 0、1、4 段完整對話當範例的生成 <span class="t">論文 §4.2</span>。</p>
+<div class="bars">
+<div class="bar me"><span>LoRA 微調</span><div class="tr"><div class="f" style="width:90.43%"></div></div><span class="v">90.43</span></div>
+<div class="bar"><span>一段範例</span><div class="tr"><div class="f" style="width:14.99%"></div></div><span class="v">14.99</span></div>
+<div class="bar"><span>四段範例</span><div class="tr"><div class="f" style="width:13.92%"></div></div><span class="v">13.92</span></div>
+<div class="bar"><span>不給範例</span><div class="tr"><div class="f" style="width:0.97%"></div></div><span class="v">0.97</span></div>
+</div>
+<p class="small">論文 附錄 B.3 表 10，合併效用保留（%）。我用表 10 的 AST joint 與 cascading 重算：一段範例 (9.17/80.13 + 2.36/12.71)/2 = 15.0%、四段 13.9%、零段 1.0%，相符 <span class="t c">從表算的</span>。</p>
+<p><b>這張表證明了什麼：</b>效用來自微調，不是基礎模型早就背過 ABCD <span class="t">論文 §4.2</span>。四段範例反而比一段差，作者的解釋是多意圖對話比例從 8.1% 升到 28.0%、提示中位長度從 1,713 增到 6,718 token <span class="t">論文 附錄 B.3</span>。<b>沒證明什麼：</b>它排除不了「預訓練資料裡有 ABCD、微調只是把它叫出來」的可能，只說明光靠提示叫不出來 <span class="t g">推論</span>。</p>
+
+<h3>表 11：真實資料基準本身就比原論文低很多</h3>
+<table class="stack"><thead><tr><th>指標</th><th class="num">原論文公布</th><th class="num">本篇真實基準</th><th class="num">本篇 / 原論文</th></tr></thead><tbody>
+<tr><td data-l="指標">AST joint</td><td data-l="公布" class="num">87.90</td><td data-l="本篇" class="num">80.13</td><td data-l="比例" class="num">0.912</td></tr>
+<tr><td data-l="指標">CDS value</td><td data-l="公布" class="num">75.10</td><td data-l="本篇" class="num">65.09</td><td data-l="比例" class="num">0.867</td></tr>
+<tr><td data-l="指標">CDS Recall@1</td><td data-l="公布" class="num">40.70</td><td data-l="本篇" class="num">26.24</td><td data-l="比例" class="num">0.645</td></tr>
+<tr><td data-l="指標">CDS cascading</td><td data-l="公布" class="num">38.30</td><td data-l="本篇" class="num hl">12.71</td><td data-l="比例" class="num hl">0.332</td></tr>
+</tbody></table>
+<p class="small">論文 附錄 B.3 表 11（Workflow Discovery 的 T5-Small 公布值對本篇重跑值）；比例欄是我算的 <span class="t c">從表算的</span>。</p>
+<p>作者自己承認除了 CDS 前三個欄位，其他指標都有「material discrepancies」<span class="t">論文 附錄 B.3</span>。這很誠實，但影響很大：90.4% 是「合成對上一個偏弱的真實基準」的比例。基準越弱，合成資料越容易追上 <span class="t g">推論</span>。如果在一個能重現 38.30 的管線上，CDS 的保留率會不會仍有 85%，沒有證據 <span class="t q">還不確定</span>。</p>
+
+<h3>圖 2 與表 12：效用和曝露的設定點</h3>
+<p>作者在 SmolLM3-3B 上掃了 12 組設定（學習率、LoRA rank、權重衰減、epoch、溫度），再加預設值與 Mistral-7B <span class="t">論文 §4.3</span>。圖 2 是散佈圖：橫軸連結對話重現，縱軸效用保留。我依表 12 重畫成橫條：</p>
+<div class="lad">
+<div class="s"><span>預設 SmolLM（2.60%）</span><div class="bar me" style="display:block"><div class="tr"><div class="f" style="width:90.43%"></div></div></div><span class="v">90.43</span></div>
+<div class="s"><span>Mistral-7B（2.31%）</span><div class="bar me" style="display:block"><div class="tr"><div class="f" style="width:89.91%"></div></div></div><span class="v">89.91</span></div>
+<div class="s"><span>S5（2.61%）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:83.64%"></div></div></div><span class="v">83.64</span></div>
+<div class="s"><span>S1（3.15%）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:83.40%"></div></div></div><span class="v">83.40</span></div>
+<div class="s"><span>S9（1.69%）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:81.73%"></div></div></div><span class="v">81.73</span></div>
+<div class="s"><span>S11（2.43%）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:80.06%"></div></div></div><span class="v">80.06</span></div>
+<div class="s"><span>S2（0.99%）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:78.24%"></div></div></div><span class="v">78.24</span></div>
+<div class="s"><span>S10（0.61%）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:73.72%"></div></div></div><span class="v">73.72</span></div>
+<div class="s"><span>S7（0.63%）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:67.42%"></div></div></div><span class="v">67.42</span></div>
+</div>
+<p class="small">論文 附錄 B.4 表 12，效用保留（%），括號內為連結對話重現。只列 9 組。未列的 S3、S4、S6、S8、S12 和列出的 S1、S5、S7、S11 一樣，都被另一組設定在兩軸上同時勝過 <span class="t c">從表算的</span>。</p>
+<div class="eq"><code>掃描範圍：效用 67.42 到 83.64，連結重現 0.61 到 3.15（論文 §4.3 寫 67.4% 到 83.6%、0.61% 到 3.15%）<br>帕雷托前緣（效用不更低、重現不更高的設定不存在者）：S10、S2、S9、Mistral-7B、預設 SmolLM</code>
+<p class="small">範圍與論文一致；帕雷托前緣是我算的 <span class="t c">從表算的</span>。</p></div>
+<p><b>這張圖證明了什麼：</b>效用和重現確實此消彼長，例如 S10 把重現壓到 0.61%，效用掉到 73.72%。<b>沒證明什麼：</b>12 組掃描沒有一組追上預設值（最高 83.64 對 90.43）<span class="t c">從表算的</span>，而 S11 在表上看得到的欄位（rank 32、權重衰減 0.01、2 epoch、溫度 0.9）和預設完全相同，效用卻低了 10 個百分點 <span class="t c">從表算的</span>。差別應該在學習率，但 HTML 版的學習率欄只顯示「×10⁻⁴」，數字沒有顯示出來 <span class="t q">還不確定</span>。這讓「預設值剛好是最好的設定」看起來像另外調過的結果，作者沒說明預設值怎麼選 <span class="t g">推論</span>。</p>
+
+<h3>圖 3 與表 9：用合成資料補低頻標籤</h3>
+<p>在未增補的合成語料中，AST 樣本少於 300 筆的動作算低頻，預設設定下有 11 個 <span class="t">論文 §4.4、附錄 B.2</span>。作者另外生成 300,258 列的候選池，挑出包含這些動作的新對話，把「到該動作為止的完整前文」加進去，共 4,160 段前綴，使這 11 個動作佔 AST 訓練樣本的比例從 9.6% 升到 21.4% <span class="t">論文 §4.4</span>。對照組是「把既有樣本複製到相同曝光量」<span class="t">論文 §4.4</span>。</p>
+<table class="stack"><thead><tr><th>指標</th><th class="num">原始合成</th><th class="num">生成增補</th><th class="num">複製增補</th><th class="num">增補 − 原始</th><th class="num">增補 − 複製</th></tr></thead><tbody>
+<tr><td data-l="指標">AST joint</td><td data-l="原始" class="num">76.46</td><td data-l="生成" class="num">77.44</td><td data-l="複製" class="num">77.21</td><td data-l="增補−原始" class="num">+0.98</td><td data-l="增補−複製" class="num">+0.23</td></tr>
+<tr><td data-l="指標">CDS next step</td><td data-l="原始" class="num">97.36</td><td data-l="生成" class="num">96.74</td><td data-l="複製" class="num">96.72</td><td data-l="增補−原始" class="num hl">−0.62</td><td data-l="增補−複製" class="num">+0.02</td></tr>
+<tr><td data-l="指標">CDS action</td><td data-l="原始" class="num">83.13</td><td data-l="生成" class="num">81.67</td><td data-l="複製" class="num">81.40</td><td data-l="增補−原始" class="num hl">−1.46</td><td data-l="增補−複製" class="num">+0.27</td></tr>
+<tr><td data-l="指標">CDS value</td><td data-l="原始" class="num">61.07</td><td data-l="生成" class="num">60.87</td><td data-l="複製" class="num">60.51</td><td data-l="增補−原始" class="num hl">−0.20</td><td data-l="增補−複製" class="num">+0.36</td></tr>
+<tr><td data-l="指標">CDS Recall@1</td><td data-l="原始" class="num">22.85</td><td data-l="生成" class="num">24.32</td><td data-l="複製" class="num">24.05</td><td data-l="增補−原始" class="num">+1.47</td><td data-l="增補−複製" class="num">+0.27</td></tr>
+<tr><td data-l="指標">CDS cascading</td><td data-l="原始" class="num">10.86</td><td data-l="生成" class="num">11.19</td><td data-l="複製" class="num">11.11</td><td data-l="增補−原始" class="num">+0.33</td><td data-l="增補−複製" class="num">+0.08</td></tr>
+</tbody></table>
+<p class="small">論文 附錄 B.2 表 9（預設 SmolLM 設定）；兩個差值欄是我算的 <span class="t c">從表算的</span>。表 9 另有 AST action、AST value、CDS intent 三列，增補都略高於原始與複製。</p>
+<div class="eq"><code>AST joint 相對提升 = 77.44 / 76.46 − 1 = 1.28%（論文 1.27%）<br>CDS cascading 相對提升 = 11.19 / 10.86 − 1 = 3.04%（論文 2.98%）<br>增補後合併保留 = (77.44/80.13 + 11.19/12.71) / 2 = (0.966 + 0.880) / 2 = 0.923 ≈ 92.3%</code>
+<p class="small">92.3% 與論文一致；兩個相對提升差 0.01 與 0.06 個百分點，可能是論文用未四捨五入的平均值計算 <span class="t q">還不確定</span>。</p></div>
+<p><b>這張圖和表證明了什麼：</b>12 組掃描設定中 AST joint 全部進步 1.0% 到 4.3%，CDS cascading 有 11 組進步 <span class="t">論文 §4.4、圖 3</span>。<b>沒證明什麼：</b>增補後 CDS 的 next step、action、value 三項反而比原始合成低 <span class="t c">從表算的</span>，論文正文沒有提到。「複製在 9 項指標上都較低」雖然成立，但差距是 0.02 到 0.36 個百分點，複製組 CDS intent 的標準差就有 0.66 <span class="t">論文 表 9</span>，好幾項差距落在雜訊內 <span class="t c">從表算的</span>。所以「新的對話上下文有實質貢獻」的結論偏強 <span class="t g">推論</span>。</p>
+
+<h3>執行成本：一張 H100 大約一小時</h3>
+<div class="eq"><code>訓練：352,868 / (38.9 × 60) = 151.2 列/秒（論文 151.2）<br>生成：176,637 / (28.2 × 60) = 104.4 列/秒（論文 104.5）<br>增補候選池：300,258 / (45.3 × 60) = 110.5 列/秒（論文 110.5）<br>訓練加生成 38.9 + 28.2 = 67.1 分鐘（論文 約 67 分鐘）</code>
+<p class="small">三個速率與論文相符，生成速率差 0.1 是四捨五入 <span class="t c">從表算的</span>。硬體是一張 H100 80GB、16 核、128GB 記憶體 <span class="t">論文 §4.1</span>。</p></div>
+<p>有一個數字值得注意：訓練輸入是 352,868 筆，但 ABCD 訓練集只有 176,434 個事件 <span class="t">論文 附錄 B.1</span>，剛好是兩倍，對應附錄寫的 2 個 epoch <span class="t c">從表算的</span>。生成時約 92.09% 的紀錄通過結構檢查 <span class="t">論文 §4.1</span>，最終語料包含所有通過檢查的紀錄，沒有再做語意品質過濾 <span class="t">論文 §4.1、附錄 B.2</span>。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 摘要只講「沒有整段照抄」，正文還有三個訊號</h3><p>摘要寫隱私稽核「finds no exact replay of a complete training conversation」<span class="t">論文 摘要</span>。正文同一段接著說對話層級攻擊「shows modest separation」、稀有實體與連結關係有「a small amount of exact rare-entity replay」<span class="t">論文 §4.2</span>，附錄給出 AUC 0.546、CI 不含 0.5 <span class="t">論文 附錄 B.4</span>。只讀摘要的人會高估隱私 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>2. 表 2 的 Safe 欄，用表 8 算不回來</h3><p>SDForger 與純數值版的比值，用表 8 的「合成平均 ÷ 真實平均」幾乎都能重現，唯獨 Safe 欄有 5 個序列差 0.036 到 0.069，Traffic 的純數值版差 0.28 <span class="t c">從表算的</span>。表 2 寫「All ratios use the Real reference」<span class="t">論文 表 2</span>，但沒寫平均順序。可能是不同的彙總方式，也可能是不同批次的執行 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>3. 90.4% 的分母是一個偏弱的真實基準</h3><p>本篇用真實資料訓練的 T5-Small，CDS cascading 只有 12.71，原方法論文公布 38.30；Recall@1 是 26.24 對 40.70 <span class="t">論文 附錄 B.3 表 11</span>。作者有列出、也說了「material discrepancies」，但正文與摘要只報比例。在較強的管線上，合成資料能保留多少，不能從這裡推 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>4. 掃描的 12 組都追不上預設值</h3><p>掃描最高 83.64%，預設 90.43% <span class="t">論文 表 12</span>。S11 在表上可見的設定與預設相同，卻低 10.37 個百分點 <span class="t c">從表算的</span>；學習率欄在 HTML 版只剩「×10⁻⁴」，數字沒有顯示 <span class="t q">還不確定</span>。作者沒說預設值怎麼選出來，也沒說它是否用測試集調過 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>5. 增補讓三項 CDS 指標變差，正文沒提</h3><p>正文說增補「improves both measures」並報 92.3% <span class="t">論文 §4.4</span>，指的是 AST joint 與 CDS cascading。但表 9 中，增補後 CDS next step 掉 0.62、action 掉 1.46、value 掉 0.20 個百分點 <span class="t c">從表算的</span>。增補提高了低頻動作的比例，也可能稀釋了常見流程的訓練訊號 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>6. 「唯一開源」沒有被表 1 檢查</h3><p>表 1 的說明寫 Safe Synthesizer 是「the only listed method that is open source and combines ordered generation with numeric, categorical, and free-form text」<span class="t">論文 表 1</span>，但表沒有開源欄位。比較的方法是作者挑的代表，TimeMMD 上也只比了 SDForger 與 GReaT，而 GReaT 被壓成一條虛擬序列再接回日曆 <span class="t">論文 表 5</span>，等於拿它不擅長的事來比 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>7. 隱私防護其實是關掉的</h3><p>標題與摘要都強調「sensitive data」，但 ABCD 實驗「Differential privacy and PII replacement are disabled」<span class="t">論文 附錄 B.1</span>，TimeMMD 的設定表也寫 DP 訓練關閉 <span class="t">論文 表 4</span>。本篇量的是「不加防護時，生成本身有多少曝露」，不是函式庫完整防護下的表現 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>8. 使用量數字與 papers.json 的摘要句</h3><p>§1 寫 374 次以上執行、成功率 92.8%、產生 260 萬筆紀錄；§5 改寫成「2.6 million valid records from successful jobs」<span class="t">論文 §1、§5</span>，兩處對「有效」的定義不一定相同 <span class="t q">還不確定</span>。網站 papers.json 的一句話重點寫「成員推論攻擊幾乎等同亂猜」，只對列層級成立，對話層級不成立，這頁已更正（見 #src）。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §5、附錄 B.1 到 B.4</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>產業需要有順序、混合型的合成資料。</b> 撐點：NVIDIA 在電信、金融、製造的合作經驗與 SoftBank 的公開應用 <span class="t">論文 §1</span>。強度：中，是經驗陳述，沒有量化需求。</li>
+<li><b>現有方法沒有同時做到順序與三種欄位。</b> 撐點：表 1 <span class="t">論文 §1</span>。強度：中，方法是作者挑的，沒有開源與否的欄位。</li>
+<li><b>一行 JSON 加群組內續寫，能生成可用的混合型序列。</b> 撐點：TimeMMD 9/10 最佳、三種預測器一致 <span class="t">論文 §3 表 2</span>。強度：中，表 2 沒有變異量，Safe 欄和表 8 對不上，Traffic 比值 2.27。</li>
+<li><b>生成文字有幫助。</b> 撐點：混合型在 9/10 序列勝過純數值版 <span class="t">論文 §3</span>。強度：中高，這是本篇最乾淨的消融。但文字與數值狀態的對應只有 0.486（真實 0.677）<span class="t">論文 表 6</span>，文字的貢獻機制不清楚。</li>
+<li><b>合成資料能取代敏感的訓練語料。</b> 撐點：ABCD 合併效用 90.4%、9 項差距 0.00 到 4.02 <span class="t">論文 §4.2</span>。強度：中，真實基準比原論文低很多。</li>
+<li><b>曝露低，而且可以用設定調整。</b> 撐點：沒有整段照抄、列層級 MIA 0.501、圖 2 的取捨 <span class="t">論文 §4.2、§4.3</span>。強度：弱到中，對話層級 MIA 有訊號、DP 與 PII 替換關閉、只有一種攻擊。這是最弱的一環。</li>
+<li><b>這條路可以走向生產環境。</b> 撐點：374 次以上執行、92.8% 成功率 <span class="t">論文 §1、§5</span>。強度：弱，使用量不是效果。</li>
+</ol>
+
+<h3>你的版本：把它搬到學習歷程資料</h3>
+<p>學習分析常見的資料長得和 ABCD 很像：一位學生（群組）有一串按時間排的事件，每個事件同時有分數（數值）、動作類型（類別）和留言或作答文字（自由文字）。這篇給了一個可以直接套用的評估骨架：TSTR 效用加上列與序列兩個層級的成員推論攻擊 <span class="t g">推論</span>。以下是用公開資料就能做的四週版本。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>先把真實基準做對。用 ABCD 官方切分與公開的 Workflow Discovery 設定重跑 T5-Small，目標是逼近原論文的 cascading 38.30；做不到就記錄差在哪一步。這一週決定後面的「保留率」有沒有意義。</p></div>
+<div class="card"><b>第 2 週</b><p>用一個開放權重的 3B 模型加 LoRA，照本篇 §2 的格式生成合成對話：一行一個 JSON、群組內打包、只用部分前綴開頭、滾動歷史 3 筆。另做一組滾動歷史 1 筆與 6 筆的消融，檢查 §2.4 那個只在 100 筆序列上調過的選擇。</p></div>
+<div class="card"><b>第 3 週</b><p>加強隱私稽核：照附錄 B.4 做配對成員與非成員的對話層級攻擊，再加兩種本篇沒有的檢查：在訓練資料裡埋入少量人工「金絲雀」字串，量它們被生成出來的比例；以及用另一種攻擊特徵（例如生成機率）看 AUC 會不會比 0.546 更高。</p></div>
+<div class="card"><b>第 4 週</b><p>開啟防護再比一次：個資替換、不同強度的差分隱私，畫出和圖 2 一樣的效用對曝露散佈圖。最後換一份公開的學習事件資料（有分數、動作與文字），檢查同樣的流程能否保住「同一位學生前後事件」的關係。</p></div>
+</div>
+<p>重算用的程式（只用論文表格裡的數字，不需要原始資料，只依賴 numpy）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># pip install numpy
+import numpy as np
+
+# 表 3：真實 vs 合成（%）
+names = ["AST action","AST value","AST joint","CDS intent","CDS next step",
+         "CDS action","CDS value","CDS Recall@1","CDS cascading"]
+real  = np.array([85.03,83.19,80.13,85.77,97.36,84.87,65.09,26.24,12.71])
+safe  = np.array([82.81,79.75,76.46,82.33,97.36,83.13,61.07,22.85,10.86])
+gap = real - safe
+print("差距範圍", gap.min().round(2), "到", gap.max().round(2))       # 0.0 到 4.02
+ast, cds = safe[2]/real[2], safe[8]/real[8]
+print("AST %.4f  CDS %.4f  合併 %.4f" % (ast, cds, (ast+cds)/2))     # 0.9542 0.8544 0.9043
+
+# 表 9：生成增補與複製增補
+enr = np.array([83.69,80.62,77.44,82.39,96.74,81.67,60.87,24.32,11.19])
+dup = np.array([83.37,80.47,77.21,82.35,96.72,81.40,60.51,24.05,11.11])
+print("增補後合併 %.4f" % ((enr[2]/real[2] + enr[8]/real[8]) / 2))   # 0.9234
+for n, a, b, c in zip(names, enr - safe, enr - dup, dup):
+    print(f"{n:14s} 增補-原始 {a:+.2f}  增補-複製 {b:+.2f}")
+
+# 表 2 對表 8：比值重算（NMSE 平均：Real, Safe, Safe-Num, SDForger）
+t8 = {"Agriculture":(0.818,0.956,0.886,0.860), "Economy":(0.406,0.394,0.552,0.617),
+      "Environment":(0.372,0.379,0.383,0.572), "Health_AFR":(0.018,0.017,0.022,0.058),
+      "Health_US":(1.599,1.965,2.142,2.166), "Traffic":(0.178,0.404,0.459,0.458)}
+t2 = {"Agriculture":(1.10,1.08,1.05), "Economy":(1.01,1.36,1.52),
+      "Environment":(0.96,1.03,1.54), "Health_AFR":(0.98,1.23,3.22),
+      "Health_US":(1.18,1.34,1.35), "Traffic":(2.27,2.30,2.57)}
+for k, (r, *m) in t8.items():
+    print(k, [round(x/r, 3) for x in m], "表 2:", t2[k])
+
+# 表 12：效用 vs 連結對話重現，找帕雷托前緣
+S = {"S1":(83.40,3.15),"S2":(78.24,0.99),"S3":(69.97,1.04),"S4":(77.48,2.04),
+     "S5":(83.64,2.61),"S6":(75.84,1.53),"S7":(67.42,0.63),"S8":(75.28,1.06),
+     "S9":(81.73,1.69),"S10":(73.72,0.61),"S11":(80.06,2.43),"S12":(78.20,1.96),
+     "預設":(90.43,2.60),"Mistral":(89.91,2.31)}
+front = [k for k, (u, r) in S.items()
+         if not any(u2 >= u and r2 <= r and (u2, r2) != (u, r) for u2, r2 in S.values())]
+print("帕雷托前緣", front)   # S2, S9, S10, 預設, Mistral
+
+# 附錄 B.4：信賴區間有沒有包含 0.5
+for name, lo, hi in [("列層級", 0.4953, 0.5067), ("對話層級", 0.5240, 0.5680)]:
+    print(name, "含 0.5" if lo <= 0.5 <= hi else "不含 0.5")</pre>
+<p class="small">程式裡的數字全部抄自論文表 3、表 8、表 9、表 12 與附錄 B.4。表 8 只放了和表 2 對不上的 6 個序列，其餘 4 個可自行補上。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. 為什麼要把一整列寫成一行 JSON，而不是分開處理數值和文字？</summary><p>作者的理由是讓數值、類別、文字有同一種語法，並放在同一個自迴歸上下文裡，模型才能學到欄位之間的關係與前後的轉移 <span class="t">論文 §2.1</span>。代價是數值被當成 token 生成，精度與分布形狀全靠模型學；表 6 的文字對數值狀態探測只有 0.486，顯示跨欄位的對應還不夠緊 <span class="t">論文 表 6</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. 生成時為什麼不直接拿幾筆真實紀錄當開頭？</summary><p>因為那幾筆真實紀錄會原封不動留在輸出的前幾個位置，等於直接洩漏 <span class="t">論文 §2.4</span>。所以只給群組編號、起始時間和下一個欄位的開頭引號，之後用最近 3 筆已接受的合成紀錄當上下文 <span class="t">論文 §2.4</span>。這擋掉的是提示洩漏，擋不掉權重記憶，後者要靠稽核 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. TSTR/TRTR 比值低於 1 是什麼意思？可信嗎？</summary><p>代表用合成資料訓練的預測器，在真實測試集上的誤差比用真實資料訓練的還小。表 2 有 Environment 0.96、Health_AFR 0.98 <span class="t">論文 表 2</span>。可能是合成資料有平滑或正則化的效果，也可能只是五次試驗的雜訊；表 8 的標準差很大，而且用表 8 重算 Environment 會變成 1.019 <span class="t c">從表算的</span>，所以不宜解讀成「合成比真實好」<span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 列層級 AUC 0.501、對話層級 0.546，哪一個比較重要？</summary><p>看威脅模型。如果怕的是「某一句話有沒有被用過」，列層級接近亂猜；如果怕的是「某位顧客的整段互動有沒有在訓練集裡」，對話層級的 CI [0.524, 0.568] 不含 0.5，代表攻擊者能稍微分辨 <span class="t">論文 附錄 B.4</span>。對個資保護來說，以「人」或「整段紀錄」為單位通常更貼近實際風險 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 「沒有整段照抄」為什麼不夠？</summary><p>因為敏感資訊常常是片段：一個罕見的名字、一組帳號和地址的配對。本篇量到稀有實體原樣出現 3.30%、同一段對話裡的稀有實體組合再一起出現 2.60% <span class="t">論文 表 3</span>。這次又關掉了差分隱私與個資替換 <span class="t">論文 附錄 B.1</span>。作者在未來工作裡提出「跨列一致的個資替換」就是要處理這件事 <span class="t">論文 §5</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 90.4% 這個數字怎麼算？有什麼要注意？</summary><p>AST joint 保留 76.46/80.13=95.4%，CDS cascading 保留 10.86/12.71=85.4%，兩者等權平均得 90.4% <span class="t c">從表算的</span>。要注意兩點：只取兩個指標；分母是本篇自己重跑的真實基準，而它的 cascading 只有原論文 38.30 的三分之一 <span class="t">論文 表 11</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 為什麼要做只給範例、不微調的對照？</summary><p>為了排除「基礎模型預訓練時就看過 ABCD，所以生成得好」的解釋。只給一段範例的合併效用只有 14.99%，微調後 90.4% <span class="t">論文 §4.2、表 10</span>。這證明效用主要來自微調；但它不能證明預訓練資料裡沒有 ABCD，只證明光靠提示叫不出來 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果要說服審稿人「這個方法對敏感資料是安全的」，還缺什麼實驗？</summary><p>至少三個：開啟差分隱私後的效用與曝露曲線（作者列為未來工作 <span class="t">論文 §5</span>）；更強或不同種類的攻擊，以及埋入金絲雀字串的記憶測試；在一個能重現原論文基準的下游管線上重做保留率 <span class="t g">推論</span>。另外表 12 的學習率要完整列出，並說明預設值是怎麼選的 <span class="t q">還不確定</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇是 NVIDIA 的產業應用論文，問題很實際：客服對話、感測紀錄這類資料同時有數字、類別和文字，而且有前後順序，又因為敏感不能外流，能不能生成一份假的給下游模型用？他們把每一列寫成一行 JSON，用 LoRA 微調一個 3B 的小模型，一組一組照順序往下寫，而且開頭不放任何真實紀錄。在 ABCD 客服資料上，只用合成資料訓練的模型保留了 90.4% 的效用，沒有任何一整段對話被照抄；在 TimeMMD 十個領域裡有九個贏過其他生成方法。但我會打兩個折扣：第一，對話層級的成員推論攻擊 AUC 是 0.546，信賴區間不含 0.5，稀有實體也有 3% 左右被照抄，而這次差分隱私是關掉的；第二，他們重跑的真實資料基準比原論文低很多，90.4% 是對一個偏弱的基準算的。所以結論是：方法可行、評估框架值得借用，但「對敏感資料安全」還需要開啟防護後再驗證。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>原文對照</h2>
+<p>逐段對照全文（摘要、第 1–5 節與致謝，另附三張圖的圖說）。參考文獻列表、附錄與表格內容未收錄，表格請看第二輪。數學式改寫成純文字。原文採 CC BY 4.0 授權，中譯為本頁所作。</p>
+<div class="row" role="group" aria-label="顯示語言" style="display:flex;gap:10px;flex-wrap:wrap">
+<button type="button" data-l="both" aria-pressed="true">中英對照</button>
+<button type="button" data-l="zh" aria-pressed="false">只看中文</button>
+<button type="button" data-l="en" aria-pressed="false">只看英文</button>
+</div>
+<div id="fulltext"><div class="bi"><div class="sec">Abstract<span class="small"> · 摘要</span></div></div>
+<div class="bi"><div class="en">Sequential datasets that combine structured events and natural language support industrial forecasting, workflow modeling, and agentic AI, but sensitive content often prevents their reuse. We present NeMo Safe Synthesizer, an open-source library for generating ordered mixed-type records under a shared schema. It jointly models numeric, categorical, and free-form text fields, preserves within-entity order, and supports training and generation in customer-managed environments. Because customer use cases involve sensitive data, the associated datasets and evaluation outcomes are confidential. We therefore use two public datasets to provide reproducible evidence of technical performance and the intended application workflow. TimeMMD evaluates forecasting utility across diverse real-world domains, while the Action-Based Conversations Dataset (ABCD) demonstrates how practitioners can transform sensitive sequential data into synthetic training data for downstream model development. On TimeMMD, Safe Synthesizer provides the best synthetic-data utility in nine of ten domain-region series and across all three forecasters. Mixed-type generation also outperforms the numeric-only ablation in nine series and for every forecaster. On ABCD, models trained only on synthetic conversations retain 90.4% of combined downstream utility. The privacy audit finds no exact replay of a complete training conversation, and model sweeps expose distinct privacy–utility operating points. Targeted synthetic enrichment improves downstream utility in all 12 action-state-tracking and 11 of 12 cascading-dialogue conditions. These results demonstrate the feasibility of generating useful mixed-type sequential data from sensitive records while balancing utility, privacy exposure, and deployment constraints.</div><div class="zh">結合結構化事件與自然語言的序列資料集，支撐著產業預測、工作流程建模與代理式 AI，但其中的敏感內容常使它們無法被重複利用。我們提出 NeMo Safe Synthesizer，一個在共用結構描述（schema）下生成有順序、混合型紀錄的開源函式庫。它同時建模數值、類別與自由文字欄位，保留實體內的順序，並支援在客戶自行管理的環境中訓練與生成。由於客戶的使用情境涉及敏感資料，相關資料集與評估結果皆屬機密。因此我們使用兩個公開資料集，提供技術表現與預期應用流程的可重現證據。TimeMMD 用來評估跨多個真實領域的預測效用，而 Action-Based Conversations Dataset（ABCD）則示範實務工作者如何把敏感的序列資料轉換成供下游模型開發用的合成訓練資料。在 TimeMMD 上，Safe Synthesizer 在十個領域區域序列中的九個、以及全部三種預測器上，提供最佳的合成資料效用。混合型生成在九個序列及每一種預測器上，也都優於只生成數值的消融版本。在 ABCD 上，只用合成對話訓練的模型保留了 90.4% 的合併下游效用。隱私稽核沒有發現任何完整訓練對話被原樣重現，而模型掃描呈現出不同的隱私與效用操作點。針對性的合成增補，在全部 12 個動作狀態追蹤條件與 12 個串接對話條件中的 11 個，提升了下游效用。這些結果顯示，從敏感紀錄生成有用的混合型序列資料是可行的，同時能兼顧效用、隱私曝露與部署限制。</div></div>
+
+<div class="bi"><div class="sec">1 Introduction<span class="small"> · 緒論</span></div></div>
+<div class="bi"><div class="en">Sensitive industrial histories increasingly combine structured measurements, free-form text, and ordered state changes. Across independent NVIDIA engagements in telecommunications, financial services, and manufacturing, we repeatedly encountered recurring need for synthetic data of this form. Customer-facing and agentic systems produce similar traces by pairing dialogue with intents, actions, and values. These records support modeling and evaluation but are difficult to reuse because they can expose personal information and proprietary processes. Practitioners therefore need synthetic data that preserve order and cross-field relationships without routine access to source records.</div><div class="zh">敏感的產業歷史紀錄愈來愈常同時包含結構化量測、自由文字與有順序的狀態變化。在 NVIDIA 於電信、金融服務與製造業的多個獨立合作中，我們一再遇到對這類合成資料的需求。面向客戶的系統與代理式系統，也會把對話與意圖、動作和參數值配對，產生類似的軌跡。這些紀錄有助於建模與評估，卻因可能洩漏個人資訊與專有流程而難以重複使用。因此，實務工作者需要能保留順序與跨欄位關係、又不必經常接觸原始紀錄的合成資料。</div></div>
+<div class="bi"><div class="en">Existing methods address parts of this requirement, but their capabilities remain divided. Numeric time-series (TS) generators such as TimeGAN (Yoon, Jarrett, and van der Schaar 2019), Diffusion-TS (Yuan and Qiao 2024), DoppelGANger (Lin et al. 2020), TimeWeaver (Narasimhan et al. 2024), TimeDP (Huang et al. 2025), BRIDGE (Li et al. 2025), and SDForger (Rousseau et al. 2025) preserve temporal dynamics but generally emit numeric trajectories rather than complete mixed-type records. Mixed-type tabular generators such as GReaT (Borisov et al. 2023), TabDDPM (Kotelnikov et al. 2023), TabDLM (Cai et al. 2026), TabSyn (Zhang et al. 2024), and STaSy (Kim, Lee, and Park 2023) can synthesize heterogeneous rows, and TabDLM additionally handles free-form text. These methods typically model rows independently, without preserving within-entity order. TabDiT (Garuti et al. 2025) and TimeAutoDiff (Suh et al. 2024) add sequential numeric and categorical generation, but neither generates a free-form text field as part of each output row. TimeMMD (Liu et al. 2024a) supports multimodal forecasting on real histories. Time-LLM (Jin et al. 2024) and ChatTS (Xie et al. 2025) also analyze supplied time series rather than generate complete synthetic replacements. The remaining gap is ordered mixed-type generation spanning numeric, categorical, and free-form text fields.</div><div class="zh">現有方法各自處理了這項需求的一部分，但能力是分散的。數值時間序列（TS）生成器，例如 TimeGAN、Diffusion-TS、DoppelGANger、TimeWeaver、TimeDP、BRIDGE 與 SDForger，能保留時間動態，但通常只輸出數值軌跡，而不是完整的混合型紀錄。混合型表格生成器，例如 GReaT、TabDDPM、TabDLM、TabSyn 與 STaSy，能合成異質的列，其中 TabDLM 還能處理自由文字。這些方法通常把每一列獨立建模，不保留實體內的順序。TabDiT 與 TimeAutoDiff 加入了序列化的數值與類別生成，但兩者都不會在每一列輸出中生成自由文字欄位。TimeMMD 支援在真實歷史資料上的多模態預測。Time-LLM 與 ChatTS 則是分析給定的時間序列，而不是生成完整的合成替代品。剩下的缺口是：涵蓋數值、類別與自由文字欄位的有順序混合型生成。</div></div>
+<div class="bi"><div class="en">NeMo Safe Synthesizer initially generated tabular records without modeling within-group order. Recurring customer requests motivated grouped, order-preserving generation. The library serializes mixed-type rows under a shared schema, trains within entity boundaries and order, and generates validated continuations per group. Keeping numeric, categorical, and text fields in one autoregressive context makes it the only representative open-source method in Table 1 with within-group ordering and all three output types. The library can run in customer-controlled Linux environments. A publicly reported telecommunications application (SoftBank Corp. 2026) uses this sequential capability to generate synthetic data from network operational and quality metrics and base-station configurations for a domain foundation model, with privacy and downstream task evaluation.</div><div class="zh">NeMo Safe Synthesizer 起初生成表格紀錄時，並不建模群組內的順序。客戶一再提出的需求，促使我們加入分組、保留順序的生成。這個函式庫在共用結構描述下把混合型的列序列化，在實體邊界與順序之內訓練，並逐組生成經過驗證的續寫。把數值、類別與文字欄位放在同一個自迴歸上下文中，使它成為表 1 中唯一同時具備群組內順序與三種輸出型別的代表性開源方法。此函式庫可在客戶控制的 Linux 環境中執行。一個公開報導的電信應用（SoftBank Corp. 2026）使用這項序列功能，從網路營運與品質指標以及基地台設定生成合成資料，用於一個領域基礎模型，並進行了隱私與下游任務評估。</div></div>
+<div class="bi"><div class="en">Current work also includes evaluations and exploratory engagements in financial services, telecommunications, and manufacturing processes. A telecommunications organization has run the library and is continuing its evaluation with technical support. A financial-services organization is trying the library directly, while other engagements remain at the discussion stage. For manufacturing, an internal team is developing a reusable blueprint with data supplied by multiple external manufacturers. Over the past three months, telemetry for the sequential capability of NeMo Safe Synthesizer recorded more than 374 unique executions after excluding experiments run by the development team. Jobs completed with a 92.8% success rate and produced 2.6 million records.</div><div class="zh">目前的工作也包括在金融服務、電信與製造流程上的評估與探索性合作。一個電信組織已經執行過此函式庫，並在技術支援下持續評估。一個金融服務組織正直接試用此函式庫，其他合作則仍在討論階段。在製造業方面，一個內部團隊正以多家外部製造商提供的資料，開發可重複使用的藍圖。過去三個月，NeMo Safe Synthesizer 序列功能的遙測資料在排除開發團隊自己的實驗後，記錄到超過 374 次不重複的執行。工作的完成成功率為 92.8%，共產生 260 萬筆紀錄。</div></div>
+<div class="bi"><div class="en">Customer datasets and outcomes are generally confidential, and customer engagements are progressing toward integrating the new sequential mixed-type capability into production pipelines. We therefore use public data to provide reproducible evidence. TimeMMD (Liu et al. 2024a), which aligns numerical time series with text across ten domain-region series, serves as a benchmark for comparing Safe Synthesizer with SDForger (Rousseau et al. 2025) and GReaT (Borisov et al. 2023). We also compare mixed-type generation with a numeric-only ablation to assess whether textual context improves synthetic-data forecasting utility.</div><div class="zh">客戶的資料集與成果通常是機密，而客戶合作正朝著把新的序列混合型功能整合進生產管線的方向推進。因此我們使用公開資料提供可重現的證據。TimeMMD 在十個領域區域序列上把數值時間序列與文字對齊，我們用它作為基準，比較 Safe Synthesizer 與 SDForger 和 GReaT。我們也把混合型生成與只生成數值的消融版本比較，評估文字脈絡是否能提升合成資料的預測效用。</div></div>
+<div class="bi"><div class="en">We then use ABCD (Chen et al. 2021), which contains 10,042 customer-service conversations paired with actions and workflow state. This combination of dialogue, structured state, and ordered actions represents an increasingly common industrial data pattern for developing agentic AI systems. This case study demonstrates how an organization could replace a sensitive training corpus with synthetic conversations while preserving downstream utility. We evaluate privacy–utility operating points to inform configuration choices, targeted label enrichment to support underrepresented workflows, and an execution profile to characterize practical runtime and resource requirements.</div><div class="zh">接著我們使用 ABCD，它包含 10,042 段與動作及工作流程狀態配對的客服對話。對話、結構化狀態與有順序的動作的組合，代表一種在開發代理式 AI 系統時愈來愈常見的產業資料型態。這個案例研究示範了組織如何用合成對話取代敏感的訓練語料，同時保留下游效用。我們評估隱私與效用的操作點以協助設定選擇，評估針對性的標籤增補以支援代表性不足的工作流程，並以執行概況描述實際的執行時間與資源需求。</div></div>
+<div class="bi"><div class="en">Our contributions are as follows. (1) We formulate the problem of ordered mixed-type generation from recurring industry requirements. (2) We extend the open-source NeMo Safe Synthesizer library to grouped, order-preserving generation under a shared schema on customer-controlled GPUs. (3) We evaluate mixed-type sequential generation on TimeMMD, comparing Safe Synthesizer with existing synthesizers and measuring the forecasting utility of complete mixed-type data versus numeric-only data. (4) We present an industry-motivated ABCD case study that demonstrates how synthetic conversations can support downstream model development without direct access to the source corpus. The study covers synthetic-only utility, privacy–utility configuration, targeted enrichment of underrepresented workflows, and an execution profile.</div><div class="zh">我們的貢獻如下。(1) 從反覆出現的產業需求中，提出有順序混合型生成這個問題。(2) 把開源的 NeMo Safe Synthesizer 函式庫擴充為在共用結構描述下、可在客戶控制的 GPU 上進行分組且保序的生成。(3) 在 TimeMMD 上評估混合型序列生成，比較 Safe Synthesizer 與現有合成器，並量測完整混合型資料相對於只有數值資料的預測效用。(4) 提出一個由產業需求出發的 ABCD 案例研究，示範合成對話如何在不直接接觸原始語料的情況下支援下游模型開發。研究涵蓋純合成資料的效用、隱私與效用的設定、對代表性不足工作流程的針對性增補，以及執行概況。</div></div>
+<div class="bi"><div class="en">Figure 1: Safe Synthesizer pipeline. Schema-guided serialization and group-ordered LoRA adaptation support seeded continuation. Validators screen each continuation before accepted records become context for the next generation step.</div><div class="zh">圖 1：Safe Synthesizer 的流程。依結構描述的序列化與依群組順序的 LoRA 適應，支撐從種子開始的續寫。驗證器先篩檢每一段續寫，通過的紀錄才成為下一步生成的上下文。</div></div>
+
+<div class="bi"><div class="sec">2 Method<span class="small"> · 方法</span></div></div>
+<div class="bi"><div class="en">Safe Synthesizer is an open-source synthetic-data library for ordered mixed-type tables, including time-indexed series and event-indexed workflows. The input is a long-format table with one row per time or sequence index, optionally grouped by entity (e.g., patient, account, or device). The output preserves the input fields and compatible group-index structure.</div><div class="zh">Safe Synthesizer 是一個針對有順序混合型表格的開源合成資料函式庫，涵蓋以時間為索引的序列與以事件為索引的工作流程。輸入是一張長格式表，每個時間或序列索引一列，並可依實體（例如病人、帳號或裝置）分組。輸出保留輸入的欄位與相容的群組索引結構。</div></div>
+<div class="bi"><div class="en">Safe Synthesizer has four stages (Figure 1): (1) Serialize mixed-type rows into JSONL under a schema prompt, (2) Pack chronological training examples within each group, (3) Fine-tune a pretrained causal language model, and (4) Generate groups from partial-record prefixes, continuing from accepted synthetic history. Schema and temporal validators filter generated records. The method enables language models to synthesize ordered, mixed-type temporal records.</div><div class="zh">Safe Synthesizer 有四個階段（圖 1）：(1) 在結構描述提示下把混合型的列序列化為 JSONL；(2) 在每個群組內打包按時間排序的訓練樣本；(3) 微調一個預訓練的因果語言模型；(4) 從不完整的紀錄前綴開始生成各群組，並從已接受的合成歷史繼續往下寫。結構與時間驗證器會過濾生成的紀錄。這個方法讓語言模型能合成有順序的混合型時間紀錄。</div></div>
+<div class="bi"><div class="en">Problem Setting. Let D_train = {r_g,t} be a long-format table containing one row for group g at timestamp t. Each row r_g,t is a schema-governed record with fields (v_1, …, v_m), where fields may be numeric, categorical, or text. The schema S specifies field names, field types, required values, and the serialized output format. Given D_train and S, the goal is to generate a synthetic table D̃_train with the same fields and compatible group-time structure. The synthetic table should be useful for downstream tasks evaluated on held-out real data while mitigating the risk of exposing training rows.</div><div class="zh">問題設定。令 D_train = {r_g,t} 為一張長格式表，每一列對應群組 g 在時間戳 t 的紀錄。每一列 r_g,t 是一筆受結構描述規範的紀錄，欄位為 (v_1, …, v_m)，欄位可以是數值、類別或文字。結構描述 S 規定欄位名稱、欄位型別、必填值與序列化的輸出格式。給定 D_train 與 S，目標是生成一張具有相同欄位與相容群組時間結構的合成表 D̃_train。這張合成表應該對在保留的真實資料上評估的下游任務有用，同時降低洩漏訓練列的風險。</div></div>
+<div class="bi"><div class="en">This setting differs from standard TS generation because the output extends beyond a numeric tensor. A group is one ordered sequence, and the pipeline supports an ungrouped sequence by assigning it an internal group identifier. It supports both time series and ordered workflows. An ordered workflow is a natural generalization of a time series in which sequence order is observed even when elapsed time or regular intervals are unavailable. Unlike row-independent tabular synthesis, this setting preserves within-group order. Generated records must remain valid within each group, follow the index progression, and preserve sequential dependencies.</div><div class="zh">這個設定和標準的時間序列生成不同，因為輸出不只是一個數值張量。一個群組就是一條有順序的序列；沒有分組的序列，管線會給它一個內部群組編號。它同時支援時間序列與有順序的工作流程。有順序的工作流程是時間序列的自然推廣：即使沒有經過時間或固定間隔，仍能觀察到序列順序。和列獨立的表格合成不同，這個設定保留群組內的順序。生成的紀錄必須在每個群組內保持有效、遵循索引的推進，並保留序列上的相依關係。</div></div>
+<div class="bi"><div class="en">2.1 Schema-Guided Row Serialization. Safe Synthesizer casts row generation as schema-guided text generation. A schema prompt is a short natural-language instruction with a JSON format specification that defines the fields and output format. Each record is serialized as one JSON object per line. During fine-tuning, the schema prompt is prepended to each example and masked from the loss, so the model predicts record content rather than the prompt. The complete-row JSON representation gives numeric, categorical, and free-form text fields one consistent syntax and places them in the same autoregressive context. The fixed schema order gives the causal language model a stable record format for learning cross-field relationships and continuations, while schema validation restores a usable table.</div><div class="zh">2.1 依結構描述的列序列化。Safe Synthesizer 把列的生成轉換成依結構描述的文字生成。結構描述提示是一段簡短的自然語言指示，加上定義欄位與輸出格式的 JSON 格式規格。每筆紀錄序列化為每行一個 JSON 物件。微調時，結構描述提示被加在每個樣本前面，並從損失中遮蔽，讓模型預測紀錄內容而不是提示。整列的 JSON 表示讓數值、類別與自由文字欄位有一致的語法，並放在同一個自迴歸上下文中。固定的欄位順序給因果語言模型一個穩定的紀錄格式，以學習跨欄位關係與續寫，而結構驗證則把輸出還原成可用的表格。</div></div>
+<div class="bi"><div class="en">2.2 TS-Aware Training Examples. To maintain temporal structure, Safe Synthesizer keeps records within one group and preserves timestamp order. A training example has the form x_g,t,k = [p_S, r_g,t, r_g,t+1, …, r_g,t+k], where p_S is the schema prompt and k is chosen so the serialized example fits both the model context window and the configured maximum records per example. If a group exceeds the context window, it is split into consecutive segments rather than mixed with another group. Crossing a group boundary would create an artificial transition between unrelated entities. The assembler flushes an example when the next row would cross a group boundary, exceed the token budget, or exceed the configured per-example sequence limit.</div><div class="zh">2.2 考慮時間序列的訓練樣本。為了維持時間結構，Safe Synthesizer 讓紀錄留在同一個群組內，並保留時間戳順序。一個訓練樣本的形式為 x_g,t,k = [p_S, r_g,t, r_g,t+1, …, r_g,t+k]，其中 p_S 是結構描述提示，k 的選擇要讓序列化後的樣本同時符合模型的上下文長度與設定的每例最多紀錄數。如果一個群組超過上下文長度，就切成連續的片段，而不是和另一個群組混在一起。跨越群組邊界會在不相關的實體之間製造人為的轉移。當下一列會跨越群組邊界、超過 token 預算或超過設定的每例序列上限時，組裝器就送出目前的樣本。</div></div>
+<div class="bi"><div class="en">Training on consecutive records exposes temporal transitions and how fields change together. Preprocessing places the group and timestamp columns first in the serialized schema and training examples. This ordering allows generation to begin with known identity and time fields while leaving the remaining fields for the model.</div><div class="zh">在連續的紀錄上訓練，能讓模型看到時間上的轉移，以及各欄位如何一起變化。前處理把群組與時間戳欄位放在序列化結構描述與訓練樣本的最前面。這樣的順序讓生成可以從已知的身分與時間欄位開始，其餘欄位交給模型。</div></div>
+<div class="bi"><div class="en">2.3 Model Fine-Tuning. Safe Synthesizer adapts a pretrained causal language model with LoRA (Hu et al. 2022) parameter-efficient fine-tuning. The model uses the standard GPT-2 next-token prediction objective (Radford et al. 2019) over serialized tokens, which specializes the adapter to the record distribution and temporal transitions in the training split. Let z_1, …, z_N be the tokenized form of x_g,t,k and let R index tokens belonging to serialized records rather than the schema prompt. The training loss is L(θ) = − Σ_{i∈R} log p_θ(z_i | z_&lt;i).</div><div class="zh">2.3 模型微調。Safe Synthesizer 用 LoRA 參數高效微調來調整一個預訓練的因果語言模型。模型在序列化的 token 上使用標準的 GPT-2 下一個 token 預測目標，讓轉接器專門學習訓練集中的紀錄分布與時間轉移。令 z_1, …, z_N 為 x_g,t,k 的 token 形式，R 為屬於序列化紀錄、而非結構描述提示的 token 索引。訓練損失為 L(θ) = − Σ_{i∈R} log p_θ(z_i | z_&lt;i)。</div></div>
+<div class="bi"><div class="en">2.4 Group-Wise Generation and Validation. Generation proceeds independently for each group. To initialize a stream (4a in Figure 1), the pipeline constructs an incomplete JSON record containing the group identifier, the configured start timestamp when applicable, and the opening quote of the next schema field. The partial record follows the field order and token boundary used during training, but it contains no real training rows. The model completes the first record and may emit additional rows. Before parsing the first completion, the pipeline prepends the partial prefix so candidates can be validated as complete records. Prefilling with complete real records would occupy the first requested positions and leave them unchanged rather than replace them with synthetic records. The partial-record prefix avoids this direct reuse, generates a complete synthetic sequence over the requested index range, and provides a path toward future conditional prefixes. After each decoding attempt, schema-level checks screen candidates and the pipeline ranks them by valid row count. These checks (4c) reject malformed JSON, missing required fields, and invalid categorical values. The generator appends the best valid continuation to the group (4d). The prefix is then replaced by a rolling history of the most recent accepted synthetic records. The history length is configurable and is set to three records in our experiments. Development tests on sequences of roughly 100 records found that three provided the strongest performance among the evaluated values while leaving context capacity for newly generated rows. Longer sequences may benefit from a longer history. The generator uses this history to continue generation (4e). Consecutive prompts overlap through the accepted tail of the previous prompt, which provides local temporal context while keeping only newly accepted rows in the synthetic output. When all groups reach the requested stop timestamp, the pipeline returns the accepted records as a group-ordered synthetic table.</div><div class="zh">2.4 逐群組生成與驗證。每個群組的生成彼此獨立進行。為了啟動一條生成流（圖 1 的 4a），管線建構一筆不完整的 JSON 紀錄，內含群組編號、適用時的設定起始時間戳，以及下一個欄位的開頭引號。這筆部分紀錄遵循訓練時的欄位順序與 token 邊界，但不包含任何真實訓練列。模型補完第一筆紀錄，並可能再輸出更多列。在解析第一段補完之前，管線會把部分前綴接回去，讓候選能以完整紀錄的形式被驗證。若用完整的真實紀錄來預先填入，就會佔住前幾個要求的位置，讓它們原封不動，而不是被合成紀錄取代。部分紀錄前綴避免了這種直接重用，在要求的索引範圍內生成完整的合成序列，也為未來的條件式前綴鋪路。每次解碼之後，結構層級的檢查會篩選候選，管線再依有效列數排序。這些檢查（4c）會剔除格式錯誤的 JSON、缺少必填欄位與無效的類別值。生成器把最好的有效續寫接到該群組上（4d）。接著前綴被換成最近接受的合成紀錄所構成的滾動歷史。歷史長度可以設定，我們的實驗設為三筆。在長度約 100 筆的序列上的開發測試發現，在評估過的數值中，三筆表現最好，同時為新生成的列留下上下文空間。更長的序列可能適合更長的歷史。生成器用這段歷史繼續生成（4e）。相鄰的提示透過前一個提示被接受的尾端彼此重疊，提供局部的時間脈絡，同時只把新接受的列放進合成輸出。當所有群組都到達要求的結束時間戳，管線就把已接受的紀錄以依群組排序的合成表回傳。</div></div>
+
+<div class="bi"><div class="sec">3 Benchmark Validation<span class="small"> · 基準驗證</span></div></div>
+<div class="bi"><div class="en">We first evaluate whether Safe Synthesizer can generate complete mixed-type training tables that retain utility on held-out real data. TimeMMD (Liu et al. 2024a) contains long-format temporal records from ten domain-region series with numeric measurements and paired text. For each series, a generator is trained on the official real training split and produces a synthetic replacement. We train DLinear (Zeng et al. 2023), Reformer (Kitaev, Kaiser, and Levskaya 2020), and iTransformer (Liu et al. 2024b) on either the real or synthetic split and evaluate every model on the held-out real test set. These forecasters span linear and attention-based architectures, allowing us to assess whether synthetic-data utility generalizes beyond a particular downstream model.</div><div class="zh">我們先評估 Safe Synthesizer 能否生成在保留的真實資料上仍具效用的完整混合型訓練表。TimeMMD 包含來自十個領域區域序列、具有數值量測與配對文字的長格式時間紀錄。每個序列都用官方的真實訓練集訓練一個生成器，產生一份合成替代品。我們用真實或合成的訓練集訓練 DLinear、Reformer 與 iTransformer，並在保留的真實測試集上評估每一個模型。這些預測器涵蓋線性與注意力架構，讓我們能評估合成資料的效用是否能推廣到特定下游模型以外。</div></div>
+<div class="bi"><div class="en">We measure utility as the ratio of train-on-synthetic, test-on-real (TSTR) forecasting error to train-on-real, test-on-real (TRTR) forecasting error. All methods, including numeric-only methods, use the same TRTR baseline trained on real numeric and text data. A ratio of one indicates parity with real training, while lower values indicate better forecasting utility. Results are averaged across five trials. All training sources use the same data splits, normalization, and domain-specific forecasting settings. Forecasters use both numeric values and text for full Safe Synthesizer and GReaT, but only numeric values for SDForger and the numeric-only ablation, during both training and testing. Appendix A has more implementation details.</div><div class="zh">我們以「用合成資料訓練、在真實資料測試」（TSTR）的預測誤差，除以「用真實資料訓練、在真實資料測試」（TRTR）的預測誤差，作為效用。所有方法，包括只有數值的方法，都使用同一個以真實數值與文字資料訓練的 TRTR 基準。比值為 1 表示與真實資料訓練相當，數值越低表示預測效用越好。結果為五次試驗的平均。所有訓練來源使用相同的資料切分、正規化與各領域的預測設定。在訓練與測試時，完整版 Safe Synthesizer 與 GReaT 的預測器同時使用數值與文字，SDForger 與只有數值的消融版本則只使用數值。更多實作細節見附錄 A。</div></div>
+<div class="bi"><div class="en">We compare Safe Synthesizer with SDForger (Rousseau et al. 2025), which generates numeric time series using a language model, and GReaT (Borisov et al. 2023), which generates mixed-type rows without explicitly modeling temporal order. We also include a numeric-only Safe Synthesizer ablation to assess the value of generating the complete mixed-type schema. TabDiT (Garuti et al. 2025) and TimeAutoDiff (Suh et al. 2024) support numeric and categorical TS generation, but neither generates free-form text for TimeMMD.</div><div class="zh">我們把 Safe Synthesizer 與 SDForger 和 GReaT 比較：前者用語言模型生成數值時間序列，後者生成混合型的列但不明確建模時間順序。我們也納入只生成數值的 Safe Synthesizer 消融版本，以評估生成完整混合型結構的價值。TabDiT 與 TimeAutoDiff 支援數值與類別的時間序列生成，但兩者都無法為 TimeMMD 生成自由文字。</div></div>
+<div class="bi"><div class="en">Table 2 shows that Safe Synthesizer provides the strongest overall synthetic-data utility, achieving the best ratio in nine of ten domain-region series and across all three downstream forecasters. The complete mixed-type pipeline also outperforms the numeric-only alternative in nine of ten series and in the aggregates for all three forecasters.</div><div class="zh">表 2 顯示，Safe Synthesizer 提供整體最強的合成資料效用，在十個領域區域序列中的九個、以及全部三種下游預測器上，都達到最佳比值。完整的混合型管線也在十個序列中的九個、以及三種預測器的彙總結果上，優於只有數值的替代方案。</div></div>
+<div class="bi"><div class="en">We further evaluate the text fidelity and memorization of the generated data. The text analysis measures whether generated content is substantive, consistent with its domain, and aligned with the accompanying numeric state. The memorization analysis tests for exact and near-text copies, duplicated rows and temporal windows, and membership-inference signals at the text and record levels. We find no exact row, window, or near-text copies, while membership-inference signals remain lower than those of the closest evaluated temporal baseline. These results indicate that Safe Synthesizer retains downstream utility while generating complete mixed-type records with low observed copying risk under the evaluated protocol. Appendix A.2 defines the metrics, and Appendix A.3 reports the detailed results.</div><div class="zh">我們進一步評估生成資料的文字擬真度與記憶。文字分析量測生成內容是否有實質內容、是否與其領域一致，以及是否與伴隨的數值狀態相符。記憶分析檢測完全與近似的文字複製、重複的列與時間窗，以及文字與紀錄層級的成員推論訊號。我們沒有發現任何完全相同的列、時間窗或近似文字複製，而成員推論訊號也低於評估過的最接近的時間序列基準。這些結果表示，在評估的協定下，Safe Synthesizer 保留了下游效用，同時以低的觀察複製風險生成完整的混合型紀錄。附錄 A.2 定義各項指標，附錄 A.3 報告詳細結果。</div></div>
+
+<div class="bi"><div class="sec">4 Emerging Application Case Study<span class="small"> · 新興應用案例研究</span></div></div>
+<div class="bi"><div class="en">Customer-facing and agentic AI systems increasingly produce ordered traces that combine natural language with states, actions, and values. These traces can support automation and decision assistance, but reusing them for model development may expose sensitive information or internal operating procedures. This section demonstrates an industry-oriented workflow for using Safe Synthesizer to replace such source data with synthetic training records. Using the Action-Based Conversations Dataset (ABCD) (Chen et al. 2021) as a public proxy, we train downstream models entirely on synthetic data, examine configurable privacy–utility trade-offs, and test targeted enrichment of underrepresented workflows. We also report training and generation requirements as an implementation reference for practitioners.</div><div class="zh">面向客戶的系統與代理式 AI 系統，愈來愈常產生結合自然語言與狀態、動作和參數值的有順序軌跡。這些軌跡能支援自動化與決策輔助，但把它們重新用於模型開發，可能洩漏敏感資訊或內部作業程序。本節示範一個以產業為導向的流程：用 Safe Synthesizer 以合成訓練紀錄取代這類原始資料。我們以 Action-Based Conversations Dataset（ABCD）作為公開的替身，完全用合成資料訓練下游模型，檢視可設定的隱私與效用取捨，並測試對代表性不足工作流程的針對性增補。我們也報告訓練與生成的需求，作為實務工作者的實作參考。</div></div>
+<div class="bi"><div class="en">4.1 ABCD Workflow Data and Evaluation. ABCD contains 10,042 human-to-human conversations across 55 online-retail intents and policy subflows. Each conversation aligns customer and agent utterances with ordered actions and values, recording workflow order rather than elapsed time. We considered corpora and benchmarks emphasizing broad service schemas (Rastogi et al. 2020), explicit task-flow schemas (Mosig, Mehri, and Kober 2020), executable dialogue programs (Andreas et al. 2020), stateful tool-use evaluation (Lu et al. 2025), and dynamic tool–agent–user interaction (Yao et al. 2025). We selected ABCD because it combines natural human-to-human dialogue with policy-constrained action sequences, aligned workflow annotations, and defined downstream tasks across more than 10,000 dialogues, making it a suitable testbed for mixed-type sequential synthesis.</div><div class="zh">4.1 ABCD 工作流程資料與評估。ABCD 包含 10,042 段真人對真人的對話，涵蓋 55 種線上零售意圖與政策子流程。每段對話把顧客與客服人員的發言對齊到有順序的動作與參數值，記錄的是工作流程的順序，而不是經過的時間。我們考慮過強調廣泛服務結構的語料與基準（Rastogi 等 2020）、明確的任務流程結構（Mosig、Mehri 與 Kober 2020）、可執行的對話程式（Andreas 等 2020）、有狀態的工具使用評估（Lu 等 2025），以及動態的工具、代理與使用者互動（Yao 等 2025）。我們選擇 ABCD，是因為它在超過一萬段對話中，結合了自然的真人對話、受政策約束的動作序列、對齊的工作流程標註與定義好的下游任務，適合作為混合型序列合成的測試平台。</div></div>
+<div class="bi"><div class="en">Downstream tasks are Action State Tracking (AST), which predicts the next action and value, and Cascading Dialogue Success (CDS), which jointly evaluates intent, next step, action, value, and response retrieval. We train the same T5-Small implementation (El Hattami et al. 2023) on either real or synthetic data and evaluate it on the untouched test split. Synthetic conditions contain no real training rows. The final synthetic corpus includes all accepted schema-valid records without additional post-generation filtering. Appendix B provides full implementation details.</div><div class="zh">下游任務是動作狀態追蹤（AST），預測下一個動作與參數值；以及串接對話成功（CDS），同時評估意圖、下一步、動作、參數值與回應檢索。我們用真實或合成資料訓練同一套 T5-Small 實作，並在未動過的測試集上評估。合成條件中不含任何真實訓練列。最終的合成語料包含所有被接受且符合結構的紀錄，生成後沒有額外過濾。完整實作細節見附錄 B。</div></div>
+<div class="bi"><div class="en">On one NVIDIA H100 80GB GPU with 16 CPU cores and 128GB RAM, training one LoRA adapter on 352,868 input records takes 38.9 minutes (151.2 input rows/s), and generation produces 176,637 rows in 28.2 minutes (104.5 generated rows/s): about 67 minutes total. Internal checks for schema conformance, missing required fields, and invalid categorical values report a 92.09% valid-record fraction.</div><div class="zh">在一張 NVIDIA H100 80GB GPU、16 個 CPU 核心與 128GB 記憶體上，用 352,868 筆輸入紀錄訓練一個 LoRA 轉接器需要 38.9 分鐘（每秒 151.2 列輸入），生成 176,637 列需要 28.2 分鐘（每秒 104.5 列）：總共約 67 分鐘。針對結構符合度、缺少必填欄位與無效類別值的內部檢查，回報有效紀錄比例為 92.09%。</div></div>
+<div class="bi"><div class="en">4.2 Utility and Privacy. Table 3 compares downstream utility and privacy between the default Safe Synthesizer setting and real-data training. The privacy audit covers full-dialogue reuse, rare-entity replay, linked relationships, and a membership-inference attack (MIA) at the row and conversation levels. Appendix B.2 describes the downstream evaluation protocol, while Appendix B.4 include implementation details for the replay and membership-inference audits.</div><div class="zh">4.2 效用與隱私。表 3 比較預設的 Safe Synthesizer 設定與真實資料訓練在下游效用與隱私上的差異。隱私稽核涵蓋整段對話的重用、稀有實體的重現、連結關係，以及列層級與對話層級的成員推論攻擊（MIA）。附錄 B.2 說明下游評估協定，附錄 B.4 則包含重現與成員推論稽核的實作細節。</div></div>
+<div class="bi"><div class="en">The default Safe Synthesizer setting retains 90.4% of the equally weighted AST joint and CDS cascading utility of real-data training. Separately, it retains 95.4% of real-data AST joint accuracy and 85.4% of real-data CDS cascading success. Across the nine reported AST and CDS measures, synthetic-only training remains within 0.00–4.02 percentage points of real-only training. The full-dialogue audit finds no exact copy of a complete training conversation. Row-level MIA remains near chance, while conversation-level MIA shows modest separation between members and non-members. The entity audits identify a small amount of exact rare-entity replay and linked entity relationships. For context, we normalize utility to training on real data and treat direct reuse of those records as full exposure. Using no training data avoids source exposure but provides no utility.</div><div class="zh">預設的 Safe Synthesizer 設定保留了真實資料訓練在 AST joint 與 CDS cascading 等權合併效用上的 90.4%。分開來看，它保留了真實資料 AST joint 準確率的 95.4%，以及真實資料 CDS cascading 成功率的 85.4%。在報告的九項 AST 與 CDS 指標上，只用合成資料訓練與只用真實資料訓練的差距都在 0.00 到 4.02 個百分點之內。整段對話稽核沒有發現任何完整訓練對話被完全複製。列層級的 MIA 仍接近亂猜，而對話層級的 MIA 在成員與非成員之間呈現小幅的區分。實體稽核找到少量稀有實體的原樣重現與連結的實體關係。作為參照，我們以真實資料訓練為基準把效用正規化，並把直接重用這些紀錄視為完全曝露。完全不使用訓練資料可以避免原始資料曝露，但也沒有任何效用。</div></div>
+<div class="bi"><div class="en">In-context learning sanity check. Because it is unknown whether ABCD appeared in the SmolLM3-3B (Hugging Face 2025) pretraining corpus, we test whether the base model can generate useful ABCD workflow data through in-context learning without adapter training. We generate complete corpora using zero, one, or four full conversations as demonstrations. The strongest condition, one-shot generation, retains 14.99% combined utility, compared with 90.4% after adapter training. Demonstrations improve intent and next-step prediction, but action values are often absent from the preceding dialogue, workflow transitions repeat, and some conversations change intent. These findings indicate that the base model does not reliably encode the ABCD workflow and motivate adapter training for context-conditioned actions and values. Appendix B.3 reports the complete per-task results and demonstration setup.</div><div class="zh">情境學習的合理性檢查。由於不確定 ABCD 是否出現在 SmolLM3-3B 的預訓練語料中，我們測試基礎模型在不訓練轉接器的情況下，能否透過情境學習生成有用的 ABCD 工作流程資料。我們分別以零段、一段或四段完整對話作為示範，生成完整語料。最強的條件是一段示範，保留 14.99% 的合併效用，相較之下轉接器訓練後為 90.4%。示範能改善意圖與下一步的預測，但動作參數值常常不在前面的對話中出現、工作流程的轉移會重複，也有些對話會中途改變意圖。這些發現表示基礎模型並沒有可靠地編碼 ABCD 的工作流程，因此需要訓練轉接器，以生成依上下文而定的動作與參數值。附錄 B.3 報告完整的各任務結果與示範設定。</div></div>
+<div class="bi"><div class="en">4.3 Privacy–Utility Operating Points. We then study how training and generation choices affect the balance between downstream utility and direct-replay exposure. We evaluate 12 SmolLM3-3B settings that vary learning rate, LoRA rank, weight decay, training epochs, and generation temperature. We also evaluate the default SmolLM3-3B configuration and Mistral-7B (Jiang et al. 2023) to demonstrate that Safe Synthesizer supports different backbone models. Utility retention equally weights normalized AST joint and CDS cascading. Linked-dialogue replay measures the fraction of synthetic dialogues that reproduce a rare-entity relationship from training. Appendix Table 12 provides the complete configurations and values.</div><div class="zh">4.3 隱私與效用的操作點。接著我們研究訓練與生成的選擇，如何影響下游效用與直接重現曝露之間的平衡。我們評估 12 組 SmolLM3-3B 設定，變動學習率、LoRA rank、權重衰減、訓練 epoch 數與生成溫度。我們也評估預設的 SmolLM3-3B 設定與 Mistral-7B，以示範 Safe Synthesizer 支援不同的骨幹模型。效用保留以等權方式結合正規化後的 AST joint 與 CDS cascading。連結對話重現量測的是，有多少比例的合成對話重現了訓練資料中的稀有實體關係。完整的設定與數值見附錄表 12。</div></div>
+<div class="bi"><div class="en">Figure 2: ABCD utility–exposure operating points. Higher utility and lower linked-dialogue replay are preferred. The settings provide distinct trade-offs for selection against task-specific thresholds.</div><div class="zh">圖 2：ABCD 的效用與曝露操作點。效用越高、連結對話重現越低越好。這些設定提供了不同的取捨，可依任務特定的門檻來選擇。</div></div>
+<div class="bi"><div class="en">Figure 2 shows that utility retention ranges from 67.4% to 83.6% across the sweep, while linked-dialogue replay ranges from 0.61% to 3.15%. The default SmolLM3-3B and Mistral-7B configurations retain 90.4% and 89.9% utility with 2.60% and 2.31% linked-dialogue replay, respectively. The comparable Mistral-7B results demonstrate that Safe Synthesizer supports different backbone models. Based on the observations here, practitioners should select configurations using task-specific utility and exposure thresholds.</div><div class="zh">圖 2 顯示，在整個掃描中，效用保留介於 67.4% 到 83.6%，連結對話重現介於 0.61% 到 3.15%。預設的 SmolLM3-3B 與 Mistral-7B 設定分別保留 90.4% 與 89.9% 的效用，連結對話重現分別為 2.60% 與 2.31%。Mistral-7B 的相近結果顯示 Safe Synthesizer 支援不同的骨幹模型。根據這些觀察，實務工作者應依任務特定的效用與曝露門檻來選擇設定。</div></div>
+<div class="bi"><div class="en">4.4 Targeted Label Enrichment. Finally, we analyze how we could leverage synthetic generation to address label imbalance. For each configuration, we define low-support actions as those with fewer than 300 representable AST examples in the unaugmented synthetic corpus. We search a separate 300,000-row generated pool for novel occurrences of these actions and add the complete causal dialogue prefix through each selected action. As a sanity check, we compare generated enrichment with duplication that matches the added label exposure without introducing new dialogue contexts. Adding complete prefixes increases low-support action coverage while preserving the context needed to train action and value predictors. For the default setting, this procedure adds 4,160 prefixes and raises the aggregate share of the 11 targeted actions from 9.6% to 21.4% of AST training examples. Generating the additional 300,258-row enrichment pool takes 45.3 minutes at 110.5 rows per second on the same NVIDIA H100. Adapter training, base-corpus generation, and enrichment-pool generation take approximately 1 hour 54 minutes in total.</div><div class="zh">4.4 針對性的標籤增補。最後，我們分析如何利用合成生成來處理標籤不平衡。對每一組設定，我們把在未增補的合成語料中可表示的 AST 樣本少於 300 筆的動作定義為低支持度動作。我們在另外生成的 30 萬列候選池中，搜尋這些動作的新出現，並加入到每個被選中動作為止的完整因果對話前文。作為合理性檢查，我們把生成增補與「複製」比較：複製讓增加的標籤曝光量相同，但不引入新的對話上下文。加入完整前文能提高低支持度動作的涵蓋，同時保留訓練動作與參數值預測器所需的上下文。在預設設定下，這個程序加入 4,160 段前文，使 11 個目標動作在 AST 訓練樣本中的合計占比從 9.6% 提高到 21.4%。在同一張 NVIDIA H100 上，生成額外的 300,258 列增補候選池需要 45.3 分鐘，每秒 110.5 列。轉接器訓練、基本語料生成與增補候選池生成，總共約需 1 小時 54 分鐘。</div></div>
+<div class="bi"><div class="en">AST joint improves by 1.0%–4.3% in all 12 sweep settings. CDS cascading changes range from −0.8% to 5.0%, with 11 of 12 settings improving. Enrichment also improves both measures for the SmolLM default and Mistral-7B references. Their AST joint gains are 1.27% and 1.29%, and their CDS cascading gains are 2.98% and 1.67%, respectively. After enrichment, the SmolLM default retains 92.3% combined utility. In our matched-exposure sanity check, duplication yields lower mean performance than generated enrichment across all nine primary T5 metrics, suggesting that novel dialogue contexts make meaningful contributions.</div><div class="zh">在全部 12 組掃描設定中，AST joint 都提升了 1.0% 到 4.3%。CDS cascading 的變化介於 −0.8% 到 5.0%，12 組中有 11 組提升。增補對 SmolLM 預設與 Mistral-7B 兩個參照設定的兩項指標也都有提升，AST joint 分別提升 1.27% 與 1.29%，CDS cascading 分別提升 2.98% 與 1.67%。增補後，SmolLM 預設設定保留 92.3% 的合併效用。在曝光量相同的合理性檢查中，複製在全部九項主要 T5 指標上的平均表現都低於生成增補，顯示新的對話上下文有實質貢獻。</div></div>
+<div class="bi"><div class="en">Figure 3: Relative T5-Small utility change after generated low-support enrichment. Values are relative to the unaugmented corpus. AST joint improves for every configuration, while CDS cascading improves for all but one.</div><div class="zh">圖 3：生成式低支持度增補後，T5-Small 效用的相對變化。數值相對於未增補的語料。AST joint 在每一組設定都提升，CDS cascading 則除了一組以外都提升。</div></div>
+<div class="bi"><div class="en">Overall, the ABCD case study demonstrates an end-to-end workflow for replacing sensitive conversational training data, selecting a privacy–utility operating point, and enriching low-support labels. The synthetic corpus retains most downstream utility and avoids complete-dialogue replay under the evaluated audit, while the MIA and entity results identify residual exposure that should inform configuration. This combination of utility evaluation, exposure auditing, and targeted enrichment provides practitioners with a concrete path for developing downstream models without distributing the original training corpus.</div><div class="zh">整體而言，ABCD 案例研究示範了一個端到端的流程：取代敏感的對話訓練資料、選擇隱私與效用的操作點，以及增補低支持度的標籤。在評估的稽核下，合成語料保留了大部分的下游效用，並避免了整段對話的重現；而 MIA 與實體的結果則指出仍有殘餘曝露，應作為設定時的參考。效用評估、曝露稽核與針對性增補的組合，為實務工作者提供了一條不必散布原始訓練語料、也能開發下游模型的具體路徑。</div></div>
+
+<div class="bi"><div class="sec">5 Discussion and Conclusion<span class="small"> · 討論與結論</span></div></div>
+<div class="bi"><div class="en">We present Safe Synthesizer as an emerging industrial application for generating mixed-type sequential data, an increasingly common data form in customer-facing and agentic AI systems. Our evidence combines a multi-domain benchmark, an industry-relevant end-to-end case study, and operational telemetry to assess technical performance, practical relevance, and operational feasibility. Table 1 positions Safe Synthesizer as the only listed open-source method that combines ordered numeric, categorical, and free-form text generation. It achieves the strongest TimeMMD forecasting utility in nine of ten series. On ABCD, synthetic-only training retains 90.4% combined utility, which enrichment raises to 92.3%, with no exact replay of a complete training dialogue under the evaluated audit. These results demonstrate that Safe Synthesizer can retain downstream value while providing configurable utility–exposure trade-offs.</div><div class="zh">我們把 Safe Synthesizer 呈現為一個生成混合型序列資料的新興產業應用；這種資料形式在面向客戶的系統與代理式 AI 系統中愈來愈常見。我們的證據結合了多領域基準、一個與產業相關的端到端案例研究，以及營運遙測，用來評估技術表現、實務相關性與營運可行性。表 1 把 Safe Synthesizer 定位為所列方法中，唯一結合有順序的數值、類別與自由文字生成的開源方法。它在 TimeMMD 的十個序列中有九個達到最強的預測效用。在 ABCD 上，只用合成資料訓練保留了 90.4% 的合併效用，增補後提高到 92.3%，且在評估的稽核下沒有任何完整訓練對話被原樣重現。這些結果顯示 Safe Synthesizer 能保留下游價值，同時提供可設定的效用與曝露取捨。</div></div>
+<div class="bi"><div class="en">The public telecommunications deployment, ongoing evaluations in industries like financial services, telecommunications, and manufacturing, and telemetry of sequential capability extend the evidence beyond public datasets. Current customer engagements explore using synthetic data to support anomaly-detection development and enable sharing of datasets that cannot otherwise circulate. The telemetry records more than 374 unique executions and 2.6 million valid records from successful jobs over three months. This progression from benchmark validation to sector-specific evaluation and repeated batch execution provides a clear path toward integration into production workflows.</div><div class="zh">公開的電信部署、在金融服務、電信與製造等產業中進行中的評估，以及序列功能的遙測，把證據延伸到公開資料集之外。目前的客戶合作正在探索用合成資料支援異常偵測的開發，並讓原本無法流通的資料集得以分享。遙測在三個月內記錄了超過 374 次不重複的執行，以及成功工作所產生的 260 萬筆有效紀錄。從基準驗證、各產業的評估到反覆的批次執行，這樣的進展為整合進生產流程提供了清楚的路徑。</div></div>
+<div class="bi"><div class="en">Future work will add conditional generation for scenario attributes, avoiding large generate-and-filter candidate pools. This control could support scenario libraries for stress testing and simulation. Cross-row, entity-consistent PII replacement during preprocessing will map recurring sensitive entities to consistent surrogates, with the goal of reducing residual replay while preserving sequence relationships. We will also evaluate the library’s differential privacy option for grouped sequential generation, measuring how privacy budgets affect downstream utility, sequence fidelity, and training-data replay. Safe Synthesizer offers a practical open-source foundation for converting sensitive mixed-type histories into reusable development data across industrial AI applications.</div><div class="zh">未來工作將加入針對情境屬性的條件式生成，以避免龐大的「先生成再過濾」候選池。這種控制能支援用於壓力測試與模擬的情境庫。前處理階段的跨列、實體一致的個資替換，會把反覆出現的敏感實體對應到一致的替代值，目標是在保留序列關係的同時減少殘餘的重現。我們也會評估此函式庫在分組序列生成上的差分隱私選項，量測隱私預算如何影響下游效用、序列擬真度與訓練資料重現。Safe Synthesizer 為各種產業 AI 應用提供了一個務實的開源基礎，把敏感的混合型歷史紀錄轉換成可重複使用的開發資料。</div></div>
+<div class="bi"><div class="sec">Acknowledgments<span class="small"> · 致謝</span></div></div>
+<div class="bi"><div class="en">We thank the IAAI reviewers for their valuable feedback and constructive suggestions, which helped improve the clarity and presentation of this work.</div><div class="zh">我們感謝 IAAI 的審稿人提供寶貴的回饋與具建設性的建議，幫助提升本研究的清晰度與呈現。</div></div></div>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Yang, S. T., Xu, N., Emadi, M., Haushalter, A., Gonzales, A., Kornfield, M., Boyd, K., &amp; Van Segbroeck, M. (2026). <i>NeMo Safe Synthesizer: Multimodal Synthetic Time Series Generation for Sensitive Data</i>. arXiv:2612.23422v1. 授權：CC BY 4.0。致謝提到 IAAI 審稿人，但論文沒有寫明正式收錄的會議。</p>
+<p><a href="https://arxiv.org/abs/2612.23422">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.23422v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.23422">PDF</a></p>
+<p class="small">本頁的重算、推論與重做計畫為精讀者所作，不代表原作者觀點。出處以章節編號與表號標示，因 HTML 版沒有頁碼。論文的三張圖沒有嵌入，因為圖檔網址無法從 HTML 全文確認，改以第二輪的表格與長條重畫關鍵數字。表 12 的學習率欄在 HTML 版只顯示「×10⁻⁴」，數字無法讀取。每日論文列表中這篇的一句話重點原寫「成員推論攻擊幾乎等同亂猜」，只對列層級攻擊成立，已在此頁更正。</p>
+</div></section>

@@ -1,0 +1,8 @@
+{
+const M={util:[["合併效用保留","90.4%"],["AST joint 保留","95.4%"],["CDS cascading 保留","85.4%"],"三個數字都在論文 §4.2；我用表 3 重算：76.46/80.13=0.954、10.86/12.71=0.854，平均 0.904，與論文一致（見第二輪）。"], priv:[["列層級 MIA AUC","0.501"],["對話層級 MIA AUC","0.546"],["連結對話重現","2.60%"],"論文表 3 與附錄 B.4。列層級的 95% CI [0.4953, 0.5067] 含 0.5；對話層級的 [0.5240, 0.5680] 不含 0.5，是小但真實的訊號。這次實驗關閉了差分隱私與個資替換。"], tmmd:[["10 個序列中最佳","9/10"],["Energy 比值","1.00"],["Traffic 比值","2.27"],"論文 §3 表 2，TSTR/TRTR 誤差比，越低越好。唯一沒拿第一的是 Agriculture（1.10，SDForger 1.05）。Traffic 用合成資料訓練的誤差是真實資料的兩倍多。"]};
+const bs=document.querySelectorAll("#machine button");
+bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",x===b));const v=M[b.dataset.v];[1,2,3].forEach(i=>{document.getElementById("m"+i).textContent=v[i-1][1];document.getElementById("m"+i+"l").textContent=v[i-1][0]});document.getElementById("mnote").textContent=v[3]}));
+const ls=document.querySelectorAll("#full button"),full=document.getElementById("full");
+ls.forEach(b=>b.addEventListener("click",()=>{ls.forEach(x=>x.setAttribute("aria-pressed",x===b));full.classList.remove("zh","en");if(b.dataset.l!=="both")full.classList.add(b.dataset.l)}));
+const cp=document.getElementById("copy");cp&&cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("code").textContent);cp.textContent="已複製"}catch(e){cp.textContent="請手動選取複製"}});
+{const fix=()=>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>{if(!c.dataset.l&&h[i])c.dataset.l=h[i]}))});fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});}}
