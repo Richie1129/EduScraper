@@ -93,7 +93,7 @@ export default async function DiscoveryDetailPage({ params }: Props) {
               <span>{coverageDate}</span>
             </div>
 
-            <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-stone-900 dark:text-white sm:text-5xl">
+            <h1 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-stone-900 dark:text-white sm:text-5xl">
               {report.title}
             </h1>
 

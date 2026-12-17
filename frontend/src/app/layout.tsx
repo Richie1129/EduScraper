@@ -13,7 +13,7 @@ const inter = Inter({
 
 // 中文字型由 next/font 在建置時下載並放在本站，不違反 CSP（font-src 'self'），也不必連 Google Fonts
 const notoTC = Noto_Sans_TC({
-  weight: ["400", "500", "700", "900"],
+  weight: ["400", "500", "700"],
   subsets: ["latin"],
   variable: "--font-noto-tc",
   display: "swap",
@@ -116,7 +116,7 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body className="min-h-screen flex flex-col bg-white font-sans text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-screen flex flex-col bg-slate-50 font-sans text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900 focus:shadow">
           跳到主要內容
         </a>

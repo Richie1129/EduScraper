@@ -4,7 +4,7 @@ import { getArticles, getLatestDiscoveryReports, getPopularTags } from "@/lib/db
 import ArticleCard from "@/components/ArticleCard";
 import DiscoveryCard from "@/components/DiscoveryCard";
 import NewsletterForm from "@/components/NewsletterForm";
-import { FiArrowRight, FiInbox, FiX } from "react-icons/fi";
+import { FiArrowRight, FiCheck, FiInbox, FiX } from "react-icons/fi";
 
 // ISR：每小時重新驗證一次，確保新文章即時呈現
 export const revalidate = 3600;
@@ -39,7 +39,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <section className="bg-slate-100 dark:bg-slate-900">
         <div className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6">
           <p className="text-[13px] font-semibold tracking-[0.06em] text-orange-700 dark:text-orange-300">研究速報 · 每小時更新</p>
-          <h1 className="mt-3 text-[clamp(30px,4.6vw,48px)] font-black leading-[1.2] tracking-tight text-slate-900 dark:text-white">
+          <h1 className="mt-3 text-[clamp(30px,4.6vw,48px)] font-bold leading-[1.2] tracking-tight text-slate-900 dark:text-white">
             教育科技研究速報
           </h1>
           <p className="mt-4 max-w-[720px] text-[17px] leading-8 text-slate-600 dark:text-slate-300">
@@ -53,7 +53,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <section aria-labelledby="discoveries-heading" className="mb-14">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 id="discoveries-heading" className="text-2xl font-black text-slate-900 dark:text-white sm:text-[28px]">
+              <h2 id="discoveries-heading" className="text-2xl font-bold text-slate-900 dark:text-white sm:text-[28px]">
                 每日新聞統整
               </h2>
               <p className="mt-2 max-w-2xl text-[15px] leading-7 text-slate-600 dark:text-slate-300">
@@ -77,32 +77,34 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </section>
       )}
 
-      <h2 className="mb-5 text-2xl font-black text-slate-900 dark:text-white sm:text-[28px]">最新研究摘要</h2>
+      <h2 className="mb-5 text-2xl font-bold text-slate-900 dark:text-white sm:text-[28px]">最新研究摘要</h2>
       {/* 標籤篩選列 */}
       <div className="mb-8 flex flex-wrap gap-2">
         {popularTags.map(({ value, label }) => (
             <Link
               key={value}
               href={tag === value ? "/research" : `/research?tag=${encodeURIComponent(value)}`}
-              className={`inline-flex min-h-[40px] items-center px-4 rounded-full text-sm font-medium transition-colors ${
+              aria-current={tag === value ? "true" : undefined}
+              className={`inline-flex min-h-[44px] items-center gap-1 px-4 rounded-full text-sm font-medium transition-colors ${
                 tag === value
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                  ? "bg-orange-200 text-orange-950 dark:bg-orange-300 dark:text-orange-950"
                   : "border border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
               }`}
             >
+              {tag === value && <FiCheck className="h-4 w-4" aria-hidden="true" />}
               {label}
             </Link>
           ))}
         <Link
           href="/topics"
-          className="inline-flex min-h-[40px] items-center px-4 rounded-full text-sm font-medium border border-slate-300 bg-white text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
+          className="inline-flex min-h-[44px] items-center px-4 rounded-full text-sm font-medium border border-slate-300 bg-white text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
         >
           查看全部主題
         </Link>
         {tag && (
           <Link
             href="/research"
-            className="flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-4 py-1.5 text-sm font-medium text-red-600 hover:bg-red-100 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-4 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <FiX className="w-3.5 h-3.5" aria-hidden="true" /> 清除篩選
           </Link>
@@ -139,7 +141,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   aria-current={p === page ? "page" : undefined}
                   className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors ${
                     p === page
-                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                      ? "bg-orange-200 text-orange-950 dark:bg-orange-300 dark:text-orange-950"
                       : "border border-slate-300 bg-white text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                   }`}
                 >

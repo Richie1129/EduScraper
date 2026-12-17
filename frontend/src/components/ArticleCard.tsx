@@ -12,7 +12,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
   );
 
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:shadow-[0_12px_32px_-16px_rgba(23,20,42,0.35)] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+    <article className="group relative flex flex-col rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:shadow-[0_12px_32px_-16px_rgba(66,39,1,0.28)] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
       <div className="p-6 flex flex-col flex-1">
         {/* 標籤列 */}
         <div className="flex flex-wrap gap-1.5 mb-3">

@@ -13,7 +13,7 @@ export default function DiscoveryCard({ report }: DiscoveryCardProps) {
   });
 
   return (
-    <article className="flex flex-col rounded-2xl border border-slate-200 border-t-4 border-t-orange-400 bg-white p-6 transition-shadow hover:shadow-[0_12px_32px_-16px_rgba(23,20,42,0.35)] dark:border-slate-800 dark:border-t-orange-400 dark:bg-slate-900">
+    <article className="flex flex-col rounded-3xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-[0_12px_32px_-16px_rgba(66,39,1,0.28)] dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-full bg-orange-100 px-2.5 py-0.5 font-bold text-orange-800 dark:bg-orange-400/15 dark:text-orange-300">
           新聞統整

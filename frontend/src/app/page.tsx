@@ -58,13 +58,13 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="bg-orange-400 text-orange-950">
-        <div className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6 sm:py-16">
-          <p className="text-[13px] font-semibold tracking-[0.06em] text-orange-900">
+      <section className="mx-auto max-w-[1160px] px-4 pt-6 sm:px-6 sm:pt-8">
+        <div className="rounded-[28px] bg-orange-100 px-6 py-12 text-slate-900 dark:bg-slate-900 dark:text-white sm:px-10 sm:py-14">
+          <p className="text-[13px] font-semibold tracking-[0.06em] text-orange-800 dark:text-orange-300">
             每日 arXiv 論文 · 最新收錄 {latestDay}
           </p>
-          <h1 className="mt-3 text-[clamp(32px,5vw,52px)] font-black leading-[1.2] tracking-tight">每日論文精讀</h1>
-          <p className="mt-4 max-w-[720px] text-[17px] leading-8">
+          <h1 className="mt-3 text-[clamp(32px,5vw,52px)] font-bold leading-[1.2] tracking-tight">每日論文精讀</h1>
+          <p className="mt-4 max-w-[40em] text-[17px] leading-8 text-slate-700 dark:text-slate-300">
             每天從 arXiv 挑技術論文 5 篇（大公司優先）和科技教育論文 5 篇。每篇附發表日期與一句話重點；值得細讀的，照三輪讀法寫成精讀頁。
           </p>
 
@@ -74,9 +74,9 @@ export default function HomePage() {
               ["技術／教育", `${tech}／${edu}`],
               ["已完成精讀", `${readPapers.length} 篇`],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-2xl bg-white/85 px-4 py-3 text-slate-900">
-                <dt className="text-xs font-medium text-slate-600">{k}</dt>
-                <dd className="mt-1 text-2xl font-black tabular-nums sm:text-3xl">{v}</dd>
+              <div key={k} className="rounded-2xl bg-white/70 px-4 py-3 text-slate-900 ring-1 ring-orange-200/70 dark:bg-slate-950/50 dark:text-white dark:ring-slate-700">
+                <dt className="text-xs font-medium text-slate-600 dark:text-slate-300">{k}</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">{v}</dd>
               </div>
             ))}
           </dl>
@@ -84,25 +84,26 @@ export default function HomePage() {
       </section>
 
       {readPapers.length > 0 && (
-        <section aria-labelledby="latest-read" className="border-b border-slate-200 dark:border-slate-800">
+        <section aria-labelledby="latest-read" className="">
           <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6">
-            <h2 id="latest-read" className="text-2xl font-black text-slate-900 dark:text-white sm:text-[28px]">
+            <h2 id="latest-read" className="text-2xl font-bold text-slate-900 dark:text-white sm:text-[28px]">
               最新精讀
             </h2>
-            <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <div className="mt-6 grid gap-5 lg:grid-cols-[1.618fr_1fr]">
               {readPapers.slice(0, 1).map((p) => (
                 <Link
                   key={p.id}
                   href={p.read}
-                  className="group flex flex-col justify-between rounded-3xl bg-[#17142a] p-7 text-white ring-1 ring-transparent transition-transform hover:-translate-y-0.5 dark:bg-slate-900 dark:ring-slate-700 sm:p-8"
+                  className="group flex flex-col justify-between rounded-3xl bg-white p-7 text-slate-900 ring-1 ring-slate-200 shadow-[0_1px_2px_rgba(66,39,1,0.04),0_10px_28px_-18px_rgba(66,39,1,0.22)] transition-transform hover:-translate-y-0.5 dark:bg-slate-900 dark:text-white dark:shadow-none dark:ring-slate-700 sm:p-8"
                 >
                   <div>
-                    <p className="text-[13px] font-semibold text-orange-300">
+                    <p className="text-[13px] font-semibold text-orange-700 dark:text-orange-300">
                       {p.cat} · 發表 {p.pub}
                       {p.venue ? ` · ${p.venue}` : ""}
                     </p>
-                    <p className="mt-3 text-[22px] font-black leading-snug sm:text-[26px]">{p.zh_title ?? p.title}</p>
-                    <p className="mt-3 text-sm italic leading-6 text-[#b9b4cc]">{p.title}</p>
+                    <p className="mt-3 text-[22px] font-bold leading-snug sm:text-[26px]">{p.zh_title ?? p.title}</p>
+                    <p className="mt-3 text-sm italic leading-6 text-slate-500 dark:text-slate-400">{p.title}</p>
+                    {p.gist && <p className="mt-5 max-w-[42em] text-[15px] leading-7 text-slate-700 dark:text-slate-300">{p.gist}</p>}
                   </div>
                   <span className="mt-6 inline-flex items-center gap-1.5 self-start rounded-full bg-orange-400 px-5 py-2.5 text-sm font-bold text-orange-950">
                     <FiBookOpen className="h-4 w-4" aria-hidden="true" />
@@ -111,11 +112,11 @@ export default function HomePage() {
                   </span>
                 </Link>
               ))}
-              <div className="rounded-3xl bg-slate-100 p-7 dark:bg-slate-900">
+              <div className="rounded-3xl bg-slate-100 p-7 dark:bg-slate-900/60">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">每篇精讀頁裡有什麼</h3>
                 <dl className="mt-4 space-y-4">
                   {READ_PARTS.map(({ k, v }) => (
-                    <div key={k} className="border-l-4 border-orange-400 pl-3">
+                    <div key={k} className="border-l-[3px] border-orange-300 pl-3 dark:border-orange-700">
                       <dt className="text-sm font-bold text-slate-900 dark:text-white">{k}</dt>
                       <dd className="mt-0.5 text-sm leading-6 text-slate-600 dark:text-slate-300">{v}</dd>
                     </div>
@@ -129,7 +130,7 @@ export default function HomePage() {
 
       <section aria-labelledby="all-papers" className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="all-papers" className="text-2xl font-black text-slate-900 dark:text-white sm:text-[28px]">
+          <h2 id="all-papers" className="text-2xl font-bold text-slate-900 dark:text-white sm:text-[28px]">
             所有收錄論文
           </h2>
           <Link

@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
       <FiSearch className="w-20 h-20 mx-auto mb-6 text-gray-300" aria-hidden="true" />
-      <h1 className="text-4xl font-extrabold text-gray-900 mb-4">
+      <h1 className="text-4xl font-bold text-gray-900 mb-4">
         找不到這個頁面
       </h1>
       <p className="text-gray-500 text-lg mb-8">

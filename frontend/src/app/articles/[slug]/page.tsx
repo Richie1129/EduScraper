@@ -117,7 +117,7 @@ export default async function ArticlePage({ params }: Props) {
               ))}
             </div>
 
-            <h1 className="mb-4 text-3xl font-extrabold leading-tight text-slate-900 dark:text-white sm:text-4xl">
+            <h1 className="mb-4 text-3xl font-bold leading-tight text-slate-900 dark:text-white sm:text-4xl">
               {article.translated_title}
             </h1>
 

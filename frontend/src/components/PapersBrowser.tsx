@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { FiArrowRight, FiExternalLink, FiSearch } from "react-icons/fi";
+import { FiArrowRight, FiBookOpen, FiCheck, FiCpu, FiExternalLink, FiSearch } from "react-icons/fi";
 import type { Paper } from "@/lib/papers";
 
 const CATS = ["全部", "技術", "科技教育"] as const;
@@ -45,20 +45,21 @@ export default function PapersBrowser({ papers }: { papers: Paper[] }) {
 
   return (
     <div className="mt-6">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center">
-        <div className="flex rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="group" aria-label="依類別篩選">
+      <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white/70 p-3 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center">
+        <div className="flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800" role="group" aria-label="依類別篩選">
           {CATS.map((c) => (
             <button
               key={c}
               type="button"
               aria-pressed={cat === c}
               onClick={() => setCat(c)}
-              className={`min-h-[40px] flex-1 rounded-lg px-4 text-sm font-semibold transition-colors lg:flex-none ${
+              className={`min-h-[44px] flex-1 rounded-xl px-4 text-sm font-semibold transition-colors lg:flex-none ${
                 cat === c
-                  ? "bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white"
+                  ? "bg-white text-slate-900 shadow-sm ring-1 ring-orange-300 dark:bg-slate-950 dark:text-white dark:ring-orange-700"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
               }`}
             >
+              {cat === c && <FiCheck className="mr-1 inline h-4 w-4 align-[-2px]" aria-hidden="true" />}
               {c}
             </button>
           ))}
@@ -98,7 +99,7 @@ export default function PapersBrowser({ papers }: { papers: Paper[] }) {
 
       {groups.entries.map(([d, list]) => (
         <section key={d} className="mt-10" aria-labelledby={`day-${d}`}>
-          <h3 id={`day-${d}`} className="mb-4 flex items-baseline gap-3 text-lg font-black text-slate-900 dark:text-white">
+          <h3 id={`day-${d}`} className="mb-4 flex items-baseline gap-3 text-lg font-bold text-slate-900 dark:text-white">
             {d} 收錄
             <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{list.length} 篇</span>
           </h3>
@@ -108,18 +109,17 @@ export default function PapersBrowser({ papers }: { papers: Paper[] }) {
               return (
                 <article
                   key={p.id}
-                  className={`flex flex-col rounded-2xl border border-slate-200 border-t-4 bg-white p-5 transition-shadow hover:shadow-[0_12px_32px_-16px_rgba(23,20,42,0.35)] dark:border-slate-800 dark:bg-slate-900 sm:p-6 ${
-                    edu ? "border-t-orange-400" : "border-t-blue-600 dark:border-t-blue-300"
-                  }`}
+                  className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-[0_14px_34px_-20px_rgba(66,39,1,0.28)] dark:border-slate-800 dark:bg-slate-900 sm:p-6"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 font-bold ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold ${
                         edu
                           ? "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300"
-                          : "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                          : "bg-slate-100 text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
                       }`}
                     >
+                      {edu ? <FiBookOpen className="h-3.5 w-3.5" aria-hidden="true" /> : <FiCpu className="h-3.5 w-3.5" aria-hidden="true" />}
                       {p.cat}
                     </span>
                     <time dateTime={p.pub}>發表 {p.pub}</time>
@@ -141,12 +141,12 @@ export default function PapersBrowser({ papers }: { papers: Paper[] }) {
                     {p.read ? (
                       <Link
                         href={p.read}
-                        className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-orange-400 px-4 font-bold text-orange-950 transition-colors hover:bg-orange-300"
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-orange-400 px-4 font-bold text-orange-950 transition-colors hover:bg-orange-300"
                       >
                         讀精讀頁 <FiArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     ) : (
-                      <span className="inline-flex min-h-[40px] items-center rounded-full border border-dashed border-slate-300 px-4 text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                      <span className="inline-flex min-h-[44px] items-center rounded-full border border-dashed border-slate-300 px-4 text-slate-500 dark:border-slate-700 dark:text-slate-400">
                         精讀頁製作中
                       </span>
                     )}
@@ -154,11 +154,11 @@ export default function PapersBrowser({ papers }: { papers: Paper[] }) {
                       href={`https://arxiv.org/abs/${p.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] items-center gap-1 text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300"
                     >
                       arXiv {p.id} <FiExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
-                    <span className="ml-auto text-xs text-slate-400">{p.ver}</span>
+                    <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">{p.ver}</span>
                   </div>
                 </article>
               );

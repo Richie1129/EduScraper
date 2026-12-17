@@ -24,7 +24,7 @@ export default async function DiscoveriesPage() {
       <section className="bg-slate-100 dark:bg-slate-900">
         <div className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6">
           <p className="text-[13px] font-semibold tracking-[0.06em] text-orange-700 dark:text-orange-300">新聞統整 · 附引用來源</p>
-          <h1 className="mt-3 text-[clamp(30px,4.6vw,48px)] font-black leading-[1.2] tracking-tight text-slate-900 dark:text-white">
+          <h1 className="mt-3 text-[clamp(30px,4.6vw,48px)] font-bold leading-[1.2] tracking-tight text-slate-900 dark:text-white">
             每日教育科技新聞統整
           </h1>
           <p className="mt-4 max-w-[720px] text-[17px] leading-8 text-slate-600 dark:text-slate-300">
@@ -40,7 +40,7 @@ export default async function DiscoveriesPage() {
       </section>
 
       <section aria-labelledby="reports-heading" className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6">
-        <h2 id="reports-heading" className="mb-6 text-2xl font-black text-slate-900 dark:text-white sm:text-[28px]">
+        <h2 id="reports-heading" className="mb-6 text-2xl font-bold text-slate-900 dark:text-white sm:text-[28px]">
           最新統整
         </h2>
         {reports.length > 0 ? (

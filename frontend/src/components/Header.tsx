@@ -27,7 +27,7 @@ export default function Header() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-slate-50/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
       <nav aria-label="主選單" className="mx-auto max-w-[1160px] px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="EduInsight 首頁">
@@ -35,7 +35,7 @@ export default function Header() {
               <FiBookOpen className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="leading-tight">
-              <span className="block text-lg font-black tracking-tight text-slate-900 dark:text-white">EduInsight</span>
+              <span className="block text-lg font-bold tracking-tight text-slate-900 dark:text-white">EduInsight</span>
               <span className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">每日論文精讀・教育科技研究</span>
             </span>
           </Link>

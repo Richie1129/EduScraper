@@ -41,18 +41,18 @@ export default function NewsletterForm() {
   };
 
   return (
-    <div className="rounded-3xl bg-[#17142a] p-8 text-white ring-1 ring-transparent dark:bg-slate-900 dark:ring-slate-700 sm:p-10">
+    <div className="rounded-3xl bg-orange-50 p-8 text-slate-900 ring-1 ring-orange-200 dark:bg-slate-900 dark:text-white dark:ring-slate-700 sm:p-10">
       <div className="text-center mb-6">
-        <FiMail className="w-10 h-10 mx-auto mb-2 text-orange-400" aria-hidden="true" />
-        <h2 className="text-2xl font-extrabold mb-2">每週精選研究電子報</h2>
-        <p className="mx-auto max-w-md text-sm leading-relaxed text-[#b9b4cc]">
+        <FiMail className="w-10 h-10 mx-auto mb-2 text-orange-600 dark:text-orange-300" aria-hidden="true" />
+        <h2 className="text-2xl font-bold mb-2">每週精選研究電子報</h2>
+        <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           每週五信箱收到精選 5 篇教育科技重點研究摘要，零時間壓力掌握學術前沿。
         </p>
       </div>
 
       {status === "success" ? (
         <div className="text-center py-4">
-          <p className="text-green-200 font-semibold text-lg flex items-center justify-center gap-2">
+          <p className="text-green-700 dark:text-green-300 font-semibold text-lg flex items-center justify-center gap-2">
             <FiCheckCircle aria-hidden="true" /> {message}
           </p>
         </div>
@@ -72,7 +72,7 @@ export default function NewsletterForm() {
             placeholder="your@email.com"
             required
             disabled={status === "loading"}
-            className="flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-[#8d88a3] focus:outline-none focus:ring-2 focus:ring-white/60 disabled:opacity-60"
+            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-300 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-400 disabled:opacity-60"
           />
           <button
             type="submit"
@@ -85,7 +85,7 @@ export default function NewsletterForm() {
       )}
 
       {status === "error" && (
-        <p className="text-center text-red-200 mt-3 text-sm">{message}</p>
+        <p className="text-center text-red-700 dark:text-red-300 mt-3 text-sm">{message}</p>
       )}
     </div>
   );

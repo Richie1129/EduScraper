@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import ReadingProgress from "@/components/ReadingProgress";
 import { notFound } from "next/navigation";
 import { getPaper, getPapers, getReadContent, SITE_URL } from "@/lib/papers";
 import "./paper-read.css";
@@ -90,6 +91,7 @@ export default function PaperReadPage({ params }: { params: { id: string } }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ReadingProgress />
       <div className="pr" dangerouslySetInnerHTML={{ __html: content.html }} />
       {content.script && (
         <Script id={`paper-read-${paper.id}`} strategy="afterInteractive">

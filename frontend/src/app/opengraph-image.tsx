@@ -15,13 +15,13 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#ff7a3d",
-          color: "#17142a",
+          background: "#f5ebdc",
+          color: "#422701",
           padding: "72px 80px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: "#17142a" }} />
+          <div style={{ width: 64, height: 64, borderRadius: 16, background: "#d6b588" }} />
           <div style={{ fontSize: 44, fontWeight: 800 }}>EduInsight</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -31,7 +31,7 @@ export default function OpengraphImage() {
             5 tech + 5 education technology papers a day · three-pass close reading
           </div>
         </div>
-        <div style={{ display: "flex", height: 14, background: "#17142a", borderRadius: 7 }} />
+        <div style={{ display: "flex", height: 14, background: "#d6b588", borderRadius: 7 }} />
       </div>
     ),
     size

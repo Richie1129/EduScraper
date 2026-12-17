@@ -40,7 +40,7 @@ export default function TopicDirectory({ topics }: TopicDirectoryProps) {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
             主題總數
           </p>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
             {topics.length}
           </p>
         </div>
@@ -49,7 +49,7 @@ export default function TopicDirectory({ topics }: TopicDirectoryProps) {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
             標籤累計次數
           </p>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
             {totalArticles}
           </p>
         </div>
