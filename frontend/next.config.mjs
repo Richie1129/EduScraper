@@ -43,12 +43,14 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              // Next.js 需要 unsafe-inline / unsafe-eval；AdSense 需要額外來源
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://adservice.google.com",
+              // Next.js 需要 unsafe-inline / unsafe-eval；AdSense 需要額外來源；
+              // Cloudflare Web Analytics 的 beacon 由 Cloudflare 邊緣自動注入，要放行 static.cloudflareinsights.com
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://adservice.google.com https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob:",
               "font-src 'self' data:",
-              "connect-src 'self'",
+              // beacon 把量測資料送到 cloudflareinsights.com/cdn-cgi/rum
+              "connect-src 'self' https://cloudflareinsights.com",
               "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
             ].join("; "),
           },
