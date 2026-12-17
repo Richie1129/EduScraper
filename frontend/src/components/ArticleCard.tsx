@@ -12,7 +12,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
   );
 
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+    <article className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:shadow-[0_12px_32px_-16px_rgba(23,20,42,0.35)] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
       <div className="p-6 flex flex-col flex-1">
         {/* 標籤列 */}
         <div className="flex flex-wrap gap-1.5 mb-3">
@@ -29,9 +29,9 @@ export default function ArticleCard({ article }: ArticleCardProps) {
 
         {/* 標題 */}
         <Link href={`/articles/${article.slug}`} className="group mb-2">
-          <h2 className="line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-300">
+          <h3 className="line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-orange-700 dark:text-white dark:group-hover:text-orange-300">
             {article.translated_title}
-          </h2>
+          </h3>
         </Link>
 
         {/* 摘要 */}

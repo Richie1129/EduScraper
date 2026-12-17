@@ -4,7 +4,7 @@ import { getArticles, getLatestDiscoveryReports, getPopularTags } from "@/lib/db
 import ArticleCard from "@/components/ArticleCard";
 import DiscoveryCard from "@/components/DiscoveryCard";
 import NewsletterForm from "@/components/NewsletterForm";
-import { FiArrowRight, FiCompass, FiInbox, FiX } from "react-icons/fi";
+import { FiArrowRight, FiInbox, FiX } from "react-icons/fi";
 
 // ISR：每小時重新驗證一次，確保新文章即時呈現
 export const revalidate = 3600;
@@ -12,6 +12,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "研究速報",
   alternates: { canonical: "/research" },
+  openGraph: { type: "website", siteName: "EduInsight", locale: "zh_TW", url: "/research" },
   description:
     "每日自動彙整全球最新教育科技、自主學習（SRL）、專題式學習（PBL）研究，以繁體中文 AI 摘要快速呈現核心發現。",
 };
@@ -34,36 +35,34 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const totalPages = Math.ceil(total / PER_PAGE);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      {/* Hero */}
-      <section className="text-center mb-12">
-        <h1 className="mb-4 text-4xl font-extrabold leading-tight text-slate-900 dark:text-white sm:text-5xl">
-          教育科技研究速報
-        </h1>
-        <p className="mx-auto max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-300 sm:text-xl">
-          AI 自動彙整全球學術期刊與教育科技媒體，以繁體中文摘要呈現
-          <strong className="text-blue-600 dark:text-blue-300"> SRL・PBL・EdTech </strong>
-          最新研究，讓台灣教師快速掌握前沿知識。
-        </p>
+    <>
+      <section className="bg-slate-100 dark:bg-slate-900">
+        <div className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6">
+          <p className="text-[13px] font-semibold tracking-[0.06em] text-orange-700 dark:text-orange-300">研究速報 · 每小時更新</p>
+          <h1 className="mt-3 text-[clamp(30px,4.6vw,48px)] font-black leading-[1.2] tracking-tight text-slate-900 dark:text-white">
+            教育科技研究速報
+          </h1>
+          <p className="mt-4 max-w-[720px] text-[17px] leading-8 text-slate-600 dark:text-slate-300">
+            自動彙整全球學術期刊與教育科技媒體，用繁體中文摘要呈現自主學習（SRL）、專題式學習（PBL）與 EdTech 的最新研究。
+          </p>
+        </div>
       </section>
 
+      <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6">
       {discoveryReports.length > 0 && (
-        <section className="mb-14 overflow-hidden rounded-[32px] border border-amber-200 bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.18),_transparent_34%),linear-gradient(135deg,_#fffdf7,_#ffffff)] p-6 dark:border-amber-500/20 dark:bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.14),_transparent_30%),linear-gradient(135deg,_rgba(30,41,59,0.94),_rgba(15,23,42,0.98))] sm:p-8">
+        <section aria-labelledby="discoveries-heading" className="mb-14">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
-                <FiCompass className="h-3.5 w-3.5" aria-hidden="true" /> Discovery Engine
-              </div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-stone-900 dark:text-white sm:text-3xl">
-                每日新聞統整發現
+              <h2 id="discoveries-heading" className="text-2xl font-black text-slate-900 dark:text-white sm:text-[28px]">
+                每日新聞統整
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-stone-600 dark:text-slate-300 sm:text-base">
-                以多來源搜尋與引用式摘要，將分散新聞壓縮成可回溯的每日統整報導。
+              <p className="mt-2 max-w-2xl text-[15px] leading-7 text-slate-600 dark:text-slate-300">
+                多來源搜尋後寫成附引用的統整報導，每一句都能回溯到原始新聞。
               </p>
             </div>
             <Link
               href="/discoveries"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-amber-800 hover:text-amber-900 dark:text-amber-200 dark:hover:text-amber-100"
+              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-300"
             >
               查看全部統整
               <FiArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -78,15 +77,16 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </section>
       )}
 
+      <h2 className="mb-5 text-2xl font-black text-slate-900 dark:text-white sm:text-[28px]">最新研究摘要</h2>
       {/* 標籤篩選列 */}
-      <div className="flex flex-wrap gap-2 mb-8 justify-center">
+      <div className="mb-8 flex flex-wrap gap-2">
         {popularTags.map(({ value, label }) => (
             <Link
               key={value}
               href={tag === value ? "/research" : `/research?tag=${encodeURIComponent(value)}`}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-[40px] items-center px-4 rounded-full text-sm font-medium transition-colors ${
                 tag === value
-                  ? "bg-blue-600 text-white"
+                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
                   : "border border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
               }`}
             >
@@ -95,7 +95,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           ))}
         <Link
           href="/topics"
-          className="px-4 py-1.5 rounded-full text-sm font-medium border border-slate-300 bg-white text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
+          className="inline-flex min-h-[40px] items-center px-4 rounded-full text-sm font-medium border border-slate-300 bg-white text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
         >
           查看全部主題
         </Link>
@@ -139,7 +139,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   aria-current={p === page ? "page" : undefined}
                   className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors ${
                     p === page
-                      ? "bg-blue-600 text-white"
+                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
                       : "border border-slate-300 bg-white text-slate-700 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -178,6 +178,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <div className="mt-16">
         <NewsletterForm />
       </div>
-    </div>
+      </div>
+    </>
   );
 }

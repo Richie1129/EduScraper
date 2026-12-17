@@ -41,7 +41,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={mounted && theme === "dark" ? "切換為淺色模式" : "切換為深色模式"}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500 dark:hover:text-blue-300"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-orange-400 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-orange-400 dark:hover:text-white"
     >
       {mounted && theme === "dark" ? (
         <FiSun className="h-4 w-4" aria-hidden="true" />

@@ -5,6 +5,8 @@ import { getPopularTags } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "全部主題",
+  alternates: { canonical: "/topics" },
+  openGraph: { type: "website", siteName: "EduInsight", locale: "zh_TW", url: "/topics" },
   description: "依文章數量瀏覽 EduInsight 所有熱門主題與研究分類。",
 };
 

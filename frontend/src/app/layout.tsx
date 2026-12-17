@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_TC } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Header from "@/components/Header";
@@ -11,16 +11,25 @@ const inter = Inter({
   display: "swap",
 });
 
+// 中文字型由 next/font 在建置時下載並放在本站，不違反 CSP（font-src 'self'），也不必連 Google Fonts
+const notoTC = Noto_Sans_TC({
+  weight: ["400", "500", "700", "900"],
+  subsets: ["latin"],
+  variable: "--font-noto-tc",
+  display: "swap",
+  preload: false,
+});
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://eduscraper.wuretedu.com").replace(/\/$/, "");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://eduinsight.tw"
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "EduInsight｜教育科技研究速報",
+    default: "EduInsight｜每日 arXiv 論文精讀與教育科技研究",
     template: "%s｜EduInsight",
   },
   description:
-    "每日精選全球最新教育科技、自主學習（SRL）與專題式學習（PBL）研究，以繁體中文 AI 摘要呈現，助力台灣教育工作者快速掌握前沿知識。",
+    "每天挑 arXiv 技術與科技教育論文各 5 篇，附發表日期與一句話重點，並逐篇寫三輪精讀；另有教育科技研究速報與新聞統整。",
   keywords: [
     "教育科技",
     "EdTech",
@@ -32,6 +41,8 @@ export const metadata: Metadata = {
     "學術研究",
     "教育創新",
     "知識翻新",
+    "arXiv",
+    "論文精讀",
   ],
   openGraph: {
     type: "website",
@@ -46,9 +57,7 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true },
   },
-  alternates: {
-    canonical: "/",
-  },
+  // 不在根 layout 設 canonical：否則沒有自訂 canonical 的子頁都會指回首頁
 };
 
 export default function RootLayout({
@@ -73,8 +82,22 @@ export default function RootLayout({
     })();
   `;
 
+  const siteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "EduInsight",
+    url: SITE_URL,
+    inLanguage: "zh-Hant-TW",
+    description: "每日 arXiv 論文精讀、教育科技研究速報與新聞統整。",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${SITE_URL}/search?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
-    <html lang="zh-TW" className={inter.variable} suppressHydrationWarning>
+    <html lang="zh-Hant-TW" className={`${inter.variable} ${notoTC.variable}`} suppressHydrationWarning>
       <head>
         <link
           rel="alternate"
@@ -83,6 +106,7 @@ export default function RootLayout({
           href="/api/rss"
         />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
         {adsenseId && (
           <Script
             async
@@ -92,9 +116,12 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-screen flex flex-col bg-white font-sans text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900 focus:shadow">
+          跳到主要內容
+        </a>
         <Header />
-        <main className="flex-1 bg-slate-50 transition-colors duration-300 dark:bg-slate-950">{children}</main>
+        <main id="main" className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>

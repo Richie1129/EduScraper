@@ -1,0 +1,103 @@
+/* 精讀頁專用樣式：全部限定在 .pr 底下，不影響網站其他頁。
+   顏色用 light-dark()，跟著 <html> 的 color-scheme（由 ThemeToggle 切換 .dark）走。 */
+.pr{--bg:light-dark(#fff,#14121c);--ink:light-dark(#17142a,#f1eef8);--soft:light-dark(#4a4660,#b9b4cc);--zone:light-dark(#f3f1f8,#1e1b29);--line:light-dark(#e2dfeb,#2e2a3d);--hot:#ff7a3d;--hottext:light-dark(#b8460f,#ffa477);--blue:light-dark(#1f49d8,#8aa4ff);--bluebg:light-dark(#e9eeff,#1b2346);--mute:light-dark(#77728c,#8d88a3);--ok:light-dark(#137a43,#5fd497)}
+.pr *{box-sizing:border-box}
+.pr{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--font-inter),var(--font-noto-tc),"Noto Sans TC",system-ui,sans-serif}
+.pr a{color:var(--blue)}
+.pr .in{max-width:1160px;margin:0 auto;padding:0 24px}
+.pr .band{padding:56px 0}
+.pr .zone{background:var(--zone)}
+.pr .hero{background:var(--hot);color:#1a0d05}
+.pr .hero a{color:#1a0d05}
+.pr h1{font-size:clamp(28px,4.2vw,46px);line-height:1.25;margin:.3em 0 .4em;letter-spacing:-.01em}
+.pr h2{font-size:clamp(22px,2.8vw,30px);line-height:1.3;margin:0 0 .6em}
+.pr h3{font-size:19px;line-height:1.4;margin:1.8em 0 .5em}
+.pr p{margin:.6em 0}
+.pr .small{font-size:13.5px;color:var(--mute)}
+.pr .hero .small{color:#3d220f}
+.pr .kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--hottext)}
+.pr .hero .kicker{color:#3d220f}
+.pr nav.top{position:sticky;top:64px;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.pr nav.top .in{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;padding-top:6px;padding-bottom:6px;align-items:center}
+.pr nav.top a{text-decoration:none;color:var(--soft);font-size:14px;padding:10px 10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.pr nav.top a:hover{background:var(--zone);color:var(--ink)}
+.pr nav.top a.home{color:var(--ink);font-weight:700}
+.pr .t{display:inline-block;font-size:11.5px;line-height:1.5;padding:0 7px;border-radius:99px;border:1px solid var(--ink);color:var(--ink);margin:0 2px;white-space:nowrap;vertical-align:1px;font-weight:500}
+.pr .t.c{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+.pr .t.g{border-color:var(--hot);background:var(--hot);color:#1a0d05}
+.pr .t.q{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.pr .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pr .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.pr .card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.pr .zone .card{background:var(--bg)}
+.pr .card h3{margin-top:0}
+.pr .card.okc{border-top:4px solid var(--ok)}
+.pr .card.warn{border-top:4px solid var(--hot)}
+.pr .card.open{border-top:4px dashed var(--mute)}
+.pr table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+.pr th,.pr td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.pr th{font-weight:600;background:var(--zone)}
+.pr td.num,.pr th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pr td.hl{background:var(--hot);color:#1a0d05;font-weight:700}
+.pr td.hl2{background:var(--bluebg);font-weight:700}
+.pr dl.gloss{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:6px 20px;margin:12px 0}
+.pr dl.gloss dt{font-weight:700}
+.pr dl.gloss dd{margin:0;color:var(--soft)}
+.pr .o{border-left:4px solid var(--hot);margin:16px 0;padding:6px 0 6px 18px}
+.pr .o .en{font-style:italic;color:var(--soft)}
+.pr .o .zh{font-weight:500}
+.pr .eq{background:var(--zone);border-radius:12px;padding:14px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.pr .eq code{font-size:15px}
+.pr .bars{margin:12px 0}
+.pr .bar{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.pr .bar .tr{background:var(--zone);border-radius:6px;height:22px;overflow:hidden}
+.pr .bar .f{height:100%;background:var(--soft);border-radius:6px}
+.pr .bar.me .f{background:var(--hot)}
+.pr .bar.bl .f{background:var(--blue)}
+.pr .bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.pr .duo{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.pr .lad{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.pr .lad .s{display:grid;grid-template-columns:200px 1fr 80px;gap:10px;align-items:center;font-size:14px}
+.pr .round{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:-4px 0 14px}
+.pr .round b{color:var(--ink)}
+.pr .chain{counter-reset:c;list-style:none;padding:0}
+.pr .chain li{counter-increment:c;position:relative;padding:10px 0 10px 46px;border-bottom:1px solid var(--line)}
+.pr .chain li:before{content:counter(c);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
+.pr .week{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+.pr .week .card{padding:14px 16px}
+.pr pre{background:var(--zone);border-radius:12px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55}
+.pr .cp{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.pr button{font:inherit;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink)}
+.pr button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pr .hero button{border-color:#1a0d05;background:#ffd9c4;color:#1a0d05}
+.pr .hero button[aria-pressed=true]{background:#1a0d05;color:#ffd9c4}
+.pr .panel{background:#fff3ec;color:#1a0d05;border-radius:16px;padding:18px 20px;margin-top:22px}
+.pr .panel .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pr .panel .big{font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.pr .panel .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pr details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:10px 0;background:var(--bg)}
+.pr details>summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px;list-style-position:outside}
+.pr details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.pr .say{font-size:18px;line-height:1.9;background:var(--zone);border-radius:14px;padding:20px 24px}
+.pr .bi{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;border-bottom:1px solid var(--line);padding:12px 0}
+.pr .bi .en{color:var(--soft);font-size:15px}
+.pr .bi .sec{grid-column:1/-1;font-weight:700;margin-top:18px;font-size:17px}
+.pr #full.zh .en,.pr #full.en .zh{display:none}
+.pr #full.zh .bi,.pr #full.en .bi{grid-template-columns:1fr}
+.pr .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.pr .note{font-size:13.5px;color:var(--mute)}
+@media (max-width:820px){.pr .three,.pr .two,.pr .duo,.pr .week{grid-template-columns:1fr}
+.pr .panel .grid{grid-template-columns:1fr 1fr}
+.pr .bar{grid-template-columns:110px 1fr 56px}
+.pr .lad .s{grid-template-columns:120px 1fr 60px}
+.pr dl.gloss{grid-template-columns:1fr}
+.pr .bi{grid-template-columns:1fr}}
+.pr .stack td:before{content:attr(data-l);display:none}
+@media (max-width:640px){.pr .stack thead{display:none}
+.pr .stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+.pr .stack td{display:grid;grid-template-columns:7em 1fr;gap:8px;border:0;padding:3px 0}
+.pr .stack td:before{display:block;font-weight:600;color:var(--mute)}}
+/* 還原被 Tailwind preflight 清掉的基本排版 */
+.pr h1{font-weight:900}.pr h2{font-weight:800}.pr h3{font-weight:700}
+.pr ul,.pr ol{list-style:revert;padding-left:1.4em;margin:.6em 0}
+.pr li{margin:.25em 0}

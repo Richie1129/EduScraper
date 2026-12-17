@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
 
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://eduinsight.tw";
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://eduscraper.wuretedu.com";
 
   return {
     title: article.translated_title,
@@ -96,7 +96,9 @@ export default async function ArticlePage({ params }: Props) {
             首頁
           </Link>
           <span className="mx-2 text-gray-300">/</span>
-          <span className="text-slate-800 dark:text-slate-200">研究速報</span>
+          <Link href="/research" className="transition-colors hover:text-blue-600 dark:hover:text-blue-300">
+            研究速報
+          </Link>
         </nav>
 
         <article>

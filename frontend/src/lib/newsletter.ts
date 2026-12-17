@@ -3,7 +3,7 @@ import { ARTICLE_COLUMNS, getPool } from "@/lib/db";
 import type { Article } from "@/types/article";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://eduinsight.tw";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://eduscraper.wuretedu.com";
 const FROM_EMAIL =
   process.env.NEWSLETTER_FROM_EMAIL ?? "EduInsight <newsletter@eduinsight.tw>";
 

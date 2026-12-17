@@ -97,8 +97,12 @@ deploy/deploy-vm.sh --env-only           # 只同步 app.env 與 compose 設定�
 
 - 首頁 `/` 是每日 arXiv 論文清單（技術 5 篇、科技教育 5 篇），舊的研究速報首頁搬到 `/research`，文章頁、新聞統整、電子報、RSS 與排程都不變
 - 資料在 `frontend/content/papers.json`，欄位見 `frontend/src/lib/papers.ts`；`read` 欄位非空代表有精讀頁
-- 精讀頁是獨立 HTML：`frontend/public/read/<arXiv ID>.html`，共用樣式 `frontend/public/read/site.css`；因 CSP 限制不可載入外部字型或腳本
-- 新增一天的論文：在 JSON 加入 10 筆、放上精讀頁，推上 main 即自動部署（不需資料庫）
+- 精讀頁網址 `/papers/<arXiv ID>`（`src/app/papers/[id]/page.tsx`，建置時產生靜態 HTML）。內文放 `frontend/content/read/<arXiv ID>.html`（只放 body 內容），互動腳本放同名 `.js`（可省略）；樣式在 `src/app/papers/[id]/paper-read.css`，全部限定在 `.pr` 底下
+- 有精讀頁的論文在 JSON 設 `read: "yes"`，並填 `zh_title`（頁面 H1）、`short_title`（<title>，約 30 字內）、`read_desc`（meta description，約 70 字內）、`authors`、`read_updated`
+- 舊網址 `/read/<id>.html` 由 next.config.mjs 永久轉址到 `/papers/<id>`
+- 因 CSP 限制不可載入外部字型或腳本；中文字型 Noto Sans TC 由 next/font 在建置時下載後自架
+- 新增一天的論文：在 JSON 加入 10 筆、放上精讀頁檔案，推上 main 即自動部署（不需資料庫）
+- 配色：Tailwind 的 slate／blue／orange 色階已在 tailwind.config.ts 覆寫成精讀頁的品牌色（深藍紫 #17142a、藍 #1f49d8、橘 #ff7a3d）
 
 ## 架構說明
 

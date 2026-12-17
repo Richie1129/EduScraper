@@ -6,6 +6,9 @@ import { FiSearch, FiInbox } from "react-icons/fi";
 export const metadata: Metadata = {
   title: "搜尋文章",
   description: "搜尋 EduInsight 收錄的教育科技研究文章",
+  alternates: { canonical: "/search" },
+  // 搜尋結果頁內容隨查詢變動，不進索引，但連結照常追蹤
+  robots: { index: false, follow: true },
 };
 
 // 搜尋頁不快取，每次請求都重新查詢

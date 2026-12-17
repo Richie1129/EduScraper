@@ -1,71 +1,78 @@
 import Link from "next/link";
-import { FiAlertTriangle, FiBook, FiRss } from "react-icons/fi";
+import { FiAlertTriangle, FiBookOpen, FiRss } from "react-icons/fi";
 import { getPopularTags } from "@/lib/db";
+
+const SITE_LINKS = [
+  { href: "/", label: "每日論文精讀" },
+  { href: "/research", label: "教育科技研究速報" },
+  { href: "/discoveries", label: "每日新聞統整" },
+  { href: "/topics", label: "全部主題" },
+  { href: "/search", label: "搜尋" },
+];
 
 export default async function Footer() {
   const topicLinks = await getPopularTags(6);
 
   return (
-    <footer className="mt-20 border-t border-slate-200 bg-slate-900 text-slate-400 dark:border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 mb-10">
-          {/* 品牌介紹 */}
-          <div>
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <FiBook className="w-6 h-6 text-blue-400" aria-hidden="true" />
-              <span className="text-xl font-extrabold text-white">
-                EduInsight
+    <footer className="mt-24 bg-[#17142a] text-[#b9b4cc]">
+      <div className="h-1.5 bg-orange-400" aria-hidden="true" />
+      <div className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="lg:col-span-1">
+            <Link href="/" className="mb-4 flex items-center gap-2.5">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-orange-400 text-orange-950">
+                <FiBookOpen className="h-5 w-5" aria-hidden="true" />
               </span>
+              <span className="text-lg font-black text-white">EduInsight</span>
             </Link>
-            <p className="text-sm leading-relaxed">
-              每日自動彙整全球教育科技與學習科學研究，以繁體中文 AI
-              摘要助力台灣教師掌握前沿知識。
+            <p className="text-sm leading-7">
+              每天挑 arXiv 技術與科技教育論文，逐篇精讀；也每日彙整全球教育科技與學習科學研究，用繁體中文寫給台灣的研究者與教師。
             </p>
           </div>
 
-          {/* 主題分類 */}
           <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">
-              主題分類
-            </h3>
-            <ul className="space-y-2">
-              {topicLinks.map(({ href, label, count }) => (
+            <h2 className="mb-4 text-sm font-bold tracking-wider text-white">網站導覽</h2>
+            <ul className="space-y-1">
+              {SITE_LINKS.map(({ href, label }) => (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    className="flex items-center justify-between gap-3 text-sm hover:text-white transition-colors"
-                  >
-                    <span>{label}</span>
-                    <span className="text-xs text-slate-500">{count}</span>
+                  <Link href={href} className="inline-flex min-h-[36px] items-center text-sm transition-colors hover:text-orange-300">
+                    {label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link
-              href="/topics"
-              className="mt-4 inline-flex text-sm font-semibold text-blue-300 transition-colors hover:text-white"
-            >
-              查看全部主題
-            </Link>
           </div>
 
-          {/* 關於本站 */}
           <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">
-              關於本站
-            </h3>
-            <ul className="space-y-2 text-sm">
-              <li>內容來源：國際學術期刊、arXiv、EdTech 媒體</li>
-              <li>更新頻率：每日自動更新</li>
-              <li>語言：繁體中文 AI 摘要</li>
-              <li className="flex items-center gap-1.5">
-                <FiAlertTriangle className="text-yellow-400 shrink-0" aria-hidden="true" />
-                AI 摘要僅供參考，完整資訊請閱讀原文
+            <h2 className="mb-4 text-sm font-bold tracking-wider text-white">熱門主題</h2>
+            <ul className="space-y-1">
+              {topicLinks.map(({ href, label, count }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="flex min-h-[36px] items-center justify-between gap-3 text-sm transition-colors hover:text-orange-300"
+                  >
+                    <span>{label}</span>
+                    {count > 0 && <span className="text-xs text-[#8d88a3]">{count}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="mb-4 text-sm font-bold tracking-wider text-white">關於內容</h2>
+            <ul className="space-y-2 text-sm leading-6">
+              <li>論文來源：arXiv；研究速報來源：國際學術期刊與 EdTech 媒體</li>
+              <li>每日更新，全部以繁體中文撰寫</li>
+              <li className="flex items-start gap-1.5">
+                <FiAlertTriangle className="mt-1 shrink-0 text-orange-400" aria-hidden="true" />
+                摘要與精讀中的推論僅供參考，引用前請讀原文
               </li>
-              <li className="mt-3">
+              <li className="pt-2">
                 <Link
                   href="/api/rss"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-orange-400 transition-colors hover:text-orange-300"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 font-semibold text-orange-300 transition-colors hover:text-white"
                 >
                   <FiRss className="h-4 w-4" aria-hidden="true" />
                   RSS 訂閱
@@ -75,8 +82,8 @@ export default async function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-slate-700 pt-8 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} EduInsight. AI 摘要由大型語言模型生成，內容僅供參考。
+        <div className="mt-12 border-t border-white/10 pt-8 text-xs text-[#8d88a3]">
+          © {new Date().getFullYear()} EduInsight。摘要由大型語言模型協助產生，內容僅供參考。
         </div>
       </div>
     </footer>
