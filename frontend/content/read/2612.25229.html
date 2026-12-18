@@ -1,0 +1,380 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆表格</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">科技教育 · 精讀 · 收錄 2026-12-18</div>
+<h1>AI 幫你寫完的程式，算不算你的？66 位表態的大一新生裡 55 人說不算，最常見的理由是「我一行都沒寫」</h1>
+<p class="small">Chris Bourke、Justin Olmanson（兩人皆為 University of Nebraska–Lincoln）· arXiv:2612.25229v1 [cs.CY] · 2026-10-19 提交 · 預印本，未標示會議或期刊 · 8 頁，正文 7 節、2 張表、沒有圖</p>
+<p>作者在一門大一程式設計（CS1）課的最後兩週，讓學生用生成式 AI 完成一個刻意超出程度的作業（寫一支連到伺服器玩海戰棋的用戶端），再請學生回答「生成的程式算不算『你的程式』？為什麼？」。68 份回答做質性內容分析後，55 人（83%）不認領、4 人部分認領、7 人完全認領。不認領最常見的理由是程式不是自己寫的（39 人）和看不懂程式（19 人）；認領的 11 人全部以「方向是我定的」為理由。學生自述學到最多的是怎麼操作 AI，而不是程式設計本身。</p>
+<p><b>但要打折：</b>只有一個班、一次作業、一道開放題，而且題目問的是「生成的程式」，措辭本身就把程式歸給了 AI。認領的只有 11 人，作者說「學習結果和所有權立場無關」卻沒有給交叉表或檢定；理由與學習的編碼一致度也只有中等（κ 平均 .63 和 .44）。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="stance" aria-pressed="true">立場分布</button>
+<button type="button" data-v="why" aria-pressed="false">不認領的理由</button>
+<button type="button" data-v="rel" aria-pressed="false">編碼一致度</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">不認領（none）</div><div class="big" id="m1">55/66</div></div>
+<div><div class="small" id="m2l">部分認領（partial）</div><div class="big" id="m2">4/66</div></div>
+<div><div class="small" id="m3l">完全認領（full）</div><div class="big" id="m3">7/66</div></div>
+</div>
+<p class="small" id="mnote">三個數字都來自論文表 1。百分比 83%、6%、11% 的分母是有表態的 66 人，不是樣本 68 人；另外 2 人沒有表態（§4.1）。我重算 55/66=83.3%，Wilson 95% CI 72.6–90.4%。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>在「AI 幾乎寫完全部程式」的作業情境下，大多數 CS1 學生不認為程式是自己的：55/66，我算的 95% 信賴區間是 73% 到 90% <span class="t c">從表算的</span>。最主要的理由是「不是我寫的」，佔不認領者的 71%（39/55）<span class="t">論文 表 1</span>。立場這一層的編碼一致度 κ=.79、68 人中 63 人一致 <span class="t">論文 §3.2</span>，我用表 1 的分布反推，κ 約 .78，數字對得起來 <span class="t c">從表算的</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>摘要說「相當比例的學生全部或部分認領」，實際是 11/66，也就是 17%（95% CI 10%–27%）<span class="t c">從表算的</span>。題目、作業難度、單一班級三件事都可能把比例往「不認領」推，作者自己在限制裡也承認 <span class="t">論文 §6</span>。理由與學習代碼的 κ 平均只有 .63 與 .44 <span class="t">論文 §3.2</span>，表 1、表 2 的次數雖然來自共識編碼，但類別邊界本身不算穩 <span class="t g">推論</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>「學習結果和所有權立場沒有系統性關係」<span class="t">論文 §5</span>：論文沒有列出立場與學習的交叉表，也沒有檢定。認領者只有 11 人，我模擬發現就算兩組「學習代價」比例差到 5% 對 30%，Fisher 檢定也只有約 23% 的機會抓到 <span class="t c">從表算的</span>。「越主動和 AI 協作，所有權感越強」也只是用文獻與引文支撐的詮釋，本研究沒有量使用方式 <span class="t q">還不確定</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和方法，看數字撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §4.1</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的表重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">這份 HTML 版沒有頁碼，所以出處用章節編號（§）標示。論文採 arXiv 非專屬授權，本頁不做全文翻譯，原文只短引。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、各節標題、表 1、結論</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">質性內容分析，資料是學生作業後的書面反思。不是介入研究，沒有對照組，沒有程式碼、互動紀錄或成績資料 <span class="t">論文 §3</span>。</td></tr>
+<tr><td data-l="5C">背景 Context</td><td data-l="答案">接在三條線之後：Pierce 等人的心理所有權理論、Wegner 的「表觀心理因果」、Polimetla 等人的創作所有權框架（Person／Process／System）；以及寫作領域的 AI 所有權研究，例如 Draxler 等人的「AI 代筆效應」<span class="t">論文 §2</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">關鍵假設是「一道開放題的自述，能反映學生對程式的所有權感」。題目措辭「生成的程式」可能引導答案，作業又刻意設計成必須靠 AI，作者都在 §6 承認 <span class="t">論文 §6</span>。所以結果比較像「這個作業情境下的反應」，不是 CS1 學生的一般傾向 <span class="t g">推論</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 三種立場與八種理由的分類，每種有定義、決策規則與範例；(2) 用 Wegner 三條件與 Polimetla 的維度事後詮釋這些理由；(3) 學生自述的四類學習結果 <span class="t">論文 §4、§5</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">短而清楚，引文豐富，限制寫得誠實。但有幾處文字和表 1 對不上，例如 Comprehension+ 的人數、「常見理由」其實只有 1 人；第二作者的 ORCID 連結是未填的佔位文字（見「對不上的地方」）。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>研究 AI 輔助學習、學習者主體性（agency）、自主學習或學術誠信政策的人；設計程式課 AI 作業、想知道學生怎麼看待「AI 寫的程式」的教師；要做質性編碼並報告評分者信度的研究生，§3.2 的信度寫法可以直接參考。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>想知道「讓學生用 AI 寫程式會不會讓成績變差」的人。這篇沒有任何成績、測驗或程式品質資料，學習結果全是學生自述 <span class="t">論文 §3.1、§4.5</span>。</p></div>
+</div>
+<h3>9 個術語</h3>
+<dl class="gloss">
+<dt>心理所有權（psychological ownership）</dt><dd>Pierce 等人提出的「覺得這是我的」的感受，和法律上的著作權無關。三條形成路徑：能控制它、熟悉它、在它身上投入時間心力。</dd>
+<dt>立場（stance）與理由（grounds）</dt><dd>本篇的兩層編碼。立場每人一個，互斥：不認領、部分、完全、無法判定。理由可複選，說明學生為什麼這樣認為。</dd>
+<dt>Wegner 的三條件</dt><dd>Priority（念頭在行動之前）、Consistency（結果和念頭一致）、Exclusivity（沒有其他明顯原因）。三者成立時，人會把行動歸給自己。本篇把 AI 看成破壞 Exclusivity 的「另一個原因」。</dd>
+<dt>Polimetla 的創作所有權框架</dt><dd>三個維度：Person（作品和自我的關係）、Process（決策與意圖）、System（材料與協作條件），各有 3 個子維度。高所有權者通常各維度都高；只要一兩個維度低，整體就會掉。</dd>
+<dt>質性內容分析（qualitative content analysis）</dt><dd>類別從資料中歸納，而不是先拿理論去套。本篇用紮根理論的開放編碼、持續比較與分析備忘錄來建類別，但目標是類別，不是新理論。</dd>
+<dt>Cohen's κ 與「高一致、低 κ」悖論</dt><dd>κ 扣掉碰運氣也會一致的部分。當某個代碼很少出現（例如 68 人只有 1 人），兩人只差一票，原始一致 98.5%，κ 卻可以是 0。本篇用這點解釋部分低 κ。</dd>
+<dt>CS1</dt><dd>大學資訊系的第一門程式設計課。</dd>
+<dt>過濾式 AI 代理（filtered AI agent）</dt><dd>在學生與模型之間加一層，避免直接給出解答、只做家教式說明與除錯協助的工具。本篇引用的是 Liffiton 等人與 Liu 等人 2024 年的系統。</dd>
+<dt>AI 代筆效應（AI Ghostwriter Effect）</dt><dd>Draxler 等人 2024 年的發現：使用者不覺得 AI 生成的文字是自己的，但公開時也不把作者身分歸給 AI。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆表格：每張表到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 1 小時</span><span><b>只讀</b> §3 方法、§4 結果、表 1 與表 2</span><span><b>做法</b> 每張表重算一次，寫下它證明與沒證明的事</span></div>
+
+<h3>方法：一個班、最後兩週、一個刻意偏難的作業</h3>
+<p>研究場域是一所美國中西部大型 R1 大學 2025 年秋季的 CS1 課 <span class="t">論文 §3.1</span>。課程政策允許學生使用過濾式 AI 代理 <span class="t">論文 §3.1</span>。學期最後兩週加入一個新的實驗課與一個大型作業：實驗課讓學生用 AI 除錯、產生並擴充單元測試；作業要學生寫一支連到遠端伺服器玩海戰棋的用戶端，會用到課堂沒教的 HTTP、RESTful API 與 JSON <span class="t">論文 §3.1</span>。</p>
+<div class="o"><div class="en">“This activity was designed to be slightly beyond a typical student’s skill set but which would be completed with the assistance of GenAI.”</div><div class="zh">這項活動刻意設計成略超出一般學生的能力，必須靠生成式 AI 協助才能完成。</div><div class="small">論文 §3.1</div></div>
+<p>完成後學生要回答幾題開放式反思，本研究只分析兩題 <span class="t">論文 §3.1</span>：</p>
+<ol>
+<li>“Do you feel that the code that was generated was ‘your code’? Why or why not?”（你覺得生成的程式是「你的程式」嗎？為什麼？）</li>
+<li>“What did you learn or conclude from using the LLM?”（你從使用大型語言模型學到或得出什麼？）</li>
+</ol>
+<p>去識別化後經 IRB 核准使用，刪掉重複與不完整的回答後剩 n=68，每題平均 63 字 <span class="t">論文 §3.1</span>。第一題的主詞是「生成的程式」，已經把產出歸給 AI；作者在限制裡也說題目措辭可能把學生推向某一邊 <span class="t">論文 §6</span>。</p>
+
+<h3>編碼流程：四個階段，κ 只在最後算</h3>
+<table class="stack"><thead><tr><th>階段</th><th>誰做</th><th>做了什麼</th></tr></thead><tbody>
+<tr><td data-l="階段">開放編碼</td><td data-l="誰做">一位作者</td><td data-l="做了什麼">在 ATLAS.ti 裡把五題反思全部編兩輪，產生 120 多個代碼、700 多段引文，整理成代碼地圖，兩人定期討論 <span class="t">論文 §3.2</span></td></tr>
+<tr><td data-l="階段">建立代碼簿</td><td data-l="誰做">兩位作者</td><td data-l="做了什麼">固定成三部分：每人一個互斥立場、可複選的理由、最多兩個學習代碼。8 個理由裡 7 個來自開放編碼，Comprehension+ 是整併時新增 <span class="t">論文 §3.2</span></td></tr>
+<tr><td data-l="階段">信度</td><td data-l="誰做">兩位作者各自獨立</td><td data-l="做了什麼">把代碼簿套到全部 68 人，以學生為單位算 Cohen's κ <span class="t">論文 §3.2</span></td></tr>
+<tr><td data-l="階段">共識與詮釋</td><td data-l="誰做">兩位作者</td><td data-l="做了什麼">討論解決每個分歧，規則寫回代碼簿；第 4 節的次數都來自共識編碼。之後才拿理論來對照 <span class="t">論文 §3.2</span></td></tr>
+</tbody></table>
+<div class="bars">
+<div class="bar"><span>立場 κ</span><div class="tr"><div class="f" style="width:79%"></div></div><span class="v">.79</span></div>
+<div class="bar me"><span>理由 κ 平均</span><div class="tr"><div class="f" style="width:63%"></div></div><span class="v">.63</span></div>
+<div class="bar bl"><span>學習 κ 平均</span><div class="tr"><div class="f" style="width:44%"></div></div><span class="v">.44</span></div>
+</div>
+<p class="small">論文 §3.2。理由 κ 範圍 .26–.87（原始一致 81–99%），學習 κ 範圍 .22–.66（原始一致 62–94%）。論文沒有逐代碼列出 κ。</p>
+<div class="eq"><code>立場：p<sub>o</sub> = 63 / 68 = 0.926<br>由 κ = .79 反推 p<sub>e</sub> = (0.926 − 0.79) / (1 − 0.79) ≈ 0.650<br>若兩人的分布都等於共識結果（55、4、7、2）：p<sub>e</sub> = 0.809² + 0.059² + 0.103² + 0.029² ≈ 0.669，κ ≈ 0.778</code>
+<p class="small">我用表 1 的立場分布重算，κ 約 .78，和論文的 .79 只差 0.01；差距來自兩位編碼者各自的分布和共識結果不完全相同，論文沒有給個別分布 <span class="t c">從表算的</span>。p<sub>e</sub> 高達 0.65 到 0.67，是因為 80% 以上的人都在同一類：同樣 93% 的一致率，在這麼偏的分布下 κ 只剩 .79 <span class="t g">推論</span>。</p></div>
+<div class="o"><div class="en">“Some low values belong to rare codes, where κ stays low even when raw agreement is high”</div><div class="zh">有些低數值屬於罕見的代碼，這類代碼即使原始一致率很高，κ 仍然偏低。</div><div class="small">論文 §3.2</div></div>
+<div class="eq"><code>例：Control 只有 1 人。若一位編碼者標了、另一位沒標<br>原始一致 = 67 / 68 = 98.5%，p<sub>e</sub> = (1/68)(0) + (67/68)(1) = 98.5%<br>κ = (0.985 − 0.985) / (1 − 0.985) = 0</code>
+<p class="small">這是示範算式，不是論文的實際資料；論文沒有說哪幾個代碼的 κ 是 .26 或 .22 <span class="t c">從表算的</span>。作者說最主要的實質分歧在 Effort/Struggle 的門檻，以及兩個 AI 相關學習代碼的邊界 <span class="t">論文 §3.2</span>，這兩個代碼都不罕見（10 人、41 人與 31 人），所以它們的低一致度不能全用悖論解釋 <span class="t g">推論</span>。</p></div>
+
+<h3>表 1：立場與理由，八成三不認領，認領者全靠「方向是我定的」</h3>
+<div class="duo">
+<div>
+<table><thead><tr><th>理由 ↓ ／ 立場 →</th><th class="num">不認領</th><th class="num">部分</th><th class="num">完全</th></tr></thead><tbody>
+<tr><th>人數</th><td class="num hl">55（83%）</td><td class="num">4（6%）</td><td class="num">7（11%）</td></tr>
+<tr><th>Production 不是我寫的</th><td class="num hl">39</td><td class="num">2</td><td class="num"></td></tr>
+<tr><th>Comprehension 我看不懂</th><td class="num">19</td><td class="num">1</td><td class="num"></td></tr>
+<tr><th>Effort/Struggle 沒花力氣</th><td class="num">10</td><td class="num"></td><td class="num"></td></tr>
+<tr><th>Style/Signature 不是我的風格</th><td class="num">9</td><td class="num"></td><td class="num"></td></tr>
+<tr><th>Control 我控制不了</th><td class="num">1</td><td class="num"></td><td class="num"></td></tr>
+<tr><th>Guiding 方向是我定的</th><td class="num"></td><td class="num hl2">4</td><td class="num hl2">7</td></tr>
+<tr><th>Intervention 我除錯修好的</th><td class="num"></td><td class="num">2</td><td class="num">4</td></tr>
+<tr><th>Comprehension+ 我本來就寫得出來</th><td class="num"></td><td class="num">1</td><td class="num">1</td></tr>
+</tbody></table>
+<p class="small">論文 §4 表 1。中文短名是本頁加的。理由可複選，所以欄位加總大於人數。另有 2 人沒有表態，不在表內。</p>
+</div>
+<div class="bars">
+<div class="bar"><span>Production</span><div class="tr"><div class="f" style="width:70.9%"></div></div><span class="v">71%</span></div>
+<div class="bar"><span>Comprehension</span><div class="tr"><div class="f" style="width:34.5%"></div></div><span class="v">35%</span></div>
+<div class="bar"><span>Effort/Struggle</span><div class="tr"><div class="f" style="width:18.2%"></div></div><span class="v">18%</span></div>
+<div class="bar"><span>Style/Signature</span><div class="tr"><div class="f" style="width:16.4%"></div></div><span class="v">16%</span></div>
+<div class="bar"><span>Control</span><div class="tr"><div class="f" style="width:1.8%"></div></div><span class="v">2%</span></div>
+<div class="bar me"><span>Guiding（認領者）</span><div class="tr"><div class="f" style="width:100%"></div></div><span class="v">100%</span></div>
+<div class="bar me"><span>Intervention（認領者）</span><div class="tr"><div class="f" style="width:54.5%"></div></div><span class="v">55%</span></div>
+</div>
+</div>
+<p class="small">上面五條的分母是 55 位不認領者；下面兩條的分母是 11 位部分或完全認領者（Guiding 11/11，Intervention 6/11）<span class="t c">從表算的</span>。</p>
+<div class="eq"><code>不認領：理由總數 39 + 19 + 10 + 9 + 1 = 78，平均每人 78 / 55 ≈ 1.42 個<br>部分認領：2 + 1 + 4 + 2 + 1 = 10，平均每人 2.5 個<br>完全認領：7 + 4 + 1 = 12，平均每人 ≈ 1.71 個<br>認領（部分＋完全）：11 / 66 = 16.7%，Wilson 95% CI 9.6%–27.4%</code>
+<p class="small">論文只說「常常不只一個理由」，沒有報告平均數；以上都是我從表 1 算的 <span class="t c">從表算的</span>。§5 說「不認領的學生常常同時給多個理由」，但平均只有 1.42 個，代表至少有一半以上的不認領者只給了一個理由 <span class="t c">從表算的</span>：若 78 個理由分給 55 人，給兩個以上的人最多 23 人。</p></div>
+<p><b>五種不認領理由，用學生的話：</b></p>
+<div class="o"><div class="en">“It felt more like installing someone else’s software and not making our own”</div><div class="zh">感覺比較像在安裝別人的軟體，而不是做出我們自己的東西。</div><div class="small">論文 §4.2.1，S46，Production</div></div>
+<div class="o"><div class="en">“[If] I was asked to troubleshoot it for a certain issue or to adjust it to do something else I would not be able to.”</div><div class="zh">如果要我針對某個問題除錯，或改成做別的事，我做不到。</div><div class="small">論文 §4.2.2，S47，Comprehension</div></div>
+<div class="o"><div class="en">“I did no real work except just putting the code into a file and running it.”</div><div class="zh">我沒做什麼實際的工作，只是把程式貼進檔案然後執行。</div><div class="small">論文 §4.2.3，S38，Effort/Struggle</div></div>
+<div class="o"><div class="en">“It is not the names I would have choose for variables and it formats things slightly differently.”</div><div class="zh">那不是我會取的變數名稱，排版方式也有點不一樣。</div><div class="small">論文 §4.2.4，S12，Style/Signature（原文文法照錄）</div></div>
+<p>Control 只有 1 人（S43）。作者特別說明這是刻意保守的門檻：只編明說的回答，其他隱含類似感受的回答不編，以免「確認式編碼」<span class="t">論文 §4.2.5</span>。這個做法對 Control 很嚴，但同樣的保守門檻也套在「部分認領」上，作者在限制承認這可能把細緻的立場壓成二元 <span class="t">論文 §6</span>。</p>
+<p><b>三種認領理由：</b>11 位認領者全部提到 Guiding（設計與邏輯是我決定的、提示詞是我寫的）<span class="t">論文 §4.3.1、表 1</span>。Intervention 指 AI 產出之後的除錯與修正，作者刻意和事前規劃的 Guiding 分開 <span class="t">論文 §4.3.2</span>。Comprehension+ 是「我本來就寫得出來」<span class="t">論文 §4.3.3</span>。</p>
+<div class="o"><div class="en">“This code is mine. I prompted, iterated, debugged, and validated it.”</div><div class="zh">這程式是我的。我下提示、反覆修改、除錯、驗證。</div><div class="small">論文 §4.3.1，S15，完全認領</div></div>
+<p><b>這張表證明了什麼：</b>在這個作業裡，「誰打的字」是學生判斷所有權最常用的標準，而認領者把所有權重新定義成「誰下的決策」<span class="t">論文 §4、§5</span>。兩組用的是不同的尺，不是在同一把尺上分高低 <span class="t g">推論</span>。</p>
+<p><b>沒證明什麼：</b>表 1 只有立場與理由的次數，沒有學生背景、程式能力、實際使用方式。「不認領的人是因為用得比較被動」這類解釋，在這份資料裡無法檢驗 <span class="t g">推論</span>。另外 Intervention 只在認領者身上編碼；不認領者裡有多少人其實也除錯過，表上看不出來 <span class="t q">還不確定</span>。</p>
+
+<h3>表 2：學生說學到最多的是「怎麼用 AI」，不是程式設計</h3>
+<div class="duo">
+<div>
+<table><thead><tr><th>學習結果</th><th class="num">次數</th><th class="num">佔 68 人</th></tr></thead><tbody>
+<tr><td>Domain/Technical 領域與技術知識</td><td class="num">7</td><td class="num">10.3%</td></tr>
+<tr><td>AI Literacy/Tooling AI 素養與工具操作</td><td class="num hl">41</td><td class="num hl">60.3%</td></tr>
+<tr><td>AI Limitations AI 的侷限</td><td class="num">31</td><td class="num">45.6%</td></tr>
+<tr><td>AI Learning Cost 用 AI 的學習代價</td><td class="num">15</td><td class="num">22.1%</td></tr>
+<tr><th>合計</th><th class="num">94</th><th class="num"></th></tr>
+</tbody></table>
+<p class="small">論文 §4.5 表 2 只有次數；百分比與合計是我算的 <span class="t c">從表算的</span>。每人最多兩個學習代碼 <span class="t">論文 §3.2</span>。</p>
+</div>
+<div class="bars">
+<div class="bar me"><span>AI 素養／工具</span><div class="tr"><div class="f" style="width:60.3%"></div></div><span class="v">41</span></div>
+<div class="bar"><span>AI 的侷限</span><div class="tr"><div class="f" style="width:45.6%"></div></div><span class="v">31</span></div>
+<div class="bar"><span>學習代價</span><div class="tr"><div class="f" style="width:22.1%"></div></div><span class="v">15</span></div>
+<div class="bar bl"><span>領域知識</span><div class="tr"><div class="f" style="width:10.3%"></div></div><span class="v">7</span></div>
+</div>
+</div>
+<div class="eq"><code>94 個代碼 ÷ 68 人 ≈ 1.38 個／人<br>若每人至少一個代碼，至少有 94 − 68 = 26 人給了兩個代碼</code>
+<p class="small">論文沒有說有沒有人一個學習代碼都沒有，所以「每人至少一個」是假設 <span class="t q">還不確定</span>。</p></div>
+<div class="o"><div class="en">“Rather I learned how to make a prompt good enough for the AI to do it for me.”</div><div class="zh">我學到的反而是怎麼寫出夠好的提示，讓 AI 替我做。</div><div class="small">論文 §4.5.2，S23</div></div>
+<div class="o"><div class="en">“I also realized that letting LLMs just generate the solution completely stops the learning part.”</div><div class="zh">我也發現，讓大型語言模型直接生成解答，會讓學習完全停下來。</div><div class="small">論文 §4.5.4，S26</div></div>
+<p><b>這張表證明了什麼：</b>學生自己感覺到的收穫集中在「操作 AI」與「知道 AI 會出錯」，只有 7 人提到學到新的程式概念 <span class="t">論文 表 2、§5</span>。作者把這稱為「後設技能」。</p>
+<p><b>沒證明什麼：</b>這是自述，不是測驗。作業本來就涵蓋 HTTP、REST、JSON 三個新概念，學生有沒有學會，這份資料無法回答 <span class="t g">推論</span>。而且學習代碼的 κ 平均只有 .44，最主要的分歧又正好是兩個 AI 相關代碼（很可能是 AI 素養與 AI 侷限）的邊界 <span class="t">論文 §3.2</span>，所以 41 和 31 這兩個數字之間的分界不太穩 <span class="t g">推論</span>。</p>
+
+<h3>RQ2 的關鍵一句：學習和所有權「無關」，證據在哪？</h3>
+<div class="o"><div class="en">“we observed no systematic relationship between learning outcomes and ownership stance”</div><div class="zh">我們沒有觀察到學習結果和所有權立場之間有系統性的關係。</div><div class="small">論文 §5；§4.5 也說兩者「正交」、「沒有可辨識的模式」</div></div>
+<p>論文沒有給立場 × 學習結果的交叉表，也沒有任何檢定 <span class="t">論文 §4.5、§5</span>。認領者只有 11 人，在這個樣本大小下，「沒看到關係」和「有關係但看不出來」很難分開。我用模擬估計 Fisher 精確檢定的檢定力：</p>
+<div class="lad">
+<div class="s"><span>學習代價 10% 對 25%</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:4.3%"></div></div></div><span class="v">約 4%</span></div>
+<div class="s"><span>學習代價 5% 對 30%</span><div class="bar me" style="display:block"><div class="tr"><div class="f" style="width:23%"></div></div></div><span class="v">約 23%</span></div>
+<div class="s"><span>一般要求的檢定力</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:80%;background:var(--ink)"></div></div></div><span class="v">80%</span></div>
+</div>
+<p class="small">設定：認領者 11 人、不認領者 55 人、α=.05、各 4000 次模擬，比例是我假設的情境，不是論文資料 <span class="t c">從表算的</span>。結論：這份資料要看出「認領與否和學習有關」本來就很難，所以「無關」應讀成「沒有證據」<span class="t g">推論</span>。</p>
+
+<h3>§5 的理論對照：每個理由各接到哪個條件</h3>
+<table class="stack"><thead><tr><th>理由</th><th>對所有權的方向</th><th>Wegner 條件</th><th>Polimetla 維度</th></tr></thead><tbody>
+<tr><td data-l="理由">Guiding</td><td data-l="方向">增強</td><td data-l="Wegner">Priority：念頭在前</td><td data-l="Polimetla">（作者引寫作研究的規劃階段）</td></tr>
+<tr><td data-l="理由">Effort/Struggle</td><td data-l="方向">減弱</td><td data-l="Wegner">Priority 不足</td><td data-l="Polimetla">Person/Occupancy、Process/Effort</td></tr>
+<tr><td data-l="理由">Intervention</td><td data-l="方向">增強</td><td data-l="Wegner">Consistency：事後修到和意圖一致</td><td data-l="Polimetla">（未指明）</td></tr>
+<tr><td data-l="理由">Comprehension、Style/Signature</td><td data-l="方向">減弱</td><td data-l="Wegner">Consistency 不成立</td><td data-l="Polimetla">Person/Embodiment</td></tr>
+<tr><td data-l="理由">Production、Control</td><td data-l="方向">減弱</td><td data-l="Wegner">Exclusivity：AI 是另一個明顯原因</td><td data-l="Polimetla">Process/Control</td></tr>
+<tr><td data-l="理由">Comprehension+</td><td data-l="方向">增強</td><td data-l="Wegner">把 AI 降為工具，削弱「另一個原因」</td><td data-l="Polimetla">（未指明）</td></tr>
+</tbody></table>
+<p class="small">整理自論文 §5，表格是本頁做的。「未指明」代表論文在該處沒有對應到 Polimetla 的維度。</p>
+<p>這個對照是事後詮釋：作者明說代碼來自資料，理論是編完之後才拿來比 <span class="t">論文 §2、§3.2</span>。好處是避免先射箭再畫靶；代價是每個理由都能找到一個條件對上，這個框架在這裡沒有被「可能被推翻」地檢驗過 <span class="t g">推論</span>。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 「17%」被寫成「相當比例」與「顯著的一群」</h3><p>摘要說 “a substantial proportion of students claim ownership in whole or in part”，結論說 “a significant population of students who do” <span class="t">論文 摘要、§7</span>。實際是 11/66（17%），而且其中 4 人只是部分認領 <span class="t c">從表算的</span>。“significant” 在這裡不是統計顯著，文中沒有任何檢定 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>2. Comprehension+ 到底幾個人？</h3><p>§4.3.3 說 “Though only one student had this code”，並說另一位部分認領的學生有類似想法 <span class="t">論文 §4.3.3</span>。但表 1 在部分、完全兩欄各記 1 次，也就是 2 人有這個代碼 <span class="t">論文 表 1</span>。文字與表格不一致，看不出是哪邊對 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>3. 「常見」的理由只有 1 人</h3><p>§4 說找到 5 個不認領的 “common grounds” 與 3 個認領的 “common” 理由 <span class="t">論文 §4</span>，但 Control 只有 1 人、Comprehension+ 只有 1 到 2 人 <span class="t">論文 表 1</span>。寫成「出現過的理由」比較準 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>4. 課程用過濾式 AI，學生卻在說 ChatGPT 直接給程式</h3><p>方法寫課程政策允許使用「過濾式 AI 代理」，那種工具設計上不直接給解答 <span class="t">論文 §3.1</span>。但學生的引文是「我把它丟進 ChatGPT 然後複製貼上」（S38）、「ChatGPT 只是寫出我描述的實作細節」（S41）<span class="t">論文 §4.2.3、§4.3.1</span>。這個模組實際允許哪個工具、有沒有限制，正文沒有交代 <span class="t q">還不確定</span>。這會直接影響「不認領」的比例。</p></div>
+<div class="card"><h3>5. 「除錯讓所有權變強」沒有比較組</h3><p>§5 說必須除錯、改提示的學生所有權感更強 <span class="t">論文 §5</span>。但 Intervention 只在認領者身上編碼 <span class="t">論文 表 1</span>，不認領者中有多少人也除錯過不知道。這是只看結果端（認領的人說了什麼）推回原因，沒有排除「不認領的人也除錯，只是沒拿來當理由」<span class="t g">推論</span>。</p></div>
+<div class="card"><h3>6. 「所有權是光譜」對上「資料幾乎二元」</h3><p>§5 結論是 “Ultimately, ownership is a spectrum.” <span class="t">論文 §5</span>；但限制說部分認領「幾乎是空的」，可能是編碼門檻造成，也可能本來就是二元 <span class="t">論文 §6</span>。資料本身比較支持後者，光譜的說法主要來自文獻與一兩則引文（例如 S78）<span class="t g">推論</span>。</p></div>
+<div class="card"><h3>7. 和 Lunn 等人的 64.1% 不能直接比</h3><p>作者說本研究不認領比例 83% 高於 Lunn 等人 2026 的 64.1% <span class="t">論文 §2、§6</span>。但 Lunn 的數字是「覺得自己沒有真正在做事」，量的是不同的東西 <span class="t">論文 §2</span>。比例差異可以當線索，不能當證據 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>8. 小地方：命名、編號與提交日</h3><p>§4 寫 Guiding/Directing/Ideation，表 1 和 §4.3.1 寫 Guiding/Direction/Ideation <span class="t">論文 §4、表 1</span>。學生代號到 S78，樣本卻是 68 人；作者說代號是隨機指定，所以不算錯 <span class="t">論文 §4</span>。第二作者的 ORCID 連結是佔位文字 <span class="t">論文首頁</span>。arXiv 編號 2612 對應 2026 年 12 月，摘要頁卻寫 2026-10-19 提交，原因不明 <span class="t q">還不確定</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §5 討論、§6 限制、§7 結論</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>這份反思能代表學生對 AI 程式的所有權感。</b> 撐點：68 份書面回答、平均 63 字 <span class="t">論文 §3.1</span>。強度：弱到中，題目措辭可能引導、學生可能說老師想聽的話，作者都承認 <span class="t">論文 §6</span>。</li>
+<li><b>多數學生不認領。</b> 撐點：表 1 的 55/66，立場 κ=.79 <span class="t">論文 表 1、§3.2</span>。強度：在這個作業情境內高；推到一般 CS1 學生則弱，因為作業刻意設計成必須依賴 AI <span class="t">論文 §6</span>。</li>
+<li><b>不認領的主因是「不是我寫的」與「看不懂」。</b> 撐點：39/55、19/55 <span class="t">論文 表 1</span>。強度：中，理由 κ 平均 .63，最低 .26。</li>
+<li><b>認領者靠「方向是我定的」重新定義所有權。</b> 撐點：11/11 提到 Guiding <span class="t c">從表算的</span>。強度：方向清楚，但只有 11 人。</li>
+<li><b>這些理由可以用 Wegner 與 Polimetla 解釋。</b> 撐點：§5 的逐條對照 <span class="t">論文 §5</span>。強度：中，事後詮釋，沒有可推翻的預測。</li>
+<li><b>學習結果和所有權無關。</b> 撐點：作者的觀察，無交叉表、無檢定 <span class="t">論文 §4.5、§5</span>。強度：最弱的一環，檢定力極低 <span class="t c">從表算的</span>。</li>
+<li><b>教學建議：不要禁用 AI，而是保留自我調節與「有成效的掙扎」。</b> 撐點：引用 Gandhi 與 Muldner、Buswell 等人 <span class="t">論文 §5</span>。強度：合理，但本研究的資料沒有直接測試這個建議 <span class="t g">推論</span>。</li>
+</ol>
+
+<h3>你的版本：把它變成可以檢驗的學習科學研究</h3>
+<p>這篇最大的價值是給了一套從學生語言長出來的理由分類，可以直接拿來做下一步：把「所有權感」和「實際使用方式」「實際學到什麼」接起來。這三件事在學習分析、AI 回饋與自主學習研究裡都是核心問題，而本篇三件事各只量到自述 <span class="t g">推論</span>。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>重寫題目，避免「生成的程式」這種預設主詞，改成中性問法，例如「這份作業的程式，你覺得有多少是你的？」加一個 0 到 100 的滑桿與開放說明。同時加入一份短的心理所有權量表（依 Pierce 等人的控制、熟悉、投入三路徑改寫）。</p></div>
+<div class="card"><b>第 2 週</b><p>收集學生和 AI 的對話紀錄，依提示類型編碼：要整段程式、要解釋、要除錯、自己貼程式請 AI 檢查。這是本篇缺的「使用方式」變項。</p></div>
+<div class="card"><b>第 3 週</b><p>作業後加一個小測：要學生說明自己程式的某一段、做一個小修改。用來檢驗 Comprehension 理由是不是真的對應到看不懂，也是 RQ2 需要的客觀學習指標。</p></div>
+<div class="card"><b>第 4 週</b><p>拿本篇的八個理由當初始代碼簿編新資料，先預先寫下假設（例如：要求解釋與除錯比例高的學生，所有權分數較高），再做立場 × 學習結果的交叉表與檢定，並事先算好需要多少認領者才有 80% 檢定力。</p></div>
+</div>
+<p>重算用的程式（只用表 1、表 2 和 §3.2 的數字，不需要原始資料）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># pip install numpy scipy
+import math
+import numpy as np
+from scipy.stats import fisher_exact
+
+def wilson(k, n, z=1.959964):
+    p = k / n; d = 1 + z*z/n
+    c = (p + z*z/(2*n)) / d
+    h = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / d
+    return round(c - h, 3), round(c + h, 3)
+
+# 表 1：立場（分母是有表態的 66 人）
+stance = {"none": 55, "partial": 4, "full": 7}
+for k, v in stance.items():
+    print(k, f"{v/66:.1%}", "CI", wilson(v, 66), "若用 68 當分母", f"{v/68:.1%}")
+print("部分或完全認領", f"{11/66:.1%}", wilson(11, 66))
+
+# 表 1：每人平均理由數
+grounds = {"none": ([39, 19, 10, 9, 1], 55),
+           "partial": ([2, 1, 4, 2, 1], 4),
+           "full": ([7, 4, 1], 7)}
+for k, (g, n) in grounds.items():
+    print(k, "理由總數", sum(g), "每人", round(sum(g)/n, 2))
+
+# 立場 κ=.79、63/68 一致：反推「碰運氣一致」p_e
+po = 63/68
+print("反推 p_e =", round((po - .79) / (1 - .79), 3))
+marg = np.array([55, 4, 7, 2]) / 68          # 假設兩人邊際都等於共識結果
+pe = (marg**2).sum()
+print("用共識邊際算 p_e =", round(pe, 3), "κ =", round((po - pe)/(1 - pe), 3))
+
+# 稀有代碼的 κ 悖論：Control 只有 1 人
+def kappa_binary(po, pa, pb):
+    pe = pa*pb + (1-pa)*(1-pb)
+    return (po - pe) / (1 - pe)
+print("一人標 1 次、一人沒標：原始一致", round(67/68, 3),
+      "κ =", round(kappa_binary(67/68, 1/68, 0), 2))
+
+# 表 2：學習結果（可複選，最多兩個）
+learn = {"Domain/Technical": 7, "AI Literacy/Tooling": 41,
+         "AI Limitations": 31, "AI Learning Cost": 15}
+print("學習代碼總數", sum(learn.values()))
+for k, v in learn.items():
+    print(k, f"{v/68:.1%}")
+
+# RQ2：11 位認領者 vs 55 位不認領者，Fisher 檢定抓得到差異的機率
+rng = np.random.default_rng(0)
+def power(p1, p2, n1=11, n2=55, reps=4000):
+    hit = 0
+    for _ in range(reps):
+        a = rng.binomial(n1, p1); b = rng.binomial(n2, p2)
+        if fisher_exact([[a, n1-a], [b, n2-b]])[1] &lt; .05:
+            hit += 1
+    return hit / reps
+print("學習代價 5% vs 30% 的檢定力", power(.05, .30))
+print("學習代價 10% vs 25% 的檢定力", power(.10, .25))</pre>
+<p class="small">我實際跑過這段程式：83.3%（72.6–90.4%）、16.7%（9.6–27.4%）、反推 p<sub>e</sub>=0.650、共識邊際 κ=0.778、稀有代碼 κ=0、學習代碼 94 個、檢定力約 0.23 與 0.04。檢定力是模擬值，換亂數種子會小幅變動 <span class="t c">從表算的</span>。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. 83% 不認領，這個數字可以推到一般 CS1 學生嗎？</summary><p>不太行。作業刻意設計成超出一般學生能力、必須靠 AI 完成 <span class="t">論文 §3.1</span>；只有一個班一個學期；題目用「生成的程式」當主詞。作者自己說結果可能反映作業難度多於一般傾向 <span class="t">論文 §6</span>。比較安全的說法是：「在必須大量依賴 AI 的作業情境下，大多數學生不認領」<span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. 立場 κ=.79 但原始一致 93%，為什麼 κ 沒有更高？</summary><p>因為 81% 的人都在「不認領」這一類，兩人亂猜也很容易一致，p<sub>e</sub> 約 0.65 到 0.67 <span class="t c">從表算的</span>。κ 扣掉這部分後就只剩 .79。這也是為什麼報告 κ 時要一起報原始一致率與類別分布 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 為什麼作者在開放編碼階段不算 κ？這樣做合理嗎？</summary><p>作者的理由是紮根理論的開放編碼很少需要一致度統計，但最後的結果以次數呈現，次數就需要證據證明第二位編碼者會用同樣方式套用類別，所以代碼簿固定後才算 <span class="t">論文 §3.2</span>。這是合理而且寫得很清楚的做法；可以追問的是開放編碼只有一人做，類別本身是否會因人而異 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 「學習結果和所有權無關」這個結論有多強？</summary><p>很弱。論文沒有交叉表也沒有檢定 <span class="t">論文 §4.5、§5</span>。認領者只有 11 人，我模擬發現即使兩組學習代價比例是 5% 對 30%，檢定力也只有約 23% <span class="t c">從表算的</span>。應該說「沒有找到關係的證據」，而不是「沒有關係」。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. Wegner 的三個條件分別對應哪些理由？哪一個最能解釋不認領？</summary><p>Priority 對應 Guiding（增強）與 Effort/Struggle（減弱）；Consistency 對應 Intervention（增強）與 Comprehension、Style/Signature（減弱）；Exclusivity 對應 Production（減弱）。作者認為 Exclusivity 被 AI 破壞是最主要、最強的減弱原因，因為 Production 是最常見的理由 <span class="t">論文 §5</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 「看不懂所以不認領」的學生，代表學習失敗嗎？</summary><p>作者的解讀相反：這些學生知道自己無法除錯或解釋程式，顯示出後設認知覺察，和一般認為新手用 AI 會產生「能力錯覺」的說法不同 <span class="t">論文 §5</span>。不過這只是自述，沒有測驗驗證他們真的看不懂，也可能有人是謙虛或迎合老師 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 部分認領只有 4 人，可能的原因有哪些？</summary><p>作者列了三個：保守的編碼門檻只編明說的立場、所有權在這情境下本來就接近二元、題目要求學生表態並解釋，可能把人推向兩端 <span class="t">論文 §6</span>。我會再加一個：題目是是非問句（“Do you feel...”），本來就鼓勵二選一的回答 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果你要設計 AI 輔助的程式作業，這篇給你什麼具體建議？</summary><p>作者的建議是不避開 AI，而是安排使用方式，讓自我調節與有成效的掙扎保留在課程其他部分，或放在 AI 產生程式之前 <span class="t">論文 §5</span>。具體做法可以是：先要學生自己寫規劃與虛擬碼再使用 AI、要求說明 AI 程式的關鍵段落、把除錯紀錄納入評量。這些都是推論出的設計，本研究沒有測過效果 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇問的是：大一新生用生成式 AI 完成程式作業後，會不會覺得程式是自己的？作者在一門 CS1 課最後兩週，出了一個刻意偏難、必須靠 AI 才寫得完的海戰棋作業，然後請學生回答「生成的程式算不算你的程式」。66 位表態的學生裡，55 位說不算，最常見的理由是「我一行都沒寫」和「我看不懂」；認領的 11 位全部說「方向是我定的」。學生覺得自己學到的，主要是怎麼下提示、知道 AI 會出錯，只有 7 人提到學到程式概念。我的看法是：分類很實用，可以拿來設計後續研究；但只有一個班、題目措辭本身偏向「不是你的」，而作者說學習和所有權無關，其實沒有檢定，11 個認領者也不夠看出差異。下一步應該把對話紀錄和小測驗接上去。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 arXiv 非專屬授權（arXiv.org perpetual non-exclusive license），這個授權只允許 arXiv 散布，不允許第三方轉載或全文翻譯。因此本頁不做逐段中英對照，改成逐節中文導讀：每節用自己的話講清楚，只引一兩句短引文並附中譯。需要原文請讀「來源」裡的 HTML 或 PDF。本篇沒有圖，兩張表已在第二輪重畫。</p>
+
+<h3>摘要</h3>
+<p>生成式 AI 正在挑戰軟體開發裡「所有權」的概念，而所有權感是專題式學習、學生投入與學術責任的基礎。寫作領域已有不少研究，但計算機教育還很少。作者在一門入門程式課結束時，分析學生使用 AI 後的所有權感，分類認領與不認領的立場、背後理由，以及相關的學習過程 <span class="t">論文摘要</span>。</p>
+<div class="o"><div class="en">“Our main finding is that disclaims of ownership are prevalent.”</div><div class="zh">我們的主要發現是：不認領所有權的情況很普遍。</div><div class="small">論文摘要</div></div>
+
+<h3>§1 緒論</h3>
+<p>作者用「所有權」而不用「作者身分」，因為在使用 AI 的情境下，貢獻不只是寫程式，還包括引導、下提示、修改提示、排錯與除錯。業界開發者花在審核 AI 程式的時間已經多於自己寫；但對學生來說，自己寫、自己解題是養成的一部分。所有權重要的原因有三：責任需要落在人身上、業界研究顯示它關係到長期生產力、學習者有所有權感時動機、投入與成就較高。兩個研究問題：RQ1 學生如何看待 AI 程式的所有權、如何說明理由；RQ2 學生使用 AI 時經歷了什麼學習 <span class="t">論文 §1</span>。</p>
+<div class="o"><div class="en">“Blaming GenAI when things go wrong is pointless and counterproductive”</div><div class="zh">出錯時怪罪生成式 AI 既沒有意義，也只會適得其反。</div><div class="small">論文 §1</div></div>
+
+<h3>§2 相關研究</h3>
+<p>先回顧作者身分的哲學脈絡（Locke 的勞動理論到 Foucault 的批判），再介紹三個框架。Wegner 認為「是我做的」是心理詮釋，需要 Priority、Consistency、Exclusivity 三個條件；作者把它轉譯到 AI：下提示滿足 Priority，結果符合意圖滿足 Consistency，而 AI 本身就是另一個原因，最直接威脅 Exclusivity。Pierce 等人的心理所有權理論有控制、熟悉、自我投入三條路徑。Polimetla 等人的創作所有權框架有 Person、Process、System 三個維度，高所有權者各維度一致地高，低所有權者則分散。接著整理寫作領域的發現：作者身分在人與 AI 之間分配，被動使用會降低所有權與自我效能，Draxler 等人的「AI 代筆效應」，Lunn 等人發現 64.1% 學生覺得自己沒有真正在做事。最後指出 Seo 等人雖然量化研究過進階學生的心理所有權，但沒有深究學生怎麼說明理由，這是本篇要補的缺口 <span class="t">論文 §2</span>。</p>
+<div class="o"><div class="en">“Our codes came from the data, not from these frameworks”</div><div class="zh">我們的代碼來自資料，而不是來自這些框架。</div><div class="small">論文 §2</div></div>
+
+<h3>§3.1 背景</h3>
+<p>2025 年秋季，一所中西部 R1 大學的 CS1 課加入 AI 相關內容。課程允許使用過濾式 AI 代理。最後兩週的實驗課用 AI 除錯和產生單元測試；大作業是連到遠端伺服器玩海戰棋的用戶端，涉及課堂沒教的 HTTP、REST API 與 JSON，刻意略超出學生能力，而且能直接看到程式能不能動。作業後學生回答幾題反思，本研究用其中兩題。去識別化並經 IRB 核准，n=68，每題平均 63 字 <span class="t">論文 §3.1</span>。</p>
+<div class="o"><div class="en">“It provided a visceral, interactive program that allowed students to visually test whether or not the program worked.”</div><div class="zh">它提供一個直觀、可互動的程式，讓學生能直接用眼睛確認程式有沒有正常運作。</div><div class="small">論文 §3.1</div></div>
+
+<h3>§3.2 內容分析與信度</h3>
+<p>採質性內容分析，用紮根理論的技巧建立類別。四個階段：一位作者開放編碼五題反思（120 多個代碼、700 多段引文）；兩位作者整併成固定代碼簿（立場、理由、學習）；兩人各自獨立套用到 68 人並計算 κ；最後討論分歧、形成共識，第 4 節的次數都來自共識。作者解釋為何只在最後算 κ，並報告立場 κ=.79、理由 κ 平均 .63、學習 κ 平均 .44，主要分歧在 Effort/Struggle 的門檻和兩個 AI 學習代碼的邊界 <span class="t">論文 §3.2</span>。</p>
+<div class="o"><div class="en">“findings that rest on frequency counts need evidence that a second coder applies the categories in the same way”</div><div class="zh">建立在次數上的發現，需要證據顯示第二位編碼者會以同樣方式套用這些類別。</div><div class="small">論文 §3.2</div></div>
+
+<h3>§4.1 所有權立場</h3>
+<p>66 人表態，另 2 人沒有表態但提供了學習資料。不認領 55 人（83%），語氣從斬釘截鐵的「完全不是我的」到「感覺不太像我的」都有；部分認領 4 人（6%），明確站在中間；完全認領 7 人（11%），有的毫不保留，多數也帶保留語氣 <span class="t">論文 §4.1</span>。</p>
+<div class="o"><div class="en">“I feel that the final code was partly mine and partly generated by the LLM”</div><div class="zh">我覺得最後的程式一部分是我的，一部分是大型語言模型生成的。</div><div class="small">論文 §4.1，S54</div></div>
+
+<h3>§4.2 不認領的理由</h3>
+<p>五種理由：Production（39 人）程式是 AI 產出的，自己的角色像「創意總監」或「安裝別人軟體的使用者」；Comprehension（19 人）看不懂，有人認為不懂卻認領是不道德的，也有人說無法除錯或擴充；Effort/Struggle（10 人）不費力就沒有所有權；Style/Signature（9 人）變數命名、排版、結構都不像自己；Control（1 人）覺得控制不了，作者說明這是保守門檻的結果 <span class="t">論文 §4.2</span>。</p>
+<div class="o"><div class="en">“I played more of a creative director.”</div><div class="zh">我比較像是在當創意總監。</div><div class="small">論文 §4.2.1，S29</div></div>
+
+<h3>§4.3 認領的理由</h3>
+<p>Guiding/Direction/Ideation：每位認領者都說自己引導與指揮了 AI，設計與邏輯決策是自己做的、提示是自己想的。Intervention：AI 產出後需要人介入除錯，有學生指出要有一定能力才看得出哪裡需要修。Comprehension+：一位學生相信自己本來就寫得出類似的程式 <span class="t">論文 §4.3</span>。</p>
+<div class="o"><div class="en">“Ownership follows interaction and intent.”</div><div class="zh">所有權跟著互動與意圖走。</div><div class="small">論文 §4.3.1，S15</div></div>
+
+<h3>§4.4 部分認領的理由</h3>
+<p>部分認領者同時用不認領的理由（最常是 Production）與認領的理由（最常是 Guiding），覺得成果是「在協助下親手做出來的」<span class="t">論文 §4.4</span>。</p>
+
+<h3>§4.5 學習</h3>
+<p>作者說學習結果和所有權立場正交、看不出模式。四個主題：領域與技術知識（7）把 AI 當家教；AI 素養與工具（41）最常見，主要是學會下更好的提示；AI 的侷限（31）幻覺、有錯的程式、不完整的解答，常伴隨「AI 還取代不了人」；學習代價（15）覺得用 AI 錯過了學習機會，有人說可以靠更刻意的使用來緩解，也有人說失去了樂趣 <span class="t">論文 §4.5</span>。</p>
+<div class="o"><div class="en">“It is just not fun to use, feels like it takes the soul out of the work.”</div><div class="zh">用起來就是不好玩，感覺把作品的靈魂抽走了。</div><div class="small">論文 §4.5.4，S52</div></div>
+
+<h3>§5 討論</h3>
+<p>作者用 Wegner 與 Polimetla 解讀 RQ1：認領者強調事前構想與指揮（Priority），寫作研究也有類似發現；投入少的學生所有權低（Effort/Struggle，對應 Polimetla 的 Occupancy 與 Effort）；除錯讓意圖與結果重新一致（Consistency）；看不懂和風格不合則破壞 Consistency，並連到「智識債」與「認知拐杖」的討論；AI 作為另一個明顯原因破壞 Exclusivity，是最強的減弱因素。結論是所有權是光譜，越主動協作越強。RQ2：學習和立場沒有系統性關係，學生學到的主要是操作 AI 的後設技能。不認領者中許多人知道自己無法解釋程式，顯示後設認知覺察。給教師的建議是安排使用方式，保留自我調節與有成效的掙扎 <span class="t">論文 §5</span>。</p>
+<div class="o"><div class="en">“The implication for instructors is not to avoid GenAI but to structure its use”</div><div class="zh">對教師的意涵不是避開生成式 AI，而是安排它的使用方式。</div><div class="small">論文 §5</div></div>
+
+<h3>§6 限制</h3>
+<p>單一班級、單一時間點，可能無法推廣；學生可能回答老師想聽的話，尤其在「無限制使用 AI 可能被視為作弊」的氛圍下；不認領比例高於其他研究，可能是作業難度造成的；部分認領幾乎是空的，可能來自保守編碼或題目措辭；結果可能專屬於這組作業 <span class="t">論文 §6</span>。</p>
+<div class="o"><div class="en">“Our results may reflect the difficulty of the task as much as general student dispositions.”</div><div class="zh">我們的結果反映的，可能是作業的難度，程度不亞於學生的一般傾向。</div><div class="small">論文 §6</div></div>
+
+<h3>§7 結論與未來工作</h3>
+<p>多數入門學生不認為 AI 程式是自己的，但也有一群學生認為是；兩群用不同的理由，而兩群都透過接觸而發展出 AI 素養與「AI 是工具」的理解 <span class="t">論文 §7</span>。標題雖有「未來工作」，正文沒有列出具體的後續研究 <span class="t">論文 §7</span>。</p>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Bourke, C., &amp; Olmanson, J. (2026). <i>From “not my code” to “this code is mine”: CS1 Student Ownership Dispositions Using Generative AI</i>. arXiv:2612.25229v1 [cs.CY]. 預印本。授權：arXiv.org perpetual non-exclusive license。</p>
+<p><a href="https://arxiv.org/abs/2612.25229">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.25229v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.25229v1">PDF</a></p>
+<p class="small">本頁依 arXiv HTML 版 v1 全文精讀，引文取自該版本。因授權限制，沒有轉載原文，表格為依論文數字重畫。重算、推論與重做計畫為精讀者所作，不代表原作者觀點。</p>
+</div></section>

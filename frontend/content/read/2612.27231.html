@@ -1,0 +1,479 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆圖表</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">技術 · 精讀 · 收錄 2026-12-18</div>
+<h1>讓 VAE 的潛在表示「加了噪還認得出語意」：NoLA 在 13 個外部影像 VAE 前重建與生成同時第一，但消融增幅八成來自兩步，且每個設定都只跑一次</h1>
+<p class="small">Shilong Zhang（香港大學、Meta Superintelligence Labs）、Shoufa Chen（Meta AI）、Yatai Ji（香港大學、Meta AI）、Hui Ding（Meta Superintelligence Labs，計畫負責人）、Wei Peng、Fanny Yang、Lu Guo、Mindi Yuan、Wei Liu（以上 Meta AI）、Ping Luo（香港大學）· arXiv:2612.27231v1 [cs.CV，交叉列於 cs.AI、cs.MM] · 2026-12-16 提交 · 正文 20 頁、19 張圖、15 張表 · 未標發表場合</p>
+<p>VAE 是潛在擴散模型的「壓縮器」：通道給得越多，重建越清楚，但擴散模型越難在上面學會生成，這就是重建與可擴散性（diffusability）的取捨。作者主張問題出在語意只在「乾淨」的潛在表示上對齊，而生成時擴散模型面對的是加了噪的潛在表示。他們讓一個暫時的去噪器從加噪的潛在表示預測凍結老師模型（SigLIP2 等）的特徵，並補上四個修正：SNR 正規化、均勻取樣噪聲強度、給去噪器看圖說文字、用「截斷加固定噪聲」取代 KL。結果在 13 個外部影像 VAE 面前同時拿到最高 PSNR（32.83 dB）與最高生成分數 QIB（26.37），影片與語音也領先 <span class="t">論文 §1、§4</span>。</p>
+<p><b>但要打折：</b>消融表從「只重建」到最終版共漲 6.13 QIB，其中 4.79 來自兩步（加噪對齊、均勻取樣 t），最後三步（σ 改 0.15、128 改 160 通道、換 SigLIP2）合計只多 0.03 <span class="t c">從表算的</span>。每個設定都只訓練一次，沒有多種子的變異範圍；rFID、rFVD 也不是最好。「老師懂什麼、生成就改善什麼」這條原則很吸引人，但每個例子都只有一組對照 <span class="t g">推論</span>。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="img" aria-pressed="true">影像（表 3）</button>
+<button type="button" data-v="vid" aria-pressed="false">影片（表 6）</button>
+<button type="button" data-v="abl" aria-pressed="false">消融（表 9）</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">QIB：NoLA vs 最強外部 FLUX.2</div><div class="big" id="m1">26.37 vs 25.27</div></div>
+<div><div class="small" id="m2l">文字渲染 Words：NoLA vs 次佳 VTP-L</div><div class="big" id="m2">65.8% vs 59.7%</div></div>
+<div><div class="small" id="m3l">ImageNet 重建 PSNR：NoLA vs FLUX.2</div><div class="big" id="m3">32.83 vs 32.61</div></div>
+</div>
+<p class="small" id="mnote">三組數字都來自論文表 3。NoLA 用 160 通道，FLUX.2 用 128 通道；rFID 最好的是 FLUX.2（0.158），NoLA 是 0.233。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>最乾淨的對照在表 15：通道數都是 32、重建 PSNR 幾乎一樣（26.45 對 26.26、26.43），NoLA 的 QIB 是 25.08，比 VA-VAE 高 1.97、比端到端的 REPA-E 高 2.18 <span class="t c">從表算的</span>。也就是在「重建一樣好」的前提下，生成確實比較好學 <span class="t">論文 §5、表 15</span>。表 6 的兩個綜合分數我逐列重算，十個 VAE 全部對得上（差距都在四捨五入範圍內）<span class="t c">從表算的</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>表 9 的九步裡，兩大步（加噪對齊 +2.54、均勻取樣 t +2.25）占總增幅 6.13 的 78% <span class="t c">從表算的</span>。σ 從 0.1 改 0.15 反而讓 QIB 掉 0.34，160 通道版的 QIB（26.31）仍略低於 128 通道版（26.34）<span class="t">論文 表 9</span>。最終設定的選擇靠的是 PSNR、GenEval、EditReward 等其他指標，而這些差距大多在 1 分以內、且只跑一次 <span class="t g">推論</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>「老師懂什麼、生成就改善什麼」<span class="t">論文 §3.3</span>。文字、動作、臉、手四個例子都各只有一組對照。反例也在表裡：C-RADIOv4 的文字渲染（72.8%）比主設定 SigLIP2（65.8%）更好，正文沒說為什麼仍選 SigLIP2 <span class="t">論文 表 14</span>。動作那條的 Spearman ρ=0.83 只有 10 個 VAE，我無法重算 <span class="t q">還不確定</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和主要的圖，看數字撐不撐得起主張；第三輪假裝自己要重做，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §3.2</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的數字重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">HTML 版沒有頁碼，出處用章節與表號標示。論文採 arXiv 非專屬授權，本頁不放原圖，關鍵數字用表格和長條重畫。補充材料（表 S4、S6、S14 等）不在 HTML 正文內，本頁沒有讀到，凡是只出現在補充材料的細節都標「還不確定」。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、各節標題、§6 結論、圖 1</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">方法論文加大規模實證比較：提出一種 VAE 訓練法（NoLA），在影像、影片、語音三個模態和 13 個外部影像 VAE、9 個外部影片 VAE 比較 <span class="t">論文 §4</span>。</td></tr>
+<tr><td data-l="5C">背景 Context</td><td data-l="答案">接在 VA-VAE、REPA-E 這類「用預訓練視覺特徵替 VAE 加語意」的研究之後，也和 l-DeTok、RecTok、Send-VAE 等「訓練時就加噪」的分詞器是同一條線 <span class="t">論文 §2</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">核心假設是「對生成有用的表示，必須在加噪後仍然容易算出語意」<span class="t">論文 §1</span>。這和擴散模型實際的工作方式一致，論點合理；但「語意對齊」到底在幫什麼，作者也承認有一部分是把資訊重新分配到不同噪聲強度 <span class="t">論文 §5</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 加噪語意學習與四個修正；(2) 生成器端的發現：線性輸出頭會壓制寬潛在表示，要換寬的 DDT 頭；(3) 選老師的原則；(4) 跨影像、影片、語音的比較 <span class="t">論文 §1、§3</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">很清楚，每個修正都有一張示意圖和一張消融表。缺點是很多細節推到補充材料，且幾個數字前後兜不攏（見「對不上的地方」）。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>訓練或挑選潛在擴散模型 VAE 的人；在意生成圖片裡的文字、手、臉、影片動作品質的人；想知道「通道開多寬」該怎麼決定的人。教育科技研究者若要用生成模型產生含文字的教材圖或示範影片，表 3 的文字渲染與表 5 的手部結果可以當選模型的參考 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>只用現成生成服務、不碰模型訓練的人。比較用的生成器都是作者自己用 0.66B 參數的小模型重新訓練 <span class="t">論文 §3.1</span>，數字不能直接搬到商用模型上 <span class="t g">推論</span>。</p></div>
+</div>
+<h3>10 個術語</h3>
+<dl class="gloss">
+<dt>VAE 潛在表示（latent）</dt><dd>把圖片壓成一個小很多的張量。本篇影像 VAE 空間縮小 16 倍，通道數 C 是 2×2 打包後算的，所以 f8c40p2 等於 160 通道 <span class="t">論文 §3.2</span>。</dd>
+<dt>可擴散性（diffusability）</dt><dd>擴散模型在這種潛在表示上學會生成有多容易。重建越細、通道越多，通常越難學。</dd>
+<dt>加噪語意學習</dt><dd>把乾淨潛在 z0 和高斯噪聲混成 z_t=(1−t)z0+tε，讓一個暫時的去噪器從 z_t 預測凍結老師的特徵，用餘弦相似度當損失。訓練完只留下 VAE <span class="t">論文 §3.2</span>。</dd>
+<dt>SNR 正規化</dt><dd>先把每個通道依批次平均與標準差標準化，再加噪。否則 VAE 可以把潛在表示放大，讓噪聲相對變弱，損失「看起來」下降 <span class="t">論文 §3.2、式 1</span>。</dd>
+<dt>等容量限制（equal capacity）</dt><dd>取代 KL：把平均值截在 ±1 之間，再加固定強度 σ 的噪聲給解碼器看。每個通道能帶的資訊量因此相同，不會有通道被閒置 <span class="t">論文 §3.2、式 2</span>。</dd>
+<dt>QIB（Qwen-Image-Bench）</dt><dd>本篇主要的文字生成圖片分數，1,000 條提示、5 個面向、23 類 <span class="t">論文 §4.1</span>。</dd>
+<dt>RR、ER</dt><dd>RationalRewards 與 EditReward，兩個評圖片編輯品質的獎勵模型分數。</dd>
+<dt>MARIO-Eval Words／Exact</dt><dd>生成圖片中的文字渲染：Words 是標題單字寫對的比例，Exact 是整句完全寫對的比例。</dd>
+<dt>寬 DDT 頭</dt><dd>生成器最後一層不用單純的線性投影，而是加一個較寬的解碼頭。作者發現線性頭會讓寬潛在表示的好處出不來 <span class="t">論文 §3.1</span>。</dd>
+<dt>v 預測、x 預測</dt><dd>擴散模型要預測的目標：v 是速度（噪聲與資料的組合），x 是乾淨資料本身。本篇在寬 DDT 頭下 v 預測較好 <span class="t">論文 表 1</span>。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆圖表：每張表到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 2 小時</span><span><b>只讀</b> §3 方法、§4 結果、§5 消融、15 張表</span><span><b>做法</b> 每張表重算一次，寫下它證明與沒證明的事</span></div>
+
+<h3>表 1：線性輸出頭讓「重建更好」變不成「生成更好」</h3>
+<table><thead><tr><th></th><th class="num">32 通道</th><th class="num">64</th><th class="num">128</th><th class="num">160</th><th class="num">RAE 768 維</th><th class="num">像素</th></tr></thead><tbody>
+<tr><th>重建 PSNR</th><td class="num">27.04</td><td class="num">29.58</td><td class="num">32.76</td><td class="num">33.96</td><td class="num">18.86</td><td class="num">∞</td></tr>
+<tr><th>線性頭 v</th><td class="num">24.00</td><td class="num">24.22</td><td class="num">24.22</td><td class="num">24.56</td><td class="num">14.04</td><td class="num">8.05</td></tr>
+<tr><th>線性頭 x</th><td class="num">22.88</td><td class="num">24.27</td><td class="num">23.88</td><td class="num">23.67</td><td class="num">18.43</td><td class="num">15.13</td></tr>
+<tr><th>寬 DDT 頭 v</th><td class="num">24.25</td><td class="num">25.45</td><td class="num hl">26.34</td><td class="num">25.99</td><td class="num">19.98</td><td class="num">18.17</td></tr>
+<tr><th>寬 DDT 頭 x</th><td class="num">23.55</td><td class="num">25.34</td><td class="num">25.65</td><td class="num">25.62</td><td class="num">20.35</td><td class="num">16.94</td></tr>
+</tbody></table>
+<p class="small">數值為 QIB，VAE 都用 σ=0.1 的 NoLA 設定。論文 §3.1 表 1。</p>
+<div class="eq"><code>重建進步 = 33.96 − 27.04 = 6.92 dB<br>線性頭 v 的 QIB 全距 = 24.56 − 24.00 = 0.56<br>寬頭比線性頭多：32 通道 +0.25，64 通道 +1.23，128 通道 +2.12，160 通道 +1.43</code>
+<p class="small">論文寫「7 dB」與「1.2 到 2.1」<span class="t">論文 §3.1</span>，我重算一致 <span class="t c">從表算的</span>。</p></div>
+<p><b>證明了：</b>評比 VAE 時，生成器的輸出頭本身就會改變排名。用線性頭比較，寬潛在表示看起來沒有好處 <span class="t">論文 §3.1</span>。這是全篇最值得帶走的方法論提醒 <span class="t g">推論</span>。<b>沒證明：</b>這是在 0.66B 的小生成器上測的；更大的生成器是否也有同樣的瓶頸，正文沒有測 <span class="t q">還不確定</span>。另外，噪聲平移用 √(C/16)，128 通道時 2.83 比 1.41 與 4 分別好 0.8 與 1.1 QIB <span class="t">論文 §3.1</span>。</p>
+
+<h3>表 2：換寬頭後，影片也受益，但不是每個指標</h3>
+<table><thead><tr><th>指標</th><th class="num">NoLA 48 通道</th><th class="num">Wan2.2 48 通道</th><th class="num">NoLA 160 通道</th></tr></thead><tbody>
+<tr><th>VBench</th><td class="num">77.65（+0.49）</td><td class="num">73.46（+0.51）</td><td class="num hl">76.96（+3.47）</td></tr>
+<tr><th>VideoAlign</th><td class="num">−1.898（+0.044）</td><td class="num">−2.925（+0.169）</td><td class="num hl">−2.046（+0.575）</td></tr>
+<tr><th>VBench-2.0</th><td class="num">46.50（−0.23）</td><td class="num">43.19（+0.63）</td><td class="num">47.30（−0.50）</td></tr>
+<tr><th>VideoPhy-2</th><td class="num">11.68（−1.30）</td><td class="num">7.22（+0.06）</td><td class="num hl">12.01（+4.68）</td></tr>
+</tbody></table>
+<p class="small">Wan2.1-T2V-1.3B，60k 步 EMA；括號是從線性頭換成寬頭的變化。160 通道版的 VAE 經過 81 幀微調。論文 §3.1 表 2。</p>
+<p><b>證明了：</b>160 通道版從寬頭得到的好處最大（VBench +3.47、VideoPhy-2 +4.68），和表 1「越寬越需要寬頭」一致 <span class="t">論文 §3.1</span>。<b>沒證明：</b>VBench-2.0 在兩個 NoLA 版本都變差，48 通道 NoLA 的 VideoPhy-2 也掉 1.30；只跑 60k 步、一次訓練，這些負號是不是雜訊無法判斷 <span class="t q">還不確定</span>。</p>
+
+<h3>表 3：13 個外部影像 VAE 的總比較</h3>
+<p>先看生成分數 QIB（長條從 18 起算，以拉開差距；橘色為 NoLA，藍色為最強外部 FLUX.2）：</p>
+<div class="bars">
+<div class="bar"><span>SD-VAE</span><div class="tr"><div class="f" style="width:20.8%"></div></div><span class="v">19.87</span></div>
+<div class="bar"><span>RAE</span><div class="tr"><div class="f" style="width:22.0%"></div></div><span class="v">19.98</span></div>
+<div class="bar"><span>VTP-L</span><div class="tr"><div class="f" style="width:31.7%"></div></div><span class="v">20.85</span></div>
+<div class="bar"><span>Qwen-Image</span><div class="tr"><div class="f" style="width:38.4%"></div></div><span class="v">21.46</span></div>
+<div class="bar"><span>FLUX.1</span><div class="tr"><div class="f" style="width:45.7%"></div></div><span class="v">22.11</span></div>
+<div class="bar"><span>RecTok</span><div class="tr"><div class="f" style="width:49.4%"></div></div><span class="v">22.45</span></div>
+<div class="bar"><span>SD3.5</span><div class="tr"><div class="f" style="width:51.6%"></div></div><span class="v">22.64</span></div>
+<div class="bar"><span>e2e VA-VAE</span><div class="tr"><div class="f" style="width:54.4%"></div></div><span class="v">22.90</span></div>
+<div class="bar"><span>VA-VAE</span><div class="tr"><div class="f" style="width:56.8%"></div></div><span class="v">23.11</span></div>
+<div class="bar"><span>GAE</span><div class="tr"><div class="f" style="width:61.1%"></div></div><span class="v">23.50</span></div>
+<div class="bar"><span>MiniMax-H3</span><div class="tr"><div class="f" style="width:68.0%"></div></div><span class="v">24.12</span></div>
+<div class="bar"><span>MAGE-VAE</span><div class="tr"><div class="f" style="width:70.2%"></div></div><span class="v">24.32</span></div>
+<div class="bar bl"><span>FLUX.2</span><div class="tr"><div class="f" style="width:80.8%"></div></div><span class="v">25.27</span></div>
+<div class="bar me"><span>NoLA</span><div class="tr"><div class="f" style="width:93.0%"></div></div><span class="v">26.37</span></div>
+</div>
+<p>再看文字渲染 Words（MARIO-Eval 標題單字寫對比例；藍色為次佳 VTP-L）：</p>
+<div class="bars">
+<div class="bar"><span>RAE</span><div class="tr"><div class="f" style="width:1.0%"></div></div><span class="v">1.0%</span></div>
+<div class="bar"><span>VA-VAE</span><div class="tr"><div class="f" style="width:10.4%"></div></div><span class="v">10.4%</span></div>
+<div class="bar"><span>GAE</span><div class="tr"><div class="f" style="width:15.1%"></div></div><span class="v">15.1%</span></div>
+<div class="bar"><span>FLUX.1</span><div class="tr"><div class="f" style="width:26.7%"></div></div><span class="v">26.7%</span></div>
+<div class="bar"><span>MiniMax-H3</span><div class="tr"><div class="f" style="width:29.9%"></div></div><span class="v">29.9%</span></div>
+<div class="bar"><span>RecTok</span><div class="tr"><div class="f" style="width:32.3%"></div></div><span class="v">32.3%</span></div>
+<div class="bar"><span>FLUX.2</span><div class="tr"><div class="f" style="width:33.2%"></div></div><span class="v">33.2%</span></div>
+<div class="bar"><span>Qwen-Image</span><div class="tr"><div class="f" style="width:33.6%"></div></div><span class="v">33.6%</span></div>
+<div class="bar"><span>SD3.5</span><div class="tr"><div class="f" style="width:34.6%"></div></div><span class="v">34.6%</span></div>
+<div class="bar"><span>MAGE-VAE</span><div class="tr"><div class="f" style="width:35.5%"></div></div><span class="v">35.5%</span></div>
+<div class="bar"><span>e2e VA-VAE</span><div class="tr"><div class="f" style="width:40.7%"></div></div><span class="v">40.7%</span></div>
+<div class="bar"><span>SD-VAE</span><div class="tr"><div class="f" style="width:45.0%"></div></div><span class="v">45.0%</span></div>
+<div class="bar bl"><span>VTP-L</span><div class="tr"><div class="f" style="width:59.7%"></div></div><span class="v">59.7%</span></div>
+<div class="bar me"><span>NoLA</span><div class="tr"><div class="f" style="width:65.8%"></div></div><span class="v">65.8%</span></div>
+</div>
+<table><thead><tr><th>VAE</th><th class="num">通道</th><th class="num">rFID</th><th class="num">PSNR</th><th class="num">QIB</th><th class="num">GenEval</th><th class="num">ER</th><th class="num">TextEdit</th></tr></thead><tbody>
+<tr><th>FLUX.2 †</th><td class="num">128</td><td class="num hl2">0.158</td><td class="num">32.61</td><td class="num">25.27</td><td class="num">83.9</td><td class="num">52.9</td><td class="num">44.3</td></tr>
+<tr><th>MAGE-VAE</th><td class="num">128</td><td class="num">0.586</td><td class="num">31.73</td><td class="num">24.32</td><td class="num">83.4</td><td class="num">50.2</td><td class="num">44.0</td></tr>
+<tr><th>VTP-L</th><td class="num">64</td><td class="num">0.353</td><td class="num">25.82</td><td class="num">20.85</td><td class="num">74.0</td><td class="num">54.4</td><td class="num">45.0</td></tr>
+<tr><th>SD-VAE</th><td class="num">16</td><td class="num">0.746</td><td class="num">25.69</td><td class="num">19.87</td><td class="num">79.7</td><td class="num">24.0</td><td class="num">52.5</td></tr>
+<tr><th>NoLA</th><td class="num">160</td><td class="num">0.233</td><td class="num hl">32.83</td><td class="num hl">26.37</td><td class="num hl">84.4</td><td class="num hl">58.4</td><td class="num hl">58.3</td></tr>
+</tbody></table>
+<p class="small">節錄自論文 §4.1 表 3（全表 14 列）。† 表示訓練配方未公開。指標為 400k 到 480k 檢查點的平均。</p>
+<div class="eq"><code>QIB 領先 = 26.37 − 25.27 = 1.10<br>Words 領先 = 65.8 − 59.7 = 6.1 個百分點</code>
+<p class="small">和論文 §4.1 寫的 1.10 一致 <span class="t c">從表算的</span>。</p></div>
+<p><b>證明了：</b>所有 VAE 都配同一個生成器、同樣步數訓練，比較是公平的 <span class="t">論文 §4.1</span>。NoLA 在 PSNR、SSIM、QIB、GenEval、RR、ER、文字渲染、TextEdit 都是第一，LPIPS 和 FLUX.2 並列 <span class="t">論文 表 3</span>。<b>沒證明：</b>rFID 不是最好（FLUX.2 0.158、SD3.5 0.207 都比 0.233 低）。NoLA 用 160 通道，比其他 VAE 都寬；PSNR 的領先有多少來自通道數、多少來自方法，這張表分不開 <span class="t g">推論</span>，要看表 15 的 32 通道對照。</p>
+
+<h3>表 4：臉部身分目標讓身分保持度明顯上升</h3>
+<table><thead><tr><th></th><th class="num">CelebA CF</th><th class="num">AF</th><th class="num">FN</th><th class="num">MultiID CF</th><th class="num">AF</th><th class="num">FN</th></tr></thead><tbody>
+<tr><th>基準</th><td class="num">43.9</td><td class="num">43.4</td><td class="num">65.6</td><td class="num">32.8</td><td class="num">33.0</td><td class="num">59.6</td></tr>
+<tr><th>加臉部資料</th><td class="num">44.2</td><td class="num">43.9</td><td class="num">66.6</td><td class="num">32.6</td><td class="num">32.7</td><td class="num">57.8</td></tr>
+<tr><th>再加臉部身分目標</th><td class="num hl">54.0</td><td class="num hl">54.0</td><td class="num hl">71.1</td><td class="num hl">37.8</td><td class="num hl">38.3</td><td class="num hl">60.3</td></tr>
+</tbody></table>
+<p class="small">餘弦相似度 ×100。CF＝CurricularFace，AF＝ArcFace-R100，FN＝FaceNet。CelebA 測試 155 例、MultiID-Bench 152 例。論文 §4.2 表 4。</p>
+<div class="eq"><code>CelebA CF：54.0 − 44.2 = 9.8；AF：54.0 − 43.9 = 10.1<br>MultiID CF：37.8 − 32.6 = 5.2（正文寫 5.3）；AF：38.3 − 32.7 = 5.6</code></div>
+<p><b>證明了：</b>只加臉部資料幾乎沒用（MultiID 甚至略降），把 AdaFace 特徵當語意目標才帶來大幅提升，而且三種不同的人臉辨識器都同方向 <span class="t c">從表算的</span>。<b>沒證明：</b>評估樣本只有 155 與 152 例，沒有信賴區間；FaceNet 在 MultiID 只多 2.5 <span class="t c">從表算的</span>。</p>
+
+<h3>表 5：手部目標讓「手數對、手勢對」都上升，但集中在兩類提示</h3>
+<p>整體（330k 步）：手數正確 28.7 → 44.4（+15.7），手勢檢查通過 32.7 → 47.2（+14.5），找到手時手勢正確 47.7 → 60.3（+12.6）<span class="t c">從表算的</span>。分類別（320k 步）：</p>
+<div class="bars">
+<div class="bar"><span>特寫 基準</span><div class="tr"><div class="f" style="width:22.8%"></div></div><span class="v">22.8</span></div>
+<div class="bar me"><span>特寫 加手目標</span><div class="tr"><div class="f" style="width:75.3%"></div></div><span class="v">75.3</span></div>
+<div class="bar"><span>拿物品 基準</span><div class="tr"><div class="f" style="width:34.0%"></div></div><span class="v">34.0</span></div>
+<div class="bar me"><span>拿物品 加手目標</span><div class="tr"><div class="f" style="width:57.1%"></div></div><span class="v">57.1</span></div>
+<div class="bar"><span>手勢 基準</span><div class="tr"><div class="f" style="width:67.8%"></div></div><span class="v">67.8</span></div>
+<div class="bar me"><span>手勢 加手目標</span><div class="tr"><div class="f" style="width:74.7%"></div></div><span class="v">74.7</span></div>
+<div class="bar"><span>樂器 基準</span><div class="tr"><div class="f" style="width:5.0%"></div></div><span class="v">5.0</span></div>
+<div class="bar me"><span>樂器 加手目標</span><div class="tr"><div class="f" style="width:5.3%"></div></div><span class="v">5.3</span></div>
+<div class="bar"><span>日常動作 基準</span><div class="tr"><div class="f" style="width:1.1%"></div></div><span class="v">1.1</span></div>
+<div class="bar me"><span>日常動作 加手目標</span><div class="tr"><div class="f" style="width:5.8%"></div></div><span class="v">5.8</span></div>
+<div class="bar"><span>雙手互動 基準</span><div class="tr"><div class="f" style="width:11.1%"></div></div><span class="v">11.1</span></div>
+<div class="bar me"><span>雙手互動 加手目標</span><div class="tr"><div class="f" style="width:13.1%"></div></div><span class="v">13.1</span></div>
+</div>
+<p class="small">單位為百分比。手數用 200 條提示、手勢用 50 條提示，每條 12 個種子。論文 §4.2 表 5。</p>
+<p><b>證明了：</b>HaMeR 手部特徵當目標，確實改善手的生成，且手勢的增益在 285k 到 330k 步都維持 10 分以上 <span class="t">論文 §4.2</span>。<b>沒證明：</b>特寫（+52.5）和拿物品（+23.1）貢獻了大部分；樂器只多 0.3、日常動作從 1.1 到 5.8、雙手互動多 2.0 <span class="t c">從表算的</span>。最難的情境幾乎沒改善，每一類各有幾條提示正文沒寫 <span class="t q">還不確定</span>。</p>
+
+<h3>表 6：影片 VAE 比較，NoLA 生成全面領先，重建大致領先</h3>
+<p>VBench 總分（長條從 75 起算；藍色為次佳 AToken）：</p>
+<div class="bars">
+<div class="bar"><span>Wan2.1</span><div class="tr"><div class="f" style="width:18.0%"></div></div><span class="v">75.9</span></div>
+<div class="bar"><span>Cosmos</span><div class="tr"><div class="f" style="width:24.0%"></div></div><span class="v">76.2</span></div>
+<div class="bar"><span>KVAE-3D</span><div class="tr"><div class="f" style="width:26.0%"></div></div><span class="v">76.3</span></div>
+<div class="bar"><span>HyVideo1.5</span><div class="tr"><div class="f" style="width:30.0%"></div></div><span class="v">76.5</span></div>
+<div class="bar"><span>MiniMax-H3</span><div class="tr"><div class="f" style="width:36.0%"></div></div><span class="v">76.8</span></div>
+<div class="bar"><span>Wan2.2</span><div class="tr"><div class="f" style="width:36.0%"></div></div><span class="v">76.8</span></div>
+<div class="bar"><span>CogVideoX</span><div class="tr"><div class="f" style="width:36.0%"></div></div><span class="v">76.8</span></div>
+<div class="bar"><span>OmniVAE</span><div class="tr"><div class="f" style="width:40.0%"></div></div><span class="v">77.0</span></div>
+<div class="bar bl"><span>AToken</span><div class="tr"><div class="f" style="width:48.0%"></div></div><span class="v">77.4</span></div>
+<div class="bar me"><span>NoLA</span><div class="tr"><div class="f" style="width:74.0%"></div></div><span class="v">78.7</span></div>
+</div>
+<table><thead><tr><th>VAE</th><th class="num">通道</th><th class="num">PSNR</th><th class="num">rFVD</th><th class="num">VBench</th><th class="num">VideoAlign</th><th class="num">VB-2.0</th><th class="num">VideoPhy-2</th></tr></thead><tbody>
+<tr><th>Wan2.2 †</th><td class="num">48</td><td class="num">35.05</td><td class="num">6.4</td><td class="num">76.8</td><td class="num">−2.23</td><td class="num">46.4</td><td class="num">9.1</td></tr>
+<tr><th>OmniVAE</th><td class="num">48</td><td class="num">35.88</td><td class="num">5.7</td><td class="num">77.0</td><td class="num">−2.39</td><td class="num">46.7</td><td class="num">8.0</td></tr>
+<tr><th>AToken</th><td class="num">48</td><td class="num">33.68</td><td class="num">10.9</td><td class="num">77.4</td><td class="num">−1.95</td><td class="num">47.2</td><td class="num">8.6</td></tr>
+<tr><th>Wan2.1</th><td class="num">64</td><td class="num">34.71</td><td class="num hl2">3.8</td><td class="num">75.9</td><td class="num">−2.41</td><td class="num">46.1</td><td class="num">8.0</td></tr>
+<tr><th>KVAE-3D</th><td class="num">64</td><td class="num">35.59</td><td class="num">5.1</td><td class="num">76.3</td><td class="num">−2.36</td><td class="num">46.4</td><td class="num">6.4</td></tr>
+<tr><th>NoLA</th><td class="num">160</td><td class="num hl">36.06</td><td class="num">5.2</td><td class="num hl">78.7</td><td class="num hl">−1.56</td><td class="num hl">48.5</td><td class="num hl">11.7</td></tr>
+</tbody></table>
+<p class="small">節錄自論文 §4.3 表 6（全表 10 列）。重建在 UCF-101 上測；生成指標為三個檢查點的平均。</p>
+<div class="eq"><code>VBench 總分 = (4 × 品質 + 語意) / 5<br>NoLA：(4 × 80.8 + 70.6) / 5 = 78.76，表上 78.7<br>VideoAlign 總分 = VQ + MQ + TA<br>NoLA：−1.18 − 0.44 + 0.06 = −1.56，表上 −1.56</code>
+<p class="small">十列全部重算，VBench 差距最大是 Cosmos 的 0.08（76.28 對 76.2），VideoAlign 差距最大 0.01，都在兩位數四捨五入可解釋的範圍內 <span class="t c">從表算的</span>。</p></div>
+<p><b>證明了：</b>NoLA 的優勢主要在語意分數（70.6，次高 AToken 65.9）和 VideoPhy-2（11.7，次高 Wan2.2 9.1），而且從 40k 步起每個檢查點的 VBench 都領先 <span class="t">論文 §4.3</span>。<b>沒證明：</b>rFVD 輸給 Wan2.1（3.8）和 KVAE-3D（5.1）。VBench-2.0 只比 AToken 多 1.3，而同一個 NoLA 在表 14 的 360k 檢查點是 49.3、這裡是 48.5，兩種平均方式就差 0.8 <span class="t c">從表算的</span>，所以 1.3 的差距不算大 <span class="t g">推論</span>。</p>
+
+<h3>表 7：用正式的 Wan2.1 生成器，48 通道版反而略勝 160 通道版</h3>
+<table><thead><tr><th>VAE</th><th class="num">VBench</th><th class="num">VideoAlign</th><th class="num">VB-2.0</th><th class="num">VideoPhy-2</th></tr></thead><tbody>
+<tr><th>Wan2.2 48 通道</th><td class="num">77.51</td><td class="num">−1.88</td><td class="num">47.42</td><td class="num">14.04</td></tr>
+<tr><th>NoLA 48 通道</th><td class="num hl">79.95</td><td class="num hl">−1.20</td><td class="num hl">50.94</td><td class="num hl">17.88</td></tr>
+<tr><th>NoLA 160 通道</th><td class="num">79.52</td><td class="num">−1.27</td><td class="num">50.74</td><td class="num">17.60</td></tr>
+</tbody></table>
+<p class="small">Wan2.1-T2V-1.3B 加寬 DDT 頭（共 1.59B），180k 步 EMA。論文 §4.3 表 7。</p>
+<p><b>證明了：</b>同樣 48 通道，把 Wan2.2 的 VAE 換成 NoLA 版，四個指標都進步（VBench +2.44、VB-2.0 +3.52、VideoPhy-2 +3.84）<span class="t c">從表算的</span>。這是比表 6 更接近實用的對照。<b>沒證明：</b>在這個較短的訓練下，160 通道沒有比 48 通道好。「通道越寬越好」並不是無條件成立，可能要更長的訓練才追上 <span class="t g">推論</span>。</p>
+
+<h3>表 8：語音也有效，但有一個指標反過來</h3>
+<p>不用引導時的詞錯誤率 WER（越低越好）：</p>
+<div class="bars">
+<div class="bar"><span>只重建</span><div class="tr"><div class="f" style="width:87.8%"></div></div><span class="v">10.53</span></div>
+<div class="bar"><span>Semantic-VAE（重現）</span><div class="tr"><div class="f" style="width:51.4%"></div></div><span class="v">6.17</span></div>
+<div class="bar me"><span>NoLA</span><div class="tr"><div class="f" style="width:39.8%"></div></div><span class="v">4.78</span></div>
+</div>
+<table><thead><tr><th></th><th class="num">PESQ</th><th class="num">STOI</th><th class="num">SIM（重建）</th><th class="num">WER 無引導</th><th class="num">SIM 無引導</th><th class="num">WER 有引導</th><th class="num">SIM 有引導</th><th class="num">UTMOS 有引導</th></tr></thead><tbody>
+<tr><th>只重建</th><td class="num">4.20</td><td class="num">.987</td><td class="num">.978</td><td class="num">10.53</td><td class="num">.447</td><td class="num">2.42</td><td class="num">.635</td><td class="num">4.33</td></tr>
+<tr><th>Semantic-VAE（作者重現）</th><td class="num">3.94</td><td class="num">.982</td><td class="num">.974</td><td class="num">6.17</td><td class="num">.468</td><td class="num">2.41</td><td class="num">.668</td><td class="num hl2">4.35</td></tr>
+<tr><th>NoLA</th><td class="num">4.19</td><td class="num">.988</td><td class="num">.982</td><td class="num hl">4.78</td><td class="num hl">.526</td><td class="num hl">2.22</td><td class="num hl">.672</td><td class="num">4.22</td></tr>
+</tbody></table>
+<p class="small">F5-TTS Small，450k 步，LibriTTS 訓練；LibriSpeech-PC test-clean 1,127 句。論文 §4.4 表 8。</p>
+<div class="eq"><code>無引導 WER：比 Semantic-VAE 相對降低 (6.17 − 4.78) / 6.17 = 22.5%<br>有引導 WER：(2.41 − 2.22) / 2.41 = 7.9%</code></div>
+<p><b>證明了：</b>同一套想法換成 WavLM-large 老師，搬到語音也成立，而且重建幾乎沒有損失 <span class="t">論文 §4.4</span>。<b>沒證明：</b>有引導時 NoLA 的 UTMOS 最低（4.22 對 4.35）。作者說 UTMOS 和人評只中度一致 <span class="t">論文 §4.4</span>，但沒有做人評，這個解釋目前只是說法 <span class="t q">還不確定</span>。對照組 Semantic-VAE 是作者自己重現的版本。</p>
+
+<h3>表 9：從「只重建」一步步加到 NoLA，每一步各值多少</h3>
+<div class="lad">
+<div class="s"><span>1 只重建（KL，128 通道）</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:24.9%"></div></div></div><span class="v">20.24</span></div>
+<div class="s"><span>2a 加噪對齊，無說明文字</span><div class="bar me" style="display:block"><div class="tr"><div class="f" style="width:53.1%"></div></div></div><span class="v">22.78（+2.54）</span></div>
+<div class="s"><span>2b 加說明文字</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:57.3%"></div></div></div><span class="v">23.16（+0.38）</span></div>
+<div class="s"><span>3 LN 改均勻 t</span><div class="bar me" style="display:block"><div class="tr"><div class="f" style="width:82.3%"></div></div></div><span class="v">25.41（+2.25）</span></div>
+<div class="s"><span>4 KL 改等容量 σ=0.1</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:85.1%"></div></div></div><span class="v">25.66（+0.25）</span></div>
+<div class="s"><span>5 去噪器 7 改 12 層</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:92.7%"></div></div></div><span class="v">26.34（+0.68）</span></div>
+<div class="s"><span>6 σ 0.1 改 0.15</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:88.9%"></div></div></div><span class="v">26.00（-0.34）</span></div>
+<div class="s"><span>7 128 改 160 通道</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:92.3%"></div></div></div><span class="v">26.31（+0.31）</span></div>
+<div class="s"><span>8 DINOv2-B 改 SigLIP2</span><div class="bar" style="display:block"><div class="tr"><div class="f" style="width:93.0%"></div></div></div><span class="v">26.37（+0.06）</span></div>
+</div>
+<p class="small">QIB；括號是和上一列的差。橘色是兩個最大的步驟。長條從 18 起算。論文 §5 表 9（另有 VA-VAE 式乾淨對齊 21.66、去噪器 16／7／4 層等分支列，未畫）。</p>
+<div class="eq"><code>總增幅 = 26.37 − 20.24 = 6.13<br>兩大步 = 2.54 + 2.25 = 4.79，占 78%<br>去噪器層數（160 通道）：12 層 26.31；16 層少 0.42，7 層少 0.98，4 層少 1.56</code>
+<p class="small">論文寫的 0.42、0.98、1.56 與兩大步的數字全部重算一致 <span class="t c">從表算的</span>。</p></div>
+<p><b>證明了：</b>「在加噪的潛在表示上對齊」本身比乾淨對齊好：同樣起點，VA-VAE 式乾淨對齊是 21.66，加噪對齊是 22.78 <span class="t">論文 表 9</span>。改成均勻取樣 t 是單步最大的進步之一，GenEval 也從 82.0 升到 84.8 <span class="t">論文 表 9</span>。<b>沒證明：</b>第 6、7、8 步對 QIB 幾乎沒有淨效果（−0.34、+0.31、+0.06）。第 7 步把 KL 換回去會讓 QIB 少 0.96，這支持等容量限制，但也只是一次比較 <span class="t c">從表算的</span>。</p>
+
+<h3>表 10：語意學習的代價是重建，換到的是生成</h3>
+<table><thead><tr><th></th><th class="num">rFID</th><th class="num">PSNR</th><th class="num">QIB</th><th class="num">GenEval</th><th class="num">ER</th></tr></thead><tbody>
+<tr><th>只重建</th><td class="num hl2">.143</td><td class="num hl2">34.65</td><td class="num">22.19</td><td class="num">79.4</td><td class="num">26.2</td></tr>
+<tr><th>VA-VAE 式乾淨對齊</th><td class="num">.397</td><td class="num">31.29</td><td class="num">21.92</td><td class="num">78.6</td><td class="num">43.0</td></tr>
+<tr><th>NoLA 但固定 t=0</th><td class="num">.138</td><td class="num">33.86</td><td class="num">24.53</td><td class="num">81.4</td><td class="num">46.9</td></tr>
+<tr><th>NoLA 加額外解碼器</th><td class="num">.204</td><td class="num">33.14</td><td class="num">25.63</td><td class="num">84.8</td><td class="num">54.8</td></tr>
+<tr><th>NoLA</th><td class="num">.215</td><td class="num">33.12</td><td class="num hl">26.31</td><td class="num">84.1</td><td class="num hl">56.3</td></tr>
+<tr><th>NoLA 不做 SNR 正規化</th><td class="num">.163</td><td class="num">32.35</td><td class="num">25.45</td><td class="num">83.5</td><td class="num">52.5</td></tr>
+</tbody></table>
+<p class="small">160 通道，DINOv2-B 老師。論文 §5 表 10（SSIM、LPIPS、RR 未列）。</p>
+<p><b>證明了：</b>同樣 160 通道，只重建的 PSNR 是 34.65，NoLA 是 33.12，語意學習大約花掉 1.5 dB，換來 QIB +4.12 <span class="t c">從表算的</span>。乾淨對齊（t 固定為 0）也比只重建好，但加噪版又多 1.78 <span class="t c">從表算的</span>。<b>沒證明：</b>作者假設語意損失只是把資訊「重新分配到不同噪聲強度」，而不改變整體可擴散性 <span class="t">論文 §5</span>；這是假說，沒有直接檢驗 <span class="t q">還不確定</span>。</p>
+
+<h3>表 11：t 怎麼取樣，決定了語意訓練落在哪個噪聲區間</h3>
+<table><thead><tr><th>取樣方式</th><th class="num">t&lt;0.2 占比</th><th class="num">t&gt;0.8 占比</th><th class="num">PSNR</th><th class="num">QIB</th><th class="num">ER</th></tr></thead><tbody>
+<tr><th>LN，平移 √10</th><td class="num">0.6%</td><td class="num">40.7%</td><td class="num">32.85</td><td class="num">25.40</td><td class="num">50.5</td></tr>
+<tr><th>均勻，平移 √10</th><td class="num">7.3%</td><td class="num">44.2%</td><td class="num">33.14</td><td class="num">25.18</td><td class="num">54.7</td></tr>
+<tr><th>均勻，平移 1/√10</th><td class="num">44.2%</td><td class="num">7.3%</td><td class="num">33.38</td><td class="num">25.94</td><td class="num">53.1</td></tr>
+<tr><th>均勻，不平移（NoLA）</th><td class="num">20%</td><td class="num">20%</td><td class="num">33.12</td><td class="num hl">26.31</td><td class="num hl">56.3</td></tr>
+</tbody></table>
+<p class="small">論文 §5 表 11（rFID、SSIM、LPIPS、GenEval、RR 未列）。</p>
+<div class="eq"><code>t 均勻取樣後做平移 t' = s·t / (1 + (s − 1)·t)<br>s = √10：P(t' &lt; 0.2) = 7.3%，P(t' &gt; 0.8) = 44.2%<br>s = 1/√10：兩者對調；s = 1：各 20%<br>LN（標準 logit-normal）加 √10 平移，40 萬次模擬：0.5% 與 40.8%（表上 0.6%、40.7%）</code>
+<p class="small">表上的占比可以用常見的時間平移公式重算出來，說明作者用的就是這種平移 <span class="t c">從表算的</span>。</p></div>
+<p><b>證明了：</b>把取樣偏向高噪聲（前兩列）或偏向低噪聲（第三列）都比均勻差，均勻取樣的 QIB 與 ER 最高 <span class="t">論文 表 11</span>。<b>沒證明：</b>偏低噪聲的第三列 PSNR 最高、QIB 只少 0.37，差距不大；只測了四種取樣 <span class="t c">從表算的</span>。</p>
+
+<h3>表 12：給去噪器看圖說文字，32 個數字有 26 個變好</h3>
+<table><thead><tr><th>設定</th><th class="num">無說明文字 QIB</th><th class="num">有說明文字 QIB</th><th class="num">差</th></tr></thead><tbody>
+<tr><th>KL 128 通道，LN</th><td class="num">22.78</td><td class="num">23.16</td><td class="num">+0.38</td></tr>
+<tr><th>KL 128 通道，均勻</th><td class="num">24.93</td><td class="num">25.41</td><td class="num">+0.48</td></tr>
+<tr><th>NoLA 160 通道，LN</th><td class="num">24.29</td><td class="num">25.40</td><td class="num hl">+1.11</td></tr>
+<tr><th>NoLA 160 通道，均勻</th><td class="num">25.72</td><td class="num">26.31</td><td class="num">+0.59</td></tr>
+</tbody></table>
+<p class="small">論文 §5 表 12。每個設定比 8 個指標，共 32 個。</p>
+<p><b>證明了：</b>我把 rFID、LPIPS 當越低越好，其餘越高越好，數出 26 個變好、1 個持平、5 個變差，和正文的 26/32 一致 <span class="t c">從表算的</span>。圖 5 也顯示說明文字主要幫在高噪聲：t&lt;0.5 時對齊餘弦只多 0.01，t 在 0.9 到 1 之間多 0.16 <span class="t">論文 §3.2</span>。<b>沒證明：</b>變差的 5 個是 KL 加 LN 設定的 SSIM，KL 加均勻設定的 PSNR、SSIM、ER，以及最終設定的 GenEval（84.7 → 84.1），幅度都很小 <span class="t c">從表算的</span>。說明文字的效果穩定但不大，最終設定上 QIB 只多 0.59。</p>
+
+<h3>表 13：截斷與固定噪聲各負責一半</h3>
+<table><thead><tr><th></th><th class="num">PSNR</th><th class="num">QIB</th><th class="num">GenEval</th><th class="num">ER</th></tr></thead><tbody>
+<tr><th>都不做</th><td class="num">34.20</td><td class="num">22.02</td><td class="num">81.3</td><td class="num">32.7</td></tr>
+<tr><th>只截斷 ±1</th><td class="num">33.74</td><td class="num">23.55</td><td class="num">82.3</td><td class="num">39.8</td></tr>
+<tr><th>截斷加噪聲</th><td class="num">32.65</td><td class="num hl">25.66</td><td class="num hl">84.8</td><td class="num hl">53.7</td></tr>
+</tbody></table>
+<p class="small">論文 §5 表 13（rFID、SSIM、LPIPS、RR 未列）。</p>
+<p><b>證明了：</b>截斷讓 QIB +1.53，再加噪聲 +2.11；代價是 PSNR 分別少 0.46 與 1.09 <span class="t c">從表算的</span>。這是典型的重建換可擴散性。<b>沒證明：</b>正文說 σ=0.15 時每個元素約 2.07 位元。我用「輸入在 ±1 均勻分布、加 σ=0.15 高斯噪聲」估計，互資訊約 1.89 位元；2.07 若是最佳輸入分布下的容量就說得通，但正文沒寫算法 <span class="t q">還不確定</span>。</p>
+
+<h3>表 14：換老師，換到的是不同能力</h3>
+<table><thead><tr><th>老師</th><th class="num">PSNR</th><th class="num">QIB</th><th class="num">GenEval</th><th class="num">ER</th><th class="num">Words</th><th class="num">Exact</th></tr></thead><tbody>
+<tr><th>DINOv2-B</th><td class="num">33.12</td><td class="num">26.31</td><td class="num">84.1</td><td class="num">56.3</td><td class="num">35.9</td><td class="num">15.1</td></tr>
+<tr><th>DINOv3-B</th><td class="num">33.47</td><td class="num">25.93</td><td class="num">83.9</td><td class="num">52.8</td><td class="num">46.9</td><td class="num">22.2</td></tr>
+<tr><th>C-RADIOv4</th><td class="num">33.23</td><td class="num">26.03</td><td class="num hl2">85.3</td><td class="num">56.0</td><td class="num hl2">72.8</td><td class="num hl2">50.3</td></tr>
+<tr><th>klein（第 12 層）</th><td class="num">33.16</td><td class="num">25.71</td><td class="num">84.5</td><td class="num">46.5</td><td class="num">48.7</td><td class="num">25.0</td></tr>
+<tr><th>SigLIP2（NoLA）</th><td class="num">32.83</td><td class="num hl">26.37</td><td class="num">84.4</td><td class="num hl">58.4</td><td class="num">65.8</td><td class="num">46.5</td></tr>
+</tbody></table>
+<table><thead><tr><th>影片 VAE（160 通道，360k）</th><th class="num">PSNR</th><th class="num">rFVD</th><th class="num">VBench</th><th class="num">VideoAlign</th><th class="num">VB-2.0</th><th class="num">VideoPhy-2</th></tr></thead><tbody>
+<tr><th>只重建</th><td class="num hl2">36.83</td><td class="num hl2">3.8</td><td class="num">77.2</td><td class="num">−2.16</td><td class="num">47.5</td><td class="num">8.9</td></tr>
+<tr><th>DINOv2（只對影像）</th><td class="num">36.24</td><td class="num">3.9</td><td class="num">77.6</td><td class="num">−1.88</td><td class="num">47.6</td><td class="num">9.5</td></tr>
+<tr><th>DINOv2 加 DiT（NoLA）</th><td class="num">36.06</td><td class="num">5.2</td><td class="num hl">78.5</td><td class="num hl">−1.67</td><td class="num hl">49.3</td><td class="num hl">11.9</td></tr>
+</tbody></table>
+<p class="small">論文 §5 表 14（部分欄位未列）。</p>
+<p><b>證明了：</b>文字渲染跟著老師「懂不懂字」走：DINOv2-B 35.9%，懂字的 SigLIP2 65.8%、C-RADIOv4 72.8% <span class="t">論文 §3.3、表 14</span>。影片加上 DiT 特徵當動作老師，VideoPhy-2 從 9.5 升到 11.9 <span class="t">論文 表 14</span>。<b>沒證明：</b>C-RADIOv4 的文字與 GenEval 都比 SigLIP2 好，QIB 和 ER 略差；正文沒有說明選 SigLIP2 的理由 <span class="t q">還不確定</span>。另外，只重建的影片 VAE PSNR 36.83、rFVD 3.8，都比 NoLA 好，所以表 6 的「重建第一」是對外部 VAE 而言 <span class="t c">從表算的</span>。</p>
+
+<h3>表 15：通道數相同時的公平對照</h3>
+<table><thead><tr><th>32 通道</th><th class="num">rFID</th><th class="num">PSNR</th><th class="num">QIB</th><th class="num">GenEval</th><th class="num">ER</th></tr></thead><tbody>
+<tr><th>VA-VAE</th><td class="num hl2">.288</td><td class="num">26.26</td><td class="num">23.11</td><td class="num">81.4</td><td class="num">39.7</td></tr>
+<tr><th>REPA-E（端到端）</th><td class="num hl2">.278</td><td class="num">26.43</td><td class="num">22.90</td><td class="num">82.2</td><td class="num">48.0</td></tr>
+<tr><th>NoLA（σ=0.1）</th><td class="num">.311</td><td class="num">26.45</td><td class="num hl">25.08</td><td class="num hl">85.1</td><td class="num hl">54.1</td></tr>
+</tbody></table>
+<p class="small">論文 §5 表 15（SSIM、LPIPS、RR 未列）。</p>
+<p><b>證明了：</b>這是全篇最有說服力的一張：通道一樣、PSNR 一樣，QIB 多 1.97 到 2.18，ER 多 6.1 到 14.4 <span class="t c">從表算的</span>。<b>沒證明：</b>rFID 反而三者最差（0.311）<span class="t">論文 表 15</span>；而且圖 19 顯示等容量限制在 32 通道沒有優勢，32 通道下的贏面主要來自加噪對齊本身 <span class="t">論文 §5</span>。</p>
+
+<h3>主要的圖：正文怎麼說它們</h3>
+<table><thead><tr><th>圖</th><th>正文給的數字</th><th>它支持什麼</th></tr></thead><tbody>
+<tr><th>圖 1 前緣圖</th><td>NoLA 在重建與生成兩軸都位於外部 VAE 之外</td><td>總結表 3 與表 6，沒有新數字 <span class="t">論文 §1</span></td></tr>
+<tr><th>圖 4 潛在尺度</th><td>不做 SNR 正規化時，潛在表示的尺度會一直長大</td><td>「資訊作弊」真的會發生；放大 α 倍等於 SNR 乘 α² <span class="t">論文 §3.2</span></td></tr>
+<tr><th>圖 5 各 t 的對齊</th><td>說明文字讓 t&lt;0.5 的餘弦多 0.01，t∈[0.9,1] 多 0.16</td><td>說明文字的作用集中在高噪聲 <span class="t">論文 §3.2</span></td></tr>
+<tr><th>圖 6 通道容量</th><td>KL 的平均每通道位元從 32 通道 3.35 降到 160 通道 1.43；KL 下通道間最多差 3.93 倍，等容量最多 1.13 倍</td><td>KL 會讓加寬的通道被閒置，160 通道總容量只到線性外推的 43% <span class="t">論文 §3.2</span>，我重算 160×1.43／(5×32×3.35)=0.427 <span class="t c">從表算的</span></td></tr>
+<tr><th>圖 7 字的辨識</th><td>DINOv2-B 認字的檢索率 23%（隨機 8%），SigLIP2 全部認得</td><td>老師懂字，生成才會寫字 <span class="t">論文 §3.3</span></td></tr>
+<tr><th>圖 8 光流</th><td>DiT 特徵線性探針可解釋 64% 光流變異，DINOv2-B 是 0%；10 個 VAE 的光流 R² 與動態度 Spearman ρ=0.83，p=0.005</td><td>動作老師要選懂動作的 <span class="t">論文 §3.3</span>；n=10，無法從正文重算 <span class="t q">還不確定</span></td></tr>
+<tr><th>圖 16 影片訓練曲線</th><td>NoLA 從 200k 步起超過 AToken 在 480k 步的 VBench（77.52）</td><td>收斂較快 <span class="t">論文 §4.3</span></td></tr>
+<tr><th>圖 19 等容量 vs KL</th><td>中高通道時等容量在 KL 之上，160 通道多 0.96 QIB；32 通道沒有優勢</td><td>等容量限制的好處只在寬潛在表示出現 <span class="t">論文 §5</span></td></tr>
+</tbody></table>
+<p class="small">原圖未收錄；上表只取正文明寫的數字，沒有從圖上目測。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 臉部增益 5.3 還是 5.2</h3><p>正文說 MultiID-Bench 上 CurricularFace 多 5.3，但表 4 是 37.8 − 32.6 = 5.2 <span class="t c">從表算的</span>。CelebA 的 9.8 則對得上。可能是正文用了未四捨五入的數字 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>2. 額外解碼器比的是哪個檢查點</h3><p>正文說「加額外解碼器」是和未列出的 420k 檢查點比較：PSNR 差 0.02、GenEval +0.7、QIB −0.68、ER −1.5。但這四個差正好就是和表 10 的 NoLA 列相減的結果 <span class="t c">從表算的</span>。要嘛表 10 的 NoLA 列就是 420k，要嘛描述有誤 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>3. 「只重建」有兩個版本</h3><p>表 9 的只重建 QIB 是 20.24（KL、128 通道、7 層去噪器的消融路線），表 10 的只重建是 22.19（160 通道）。兩者設定不同，跨表比較時要注意，不能把兩個「起點」混用 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>4. 同一個影片 NoLA，兩組分數</h3><p>表 6（三個檢查點平均）是 VBench 78.7、VB-2.0 48.5、VideoPhy-2 11.7；表 14（360k）是 78.5、49.3、11.9 <span class="t">論文 表 6、表 14</span>。不是錯誤，但 VB-2.0 兩者差 0.8，約等於 NoLA 在表 6 對 AToken 領先幅度（1.3）的六成，所以這類小差距要小心解讀 <span class="t g">推論</span>。同理，圖 16 的 AToken 是 77.52，表 6 是 77.4。</p></div>
+<div class="card"><h3>5. 最終設定在 QIB 上沒有勝過中間版</h3><p>表 9 第 5 步（128 通道、σ=0.1、12 層）QIB 26.34，最終 NoLA 26.37，只差 0.03 <span class="t c">從表算的</span>。改 σ 與加通道的理由在 PSNR 與編輯指標，正文沒有把這個取捨講明 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>6. 「重建最好」只對外部而言</h3><p>摘要與 §1 說 NoLA 有最高 PSNR。對 13 個外部影像 VAE 確實如此，但作者自己的只重建版本更高（影像 34.65，影片 36.83）<span class="t">論文 表 10、表 14</span>。rFID 與 rFVD 也都不是第一。</p></div>
+<div class="card"><h3>7. 主設定的老師不是表上最強的</h3><p>C-RADIOv4 在文字（72.8／50.3）與 GenEval（85.3）勝過 SigLIP2 <span class="t">論文 表 14</span>。正文說 C-RADIOv4 部分蒸餾自 SigLIP2-g、結果相近，但沒說為什麼主設定用 SigLIP2 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>8. 作者單位與工作分界</h3><p>第一作者的註腳說明：核心影像與影片實驗在 Meta Superintelligence Labs 完成；MiniMax-H3、HunyuanVideo 1.5、KVAE-3D 的評估以及臉、手實驗，是他以個人身分、在香港大學期間獨立於 Meta 完成 <span class="t">論文 首頁註腳</span>。表 3、表 6 混合了兩邊的結果，訓練環境是否完全一致，正文沒有交代 <span class="t q">還不確定</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §3.2 方法細節、§5 消融、表 9 到表 15</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計小規模重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>寬潛在表示重建好、但難生成。</b> 撐點：表 1 線性頭在 6.92 dB 的重建進步下 QIB 只動 0.56 <span class="t c">從表算的</span>。強度：中，因為作者接著證明一部分是生成器頭的問題，不全是潛在表示的問題。</li>
+<li><b>擴散模型面對的是加噪的潛在表示，所以語意要在加噪後還算得出來。</b> 撐點：表 9 加噪對齊 22.78 對乾淨對齊 21.66；表 10 加噪 26.31 對 t=0 的 24.53 <span class="t">論文 表 9、表 10</span>。強度：高。</li>
+<li><b>直接加噪會被四種方式繞過，需要四個修正。</b> 撐點：圖 4 到圖 6、表 11 到表 13 各一組對照 <span class="t">論文 §3.2、§5</span>。強度：中，每個修正都只有一次訓練。</li>
+<li><b>在 32 通道公平對照下也贏。</b> 撐點：表 15，QIB +1.97／+2.18 <span class="t c">從表算的</span>。強度：高，是全鏈最穩的一環。</li>
+<li><b>在寬通道下同時拿到最高重建與最高生成。</b> 撐點：表 3、表 6 <span class="t">論文 §4</span>。強度：中，通道數與方法的效果混在一起。</li>
+<li><b>選老師的原則：老師懂什麼，生成就改善什麼。</b> 撐點：文字、動作、臉、手各一例 <span class="t">論文 §3.3、§4.2</span>。強度：弱到中，反例（C-RADIOv4）與小樣本（10 個 VAE、155 張臉）都在 <span class="t q">還不確定</span>。</li>
+</ol>
+<h3>四週小規模重做計畫</h3>
+<p>原文的生成器要訓練 480k 步、資料 2,520 萬筆，個人很難完整重現。下面的版本把規模縮小，只驗證鏈上的第 2、3、6 環 <span class="t g">推論</span>。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>在 ImageNet 子集上訓練兩個 64 通道 VAE：只重建、加噪對齊（DINOv2-B 老師、均勻 t、SNR 正規化）。各用三個種子，先看重建 PSNR 與潛在尺度是否穩定。</p></div>
+<div class="card"><b>第 2 週</b><p>各配一個小型 DiT（線性頭與寬頭各一），訓練固定步數，用 FID 或 GenEval 子集比生成。目標是重現「線性頭看不出寬潛在表示的好處」。</p></div>
+<div class="card"><b>第 3 週</b><p>拆修正：關掉 SNR 正規化、改 LN 取樣、拿掉說明文字，各跑三個種子，算平均與標準差，看表 9 的增幅是否大於種子間的波動。</p></div>
+<div class="card"><b>第 4 週</b><p>驗證選老師原則：同一設定換 SigLIP2 與 DINOv2，比生成圖片中的文字正確率；再加一個「不懂字」但 QIB 相近的老師，看文字能力是否真的跟著老師走。</p></div>
+</div>
+<p>重算用的程式（只用論文表格的數字，不需要原始資料）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># 只用論文表格裡的數字重算，不需要原始資料或模型
+import math
+
+# 1) 表 6：VBench 總分 = (4×品質 + 語意) / 5；VideoAlign 總分 = VQ + MQ + TA
+t6 = {"AToken": (80.3, 65.9, 77.4, -1.27, -0.44, -0.24, -1.95),
+      "NoLA":   (80.8, 70.6, 78.7, -1.18, -0.44,  0.06, -1.56)}
+for k, (q, s, vb, vq, mq, ta, va) in t6.items():
+    print(k, "VBench", round((4*q + s)/5, 2), "表上", vb,
+          "VideoAlign", round(vq + mq + ta, 2), "表上", va)
+
+# 2) 表 11：t 均勻取樣後做時間平移 t' = s·t / (1 + (s-1)·t)
+def share(s, lo, hi):
+    inv = lambda y: y / (s - (s - 1)*y)   # 平移的反函數
+    return inv(hi) - inv(lo)
+for s in (math.sqrt(10), 1/math.sqrt(10), 1.0):
+    print("平移", round(s, 3), "t&lt;0.2:", round(100*share(s, 0, .2), 1), "%",
+          "t&gt;0.8:", round(100*share(s, .8, 1), 1), "%")
+
+# 3) 表 9：每改一步，QIB 變多少
+steps = [("1", 20.24), ("2a", 22.78), ("2b", 23.16), ("3", 25.41), ("4", 25.66),
+         ("5", 26.34), ("6", 26.00), ("7", 26.31), ("8", 26.37)]
+for (a, x), (b, y) in zip(steps, steps[1:]):
+    print(a, "-&gt;", b, round(y - x, 2))
+print("兩大步合計", round((22.78-20.24) + (25.41-23.16), 2), "總增幅", round(26.37-20.24, 2))
+
+# 4) 表 12：加說明文字後，32 個數字有幾個變好（rFID、LPIPS 越低越好）
+pairs = [((.170,32.45,.915,.038,22.78,81.8,47.0,45.2),(.153,32.51,.914,.037,23.16,82.0,48.8,47.8)),
+         ((.172,32.65,.917,.036,24.93,83.8,50.4,54.0),(.154,32.54,.915,.036,25.41,84.8,50.8,53.7)),
+         ((.438,32.34,.922,.040,24.29,83.6,49.4,47.7),(.335,32.85,.928,.035,25.40,84.0,49.6,50.5)),
+         ((.249,32.78,.927,.034,25.72,84.7,52.2,51.8),(.215,33.12,.931,.031,26.31,84.1,52.4,56.3))]
+better = sum(((x - y) if i in (0, 3) else (y - x)) &gt; 1e-9
+             for a, b in pairs for i, (x, y) in enumerate(zip(a, b)))
+print("變好", better, "/ 32")
+
+# 5) KL 的通道容量：160 通道總位元數，占「從 32 通道線性外推」的比例
+print("KL 160 通道", round(160*1.43 / (5*32*3.35), 3))</pre>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<details><summary>1. 為什麼說「乾淨對齊」不夠？用一句話講出核心假設。</summary><p>擴散模型生成時面對的是加噪的潛在表示，好的表示必須在加噪後仍然容易算出語意，乾淨對齊不保證這一點 <span class="t">論文 §1</span>。表 9 的對照：乾淨對齊 21.66，加噪對齊 22.78 <span class="t">論文 表 9</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. 什麼是「資訊作弊」？SNR 正規化怎麼擋住它？</summary><p>VAE 可以把潛在表示放大 α 倍，噪聲相對變弱，SNR 變成 α² 倍，損失下降但語意沒變好。先把每個通道依批次標準化再加噪，SNR 就固定是 (1−t)²/t² <span class="t">論文 §3.2、式 1</span>。拿掉它，表 10 的 QIB 從 26.31 掉到 25.45 <span class="t">論文 表 10</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 為什麼用均勻取樣 t，而不是生成模型常用的 logit-normal？</summary><p>LN 加平移會把幾乎所有樣本推到高噪聲（t&lt;0.2 只占 0.6%），語意訓練偏向高噪聲 <span class="t">論文 表 11</span>。改成均勻後 QIB 多 2.25，是表 9 最大的單步之一 <span class="t c">從表算的</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. KL 有什麼問題？等容量限制怎麼做？</summary><p>KL 讓通道帶的資訊不平均，160 通道時平均每通道只剩 1.43 位元、總容量只到線性外推的 43%，通道之間最多差 3.93 倍。等容量限制把平均值截在 ±1，再加固定 σ 的噪聲，通道差距縮到 1.13 倍 <span class="t">論文 §3.2</span>。160 通道時比 KL 多 0.96 QIB <span class="t">論文 表 9</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 表 1 告訴我們評比 VAE 時要注意什麼？</summary><p>生成器的輸出頭會改變結論。線性頭下，PSNR 進步 6.92 dB，QIB 只動 0.56；換寬 DDT 頭後 128 通道多 2.12 <span class="t c">從表算的</span>。用錯生成器，會誤以為寬潛在表示沒用。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 哪一張表最能支持「方法本身有效」，而不是「通道比較多」？</summary><p>表 15：三者都是 32 通道，PSNR 都約 26.3 到 26.5，NoLA 的 QIB 是 25.08，比 VA-VAE 與 REPA-E 高 1.97 與 2.18 <span class="t c">從表算的</span>。代價是 rFID 最差（0.311）。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 「老師懂什麼、生成就改善什麼」有哪些證據？有什麼反例或弱點？</summary><p>證據：文字（DINOv2 35.9% 到 SigLIP2 65.8%）、動作（DiT 目標讓 VideoPhy-2 從 9.5 到 11.9）、臉（CF +9.8）、手（手數 +15.7）<span class="t">論文 §3.3、§4.2、表 14</span>。弱點：每例只有一組對照、沒有多種子；C-RADIOv4 文字更好卻不是主設定；動作的 ρ=0.83 只來自 10 個 VAE <span class="t q">還不確定</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果你是審稿人，最想要作者補什麼？</summary><p>關鍵消融（表 9、表 11、表 12）至少三個種子的平均與標準差；正式規模生成器上 48 對 160 通道的完整比較（表 7 顯示 48 通道不輸）；語音的人評；以及選 SigLIP2 而非 C-RADIOv4 的理由 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇是 Meta 和香港大學的 VAE 論文。潛在擴散模型的 VAE 有個老問題：通道開越多，重建越好，但生成越難學。作者認為原因是過去的語意對齊都在乾淨的潛在表示上做，可是擴散模型面對的是加了噪的。所以他們讓一個暫時的去噪器，從加噪的潛在表示去預測 SigLIP2 這類老師的特徵，再補四個修正，擋掉 VAE 用放大訊號、偏向高噪聲、閒置通道這些方式作弊。結果在 13 個外部影像 VAE 面前，重建 PSNR 和生成分數 QIB 同時第一，文字渲染 65.8%，影片和語音也領先。最有說服力的是 32 通道的公平對照，重建一樣、生成多 2 分。但我會打個折：消融的增幅有八成來自兩步，後面幾個設定幾乎沒動 QIB，而且全部只跑一次；「老師懂什麼、生成就改善什麼」這個原則很好記，證據還不夠多。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 arXiv.org 永久非專屬授權（arXiv.org perpetual non-exclusive license），這個授權只允許 arXiv 散布，沒有開放他人轉載或翻譯，因此本頁不做全文翻譯，也不放原圖。這裡改成逐節中文導讀：每節用自己的話講清楚，只引一兩句關鍵短句並附中譯。需要原文時請直接讀「來源」裡的 HTML 全文。補充材料不在 HTML 正文中，本頁沒有導讀。</p>
+
+<h3>摘要</h3>
+<p>作者提出 NoLA VAE：在加噪的潛在表示上學語意。主張是它把影像與影片 VAE 在「重建與可擴散性」取捨上的上限往外推，勝過社群常用的 VAE，並且延伸到語音。</p>
+
+<h3>§1 引言</h3>
+<p>引言先說明取捨：通道多、重建好，生成卻變難。既有做法（如 VA-VAE）讓乾淨潛在表示和預訓練視覺特徵對齊，但擴散模型真正接觸的是加噪版本。作者也點名 RecTok 這類「直接對原始潛在表示加噪」的做法效果平平，因為會被各種捷徑繞過。接著列出成績：影像 PSNR 32.83 dB、QIB 26.37、EditReward 58.4、文字渲染 65.8%；影片在 VBench、VideoAlign、VBench-2.0、VideoPhy-2 都最好；語音 WER 較低、說話者相似度較高。</p>
+<div class="o"><div class="en">“Good representations for generation must therefore remain easy to compute from noisy latents, which clean alignment does not ensure.”</div><div class="zh">因此，對生成有用的表示，必須在加噪後的潛在表示上仍然容易算出來；乾淨對齊無法保證這一點。</div><div class="small">論文 §1</div></div>
+
+<h3>§2 相關研究</h3>
+<p>三條線。第一是訓練時就考慮噪聲的分詞器：l-DeTok、RecTok、Send-VAE，以及同時期的 RoAR-VAE。第二是把 VAE 和整個生成器一起端到端訓練的 REPA-E、SpeeDiff。第三是「先破壞再還原」的預訓練傳統：去噪自編碼器、遮罩影像建模、BEiT v2、EVA。作者把自己定位成第三條線在 VAE 上的延伸。</p>
+
+<h3>§3.1 生成器架構</h3>
+<p>在比 VAE 之前，作者先檢查量尺本身。他們發現生成器若用線性輸出頭，會偏向窄的潛在表示：通道從 32 到 160，重建好了約 7 dB，QIB 卻一直停在 24 左右。換成寬的 DDT 頭後，64 到 160 通道多了 1.2 到 2.1 分，128 通道到 26.34；改用 x 預測則沒有更好。噪聲平移依 √(C/16) 設定。除了 Wan DiT（1.59B）與語音模型（157.9M），所有生成器都是 0.66B 參數。</p>
+
+<h3>§3.2 方法</h3>
+<p>做法是：把乾淨潛在表示和噪聲依 t 混合，交給一個讀得到圖說文字的暫時去噪器，讓它預測凍結老師的特徵，以餘弦相似度為損失；訓練完只留 VAE。接著逐一處理四個問題。第一，VAE 會把潛在表示放大來降低損失，所以每個通道先依批次標準化（SNR 正規化）。第二，常用的 logit-normal 取樣偏向高噪聲，改成均勻取樣。第三，高噪聲時目標本身很模糊，給去噪器看說明文字，主要在 t 接近 1 時有幫助。第四，KL 讓通道容量不平均，改成「截斷到 ±1 再加固定噪聲」的等容量限制，解碼器看加噪版，生成器與評估用截斷後的平均值。最終損失是 L1、LPIPS、DINO 判別器的對抗損失，加上語意損失。主設定用 SigLIP2-So400m 老師、12 層去噪器、σ=0.15、160 通道；影片版另外用一個 Wan2.1 DiT 的特徵當動作老師。</p>
+<div class="o"><div class="en">“the loss drops because the noise is effectively weaker, not because the latent is more semantic.”</div><div class="zh">損失會下降，是因為噪聲實際上變弱了，而不是潛在表示變得更有語意。</div><div class="small">論文 §3.2</div></div>
+
+<h3>§3.3 選老師的原則</h3>
+<p>這一節提出一條經驗法則：老師模型理解什麼性質，生成時那個性質就會變好。文字方面，DINOv2-B 幾乎認不得字，SigLIP2 全認得，文字渲染也從 35.9% 升到 65.8%。動作方面，Wan2.1 DiT 的特徵能線性解釋 64% 的光流變異，DINOv2-B 是 0%；加入 DiT 目標後動態度升到 60.3，十個 VAE 的光流可解釋度和動態度高度相關。臉與手則用 AdaFace、HaMeR 對局部區域做對齊。</p>
+<div class="o"><div class="en">“A target improves the generation of what it understands.”</div><div class="zh">目標模型理解什麼，就會改善什麼的生成。</div><div class="small">論文 §3.3</div></div>
+
+<h3>§4.1 影像</h3>
+<p>VAE 在 CC12M 的 256×256 影像上訓練，每個 VAE 配一個生成器，在 2,520 萬筆圖文與編輯資料上訓練 480k 步，結果取 400k 到 480k 檢查點的平均。NoLA 的 PSNR、SSIM 最高，LPIPS 並列最好，但 rFID 不是最好；QIB 比最強外部 VAE 多 1.10，其中創意生成與美感兩項各多約 2 分，文字渲染 65.8% 對次佳 59.7%。</p>
+
+<h3>§4.2 臉與手</h3>
+<p>從 420k 的 NoLA 檢查點出發，各微調 100k 步，再從頭訓練對應的生成器。臉部資料有約 95 萬張、2.7 萬個身分。加入臉部身分目標後，身分保持度在 CelebA 與 MultiID-Bench 都明顯上升，並且比基準提早 6 萬到 12 萬步達到同樣分數。手部目標讓手的數量與手勢正確率各多十幾個百分點，但主要集中在特寫與拿東西的提示。</p>
+
+<h3>§4.3 影片</h3>
+<p>影片版把 Wan2.2 VAE 的 48 通道擴成 160 通道，在 2,000 萬段五秒影片與 CC12M 影像上訓練。NoLA 的重建 PSNR 最高，生成在四套評測都第一，語意分數領先最多；從 40k 步起每個檢查點都領先。換成正式的 Wan2.1-T2V 生成器時，48 通道 NoLA 也比原本的 Wan2.2 VAE 好，且略勝 160 通道版。</p>
+
+<h3>§4.4 語音</h3>
+<p>依 Semantic-VAE 的配方，改成對 WavLM-large 做加噪對齊，配 F5-TTS Small 訓練。重建幾乎不變，生成的詞錯誤率與說話者相似度都變好；有引導時 UTMOS 略低，作者認為 UTMOS 和人評只中度一致。</p>
+
+<h3>§5 消融</h3>
+<p>用 DINOv2-B 老師逐步加入每個元件，兩個最大的進步是「改成加噪對齊」與「改成均勻取樣」。12 層去噪器最好；等容量限制在中高通道比 KL 好，在 32 通道沒有優勢。和 VA-VAE、REPA-E 在 32 通道下比，NoLA 重建相當、生成較好。換成隨機初始化的 ViT 編碼器時 PSNR 幾乎不變，但 rFID 幾乎翻倍、編輯分數少 10.2；用 DINOv3 權重則編輯領先但重建少 2.4 dB。作者也坦白，語意損失可能只是把資訊重新分配到不同時間步。</p>
+<div class="o"><div class="en">“We hypothesize that this loss redistributes image information across diffusion timesteps without changing overall latent diffusability.”</div><div class="zh">我們推測，這個損失是把影像資訊重新分配到不同的擴散時間步，而沒有改變潛在表示整體的可擴散性。</div><div class="small">論文 §5</div></div>
+
+<h3>§6 結論</h3>
+<p>結論重申 NoLA 相對社群 VAE 達到最好的成績，並可推廣到語音。正文沒有另立限制一節，本頁「對不上的地方」與第三輪補上了我認為該打的折扣。</p>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Zhang, S., Chen, S., Ji, Y., Ding, H., Peng, W., Yang, F., Guo, L., Yuan, M., Liu, W., &amp; Luo, P. (2026). <i>Noisy Latent Semantics Matter: Pushing the Reconstruction-Diffusability Frontier of VAEs for Multimodal Synthesis</i>. arXiv:2612.27231v1. 授權：arXiv.org perpetual non-exclusive license。</p>
+<p><a href="https://arxiv.org/abs/2612.27231">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.27231v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.27231v1">PDF</a></p>
+<p class="small">本頁的重算、推論與重做計畫為精讀者所作，不代表原作者觀點。所有數字取自 HTML 正文與表格，沒有從圖上目測；補充材料未讀。出處以章節與表號標示，因 HTML 版沒有頁碼。</p>
+</div></section>

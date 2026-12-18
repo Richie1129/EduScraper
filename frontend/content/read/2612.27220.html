@@ -1,0 +1,434 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆表格</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">技術 · 精讀 · 收錄 2026-12-16</div>
+<h1>一首歌能不能一次拆成 12 軌，而不只是鼓、貝斯、人聲和「其他」？Meta 的 DeFormer 平均多贏 1.06 dB，但音效和鐘琴這類有音高的打擊樂還是幾乎拆不出來</h1>
+<p class="small">Or Tal、Yossi Adi · 第一作者 Or Tal 隸屬 FAIR at Meta 與耶路撒冷希伯來大學（The Hebrew University of Jerusalem），Yossi Adi 隸屬耶路撒冷希伯來大學 · arXiv:2612.27220v1 [cs.SD，另列 cs.LG] · 2026-12-16 提交 · 預印本，未標示會議或期刊 · 正文 6 節、3 張表、7 張圖，附錄 A–P 另有 7 張表、5 張圖</p>
+<p>現在的音樂分離模型幾乎都照 MUSDB18 的慣例，只拆成鼓、貝斯、人聲和一個什麼都往裡丟的「其他」。這篇把目標擴大到 12 軌（加上鋼琴、鍵盤合成器、電吉他、木吉他、弦樂、管樂、有音高的打擊樂、西塔琴、音效），為此標註了約 1.5 萬首分軌歌曲。模型 DeFormer 建在 SCNet 上：在最深的瓶頸層把混音展開成 12 條串流，讓它們在時間和頻率兩個方向互相做注意力（De-Mix），解碼時再讓每條串流去讀編碼器的跳接特徵（Fusion），最後用一個共用解碼器一次輸出 12 軌。在內部測試集上平均 cSDR 6.59 dB，比四個用同樣資料重新訓練的對手中最好的 BS-RoFormer（5.53）多 1.06 dB；在沒參與設計的 MoisesDB 子集上多 0.58 dB（配對 bootstrap，p=0.026）；80 位音樂製作背景的評審也給它最高的音質與漏音分數。</p>
+<p><b>但要打折：</b>主表的兩個區間幾乎相碰（6.59 的 [6.01, 7.25] 對 5.53 的 [5.11, 6.02]），內部測試集的領先沒有做配對檢定；消融表把兩種算法的信賴區間混在同一張表裡，窄的那種看起來更有把握。摘要和結論強調的「1.30 dB」，算到的是沒加潛在加法損失的版本，不是最終模型。在目標其實無聲的片段，DeFormer 殘留的聲音比 BS-RoFormer 高約 6.4 dB。訓練資料不公開，有音高打擊樂和音效所有模型都接近 0 dB。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="a" aria-pressed="true">客觀分數</button>
+<button type="button" data-v="b" aria-pressed="false">人耳聽測</button>
+<button type="button" data-v="c" aria-pressed="false">最難的幾軌</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">內部測試集平均 cSDR</div><div class="big" id="m1">6.59 dB</div></div>
+<div><div class="small" id="m2l">領先最強對手 BS-RoFormer</div><div class="big" id="m2">+1.06 dB</div></div>
+<div><div class="small" id="m3l">MoisesDB 配對領先（p=0.026）</div><div class="big" id="m3">+0.58 dB</div></div>
+</div>
+<p class="small" id="mnote">6.59 是 12 個槽各自中位數 cSDR 的平均（表 1）。1.06 = 6.59 − 5.53，0.58 = 4.40 − 3.82，MoisesDB 沒有西塔琴，只平均 11 軌（§5.1、§5.2）。內部測試集的 1.06 沒有配對檢定。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>讓 12 條串流在瓶頸互相注意，確實比換掉融合模組、或把 SCNet 放大到 348M 參數更有用：同樣的損失下，換成 De-Mix 在內部測試集多 0.96 dB <span class="t">論文表 2</span>，在 MoisesDB 多 0.69 dB，以視窗、歌、藝人三個層級做配對 bootstrap 都是 p≤0.01 <span class="t">論文附錄 N 表 9</span>；反觀單純把 SCNet 從 53M 放大到 348M 只多 0.08 dB <span class="t c">從表算的</span>。DeFormer 在內部測試集 12 軌贏 BS-RoFormer 11 軌 <span class="t c">從表算的</span>，盲聽的音質 4.10 對 3.57、漏音 4.08 對 3.64 <span class="t">論文 §5.3</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>摘要的 1.06 dB 只有點估計，內部測試集沒有配對檢定；主表兩個以歌為單位的區間幾乎相碰 <span class="t">論文表 1</span>。消融表裡有的列用以歌為單位的寬區間、有的列用以視窗為單位的窄區間，寬度差 2.6 倍 <span class="t c">從表算的</span>。「1.30 dB」是 5.33 到 6.63，最終 DeFormer 是 6.59 <span class="t c">從表算的</span>。在目標無聲的片段，DeFormer 殘留約 −68 dBFS，BS-RoFormer 約 −74 dBFS <span class="t">論文附錄 M 表 8</span>。聽測評的是精修前的版本，論文只報平均與標準差 <span class="t">論文 §5.3</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>訓練配方本身的貢獻。錨點取樣、無聲槽懲罰、重組一致性這幾個為「稀疏又偏斜」設計的元件，在消融裡被打包成一列「our losses」，只多 0.13–0.14 dB，沒有逐項拆開 <span class="t">論文表 2</span>。潛在空間的「加法性」只在整體意義下成立，兩兩相加的誤差達混音平均振幅的 37.6% <span class="t">論文附錄 F.2</span>。資料量是不是難易的主因，等量實驗用的是 46M 小模型和不同訓練設定 <span class="t">論文附錄 P</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和每一張主要圖，看數字撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §4.1</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的表重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">本頁依 arXiv HTML 版 v1 全文精讀（含附錄 A–P），出處用章節編號（§）與表、圖編號標示。原文採 CC BY-NC-SA 4.0 授權，帶「非商業」條款，所以本頁沒有轉載原圖，圖表都是依論文數字重畫。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、各節標題、結論</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">方法型論文加資料分析。提出新架構與訓練配方，用自建的大型標註語料和公開的 MoisesDB 子集做客觀評分，再加一個 80 人的盲聽研究與逐步消融 <span class="t">論文 §1、§5</span>。</td></tr>
+<tr><td data-l="5C">脈絡 Context</td><td data-l="答案">接在子頻帶（subband）分離模型這條線上：BSRNN、BS-RoFormer、SCNet 在 MUSDB18-HQ 的四軌分離上最強。要拆更多軌的既有做法，多半是一次查詢一軌（如 Banquet），軌與軌之間沒有互動 <span class="t">論文 §2</span>。本篇借用多模態生成裡「每條串流有自己權重、一起做注意力」的設計（SD3 的聯合注意力）<span class="t">論文 §2、附錄 D.1</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">核心假設是：12 軌難在彼此音色糾纏，所以要讓各軌在分離時明確互動。這有圖 1 的相似度分析和失敗分析支撐。另一個假設是內部語料的混音（把分軌直接相加）能代表真實歌曲，附錄 K 承認語料從完成的混音到草稿都有，混音品質參差 <span class="t">論文附錄 K</span>。第三個假設是兩位以上標註者同意的標籤就夠可靠，這讓 94.0% 的資料留下 <span class="t">論文 §3</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 分析 12 軌分離難在哪：目標糾纏、標籤不確定、監督稀疏且偏斜，並做失敗分析與等量資料實驗；(2) DeFormer 架構（De-Mix、Fusion）與訓練配方；(3) 在 MoisesDB 上可重現的 12 軌評估：片段清單、分類對照與評分程式，並記錄把 98 種樂器標籤對到 12 軌、沒有「其他」的分類法 <span class="t">論文 §1</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">附錄非常完整，連信賴區間怎麼抽樣、聽測怎麼排除評分都寫了。但正文對區間的說明分散：表 1 和表 2 用了不同的 bootstrap 單位，表 2 的說明沒有交代。「1.30 dB」、「1.06 dB」這些關鍵數字分別出自不同的比較基準，要回頭對表才看得出來。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>做音訊分離、音樂資訊檢索、音樂生成資料前處理的人；想知道「多個輸出目標怎麼在模型內互相溝通」的人；需要評估方法論範例（以歌為單位的 bootstrap、配對檢定、靜音段指標、有對照題的聽測）的人。做學習科學與教育科技的研究者也值得看 §3 和附錄 B：三位專家標註只有 56.4% 完全一致、改用兩兩交集保留 94.0% 資料，這和質性編碼的信度處理是同一類問題；錨點取樣讓稀有類別和常見類別一樣常出現，也可以借來處理學習分析裡少見的行為編碼。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>只想拿一個現成模型來拆歌的人。訓練語料是內部資料、不公開，程式和權重的釋出時程在論文裡寫的是錄取後 <span class="t">論文倫理聲明</span>。如果你只需要四軌，表 3 顯示 12 軌模型合併回四軌時，「其他」那一軌比原生四軌版本少約 1.1 dB <span class="t c">從表算的</span>，現成的四軌模型就夠用了。</p></div>
+</div>
+<h3>8 個術語</h3>
+<dl class="gloss">
+<dt>分軌（stem）與四軌慣例</dt><dd>錄音製作時一組樂器一條音軌，加總成立體聲混音。MUSDB18 把目標定成鼓、貝斯、人聲和「其他」四軌，後來成為標準。本篇的 12 軌沒有「其他」，98 種樂器標籤先歸成 19 個家族，再歸成 12 個槽 <span class="t">論文附錄 A</span>。</dd>
+<dt>cSDR</dt><dd>chunk-level SDR。用 museval v0.4.1 把每段 4 秒音訊切成 1 秒窗，算參考訊號能量對殘差能量的比值（dB），取中位數。0 dB 代表殘差和訊號一樣大。表中每個數字是所有測試片段的中位數，「All」是各槽數字的平均 <span class="t">論文 §5.1、表 1 說明</span>。</dd>
+<dt>SCNet 的 SD／SU 區塊</dt><dd>SCNet 把頻譜切成低、中、高三段，用不同比例壓縮（SD，sparse down），解碼時再展開（SU，sparse up）。DeFormer 保留這兩種區塊，只換掉中間的分離與融合模組 <span class="t">論文 §4.2、附錄 D.2</span>。</dd>
+<dt>De-Mix</dt><dd>在最深的編碼層用一個線性映射把混音特徵展開成 K=12 條串流，接 6 個聯合注意力區塊。每條串流有自己的正規化、投影與前饋層，但注意力是把 12 條串流放在一起算，時間方向一次、頻率方向一次 <span class="t">論文 §4.2、附錄 D.1</span>。</dd>
+<dt>Fusion 與共用解碼器</dt><dd>解碼的每一層，每條串流和同層的編碼器跳接特徵一起在時間方向做注意力，取代 SCNet 原本的卷積融合。之後 12 條串流用同一個解碼器，只有最後一層 SU 每槽各有一組仿射參數，共 265,104 個，占全模型 0.17% <span class="t">論文附錄 D.2</span>。</dd>
+<dt>FIS-RoPE</dt><dd>旋轉位置編碼的延伸。把注意力頭的維度切成兩半，一半編每條串流內部的位置，一半編攤平後的總位置，讓不同串流裡「同一時刻」拿到同一個位置 <span class="t">論文 §4.2、附錄 D.1</span>。</dd>
+<dt>錨點取樣與 p<sub>mix</sub></dt><dd>每個訓練樣本先從 12 種槽裡均勻抽一個「錨點」，再在它有聲音的地方抽 4 秒，把這首歌同時段有聲音的其他分軌加起來當混音。另有 10% 的機率從別首歌補進空著的槽 <span class="t">論文 §3、附錄 E</span>。</dd>
+<dt>兩種 bootstrap 單位</dt><dd>以視窗為單位：把每段 4 秒片段當成獨立樣本重抽，區間較窄；以歌為單位：同一首歌的片段一起抽，承認它們共享樂器與混音，區間較寬。本篇主表用後者，附錄表 6 用前者，並說前者只是描述性的 <span class="t">論文附錄 F.1</span>。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆表格：每張表、每張圖到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 2 小時</span><span><b>只讀</b> §3–§5、附錄 D–P</span><span><b>做法</b> 能重算的就重算，寫下每張表與圖證明與沒證明的事</span></div>
+
+<h3>圖 1、圖 2 與 §3：為什麼 12 軌比 4 軌難</h3>
+<p>圖 1 用一個單軌分類器的嵌入向量，投影到 8 維 PCA 後算各軌之間的平均餘弦相似度。標準四軌最分得開，其餘每一軌都至少有一個相似度 0.45 以上的「近親」<span class="t">論文 §3、圖 1</span>。圖 2 顯示各軌有聲音的總時數差到一個數量級，49% 的歌只有 4 或 5 軌，有 8 軌以上的不到 4% <span class="t">論文 §3、圖 2</span>。附錄 C 的共現表更直接：有電吉他的歌 97.3% 也有鼓，有鼓的歌只有 31.5% 有電吉他；西塔琴是 89.9% 對 2.1% <span class="t">論文附錄 C 圖 9</span>。</p>
+<div class="eq"><code>標籤 Y = (A1 ∩ A2) ∪ (A1 ∩ A3) ∪ (A2 ∩ A3)　（至少兩位標註者同意）<br>三人完全一致 56.4%；改用上式保留 94.0%，否則要丟掉 100 − 56.4 = 43.6%</code></div>
+<div class="o"><div class="en">“Naming an isolated stem’s family is subjective, not measurement”</div><div class="zh">替一條獨立分軌說出它屬於哪個樂器家族，是主觀判斷，不是測量。</div><div class="small">論文 §1。這句話替後面的多標籤設計與「兩人同意即可」的放寬鋪路。</div></div>
+<p>證明了什麼：在這份語料上，多出來的八軌確實彼此相近、資料稀疏。沒證明什麼：相似度只來自一個作者自己訓練的分類器，換一種嵌入（例如通用音訊模型）結論會不會一樣，論文說在不同 PCA 維度下鼓與貝斯都最分得開，但沒換過模型 <span class="t q">還不確定</span>。</p>
+
+<h3>圖 3、圖 4 與 §4.2：串流只在瓶頸互相溝通</h3>
+<p>整條管線是：STFT → SCNet 的 SD 編碼器 → De-Mix 展開成 12 條串流並互相注意 → 每層解碼時 Fusion 讓串流讀跳接特徵 → 共用的 SU 解碼器（最後一層每槽各自）→ iSTFT <span class="t">論文 §4.2、圖 3</span>。作者特別說明，串流之間的互動只發生在 De-Mix，Fusion 只是讓每條串流各自從混音裡撈細節 <span class="t">論文 §4.2</span>。</p>
+<div class="eq"><code>最後一層每槽參數 265,104 ÷ 155,789,552 ≈ 0.17%（論文：占解碼器 0.87%）<br>若最後一層也共用：12 條輸出的餘弦相似度 0.99999，等於沒分開（附錄 D.2）</code></div>
+<div class="o"><div class="en">“As skips are shared by every slot, attention is where a stream draws the details relevant to it; streams interact with one another only in De-Mix.”</div><div class="zh">跳接特徵是所有槽共用的，所以每條串流要靠注意力從中取出和自己有關的細節；串流之間的互動只發生在 De-Mix。</div><div class="small">論文 §4.2</div></div>
+<p>證明了什麼：附錄 D.2 的小實驗說明，每槽一層仿射參數就足以讓輸出可區分，真正讓它們不同的是 De-Mix <span class="t">論文附錄 D.2</span>。沒證明什麼：FIS-RoPE 沒有單獨的消融，它對分數貢獻多少不知道 <span class="t q">還不確定</span>。</p>
+
+<h3>§4.3 與附錄 E：損失怎麼組</h3>
+<p>重建項有三個：波形的 L1、64 個 mel 頻帶的功率譜、三種視窗（512、1024、2048）的複數 STFT。為了省記憶體，頻譜項每個樣本只挑 2 個有聲音的槽來算，L1 則每個有聲音的槽都算。另外三個正則項：把所有有聲音的槽加回去要等於混音（remix）、無聲的槽輸出能量要低（absent）、潛在向量相加再解碼也要等於混音（add）<span class="t">論文 §4.3、附錄 E</span>。各項用梯度平衡器（Défossez 2023）合在一起，權重如下：</p>
+<div class="eq"><code>權重：l1 1.0、mel 1.0、cstft 2.0、absent 0.14、remix 1.0、add 0.5，總和 5.64<br>cstft 占 2.0 ÷ 5.64 ≈ 35%；absent 只占 0.14 ÷ 5.64 ≈ 2.5%<br>L_absent = 0 代表無聲槽完全安靜，= 1 代表它輸出了整首混音的能量</code></div>
+<p>平衡器是依各項梯度大小正規化後再乘權重，所以這些數字是梯度的占比，不是損失值的占比 <span class="t">論文附錄 E.1</span>。無聲懲罰權重最小，和後面「無聲段殘留比 BS-RoFormer 多」的結果可能有關 <span class="t g">推論</span>。</p>
+
+<h3>表 1：12 軌主結果</h3>
+<table><thead><tr><th>方法</th><th class="num">參數</th><th class="num">內部 All [以歌為單位 95%]</th><th class="num">內部 no-VDB</th><th class="num">MoisesDB All</th><th class="num">MoisesDB no-VDB</th></tr></thead><tbody>
+<tr><th>HTDemucs</th><td class="num">42M</td><td class="num">2.36 [2.10, 2.61]</td><td class="num">0.48</td><td class="num">2.10 [1.98, 2.26]</td><td class="num">0.19</td></tr>
+<tr><th>Banquet</th><td class="num">25M</td><td class="num">4.55 [4.17, 4.99]</td><td class="num">2.44</td><td class="num">2.95 [2.68, 3.39]</td><td class="num">0.60</td></tr>
+<tr><th>SCNet L</th><td class="num">53M</td><td class="num">5.26 [4.81, 5.76]</td><td class="num">2.90</td><td class="num">3.62 [3.19, 4.26]</td><td class="num">1.03</td></tr>
+<tr><th>BS-RoFormer</th><td class="num">329M</td><td class="num">5.53 [5.11, 6.02]</td><td class="num">3.38</td><td class="num">3.82 [3.34, 4.86]</td><td class="num">1.52</td></tr>
+<tr><th>DeFormer</th><td class="num">156M</td><td class="num hl">6.59 [6.01, 7.25]</td><td class="num hl">4.12</td><td class="num hl">4.40 [3.83, 5.52]</td><td class="num hl">1.74</td></tr>
+<tr><th>DeFormer＋對抗精修</th><td class="num">156M</td><td class="num hl2">6.98 [6.35, 7.69]</td><td class="num hl2">4.61</td><td class="num hl2">4.61 [4.02, 5.79]</td><td class="num hl2">1.97</td></tr>
+</tbody></table>
+<p>no-VDB 是扣掉貝斯、鼓、人聲之後的平均，也就是「新加的那幾軌」。我用表 1 的逐槽數字重算 All 與 no-VDB，十個值全部和論文一致 <span class="t c">從表算的</span>。所有對手都用同一份語料、同樣的訓練時程重新訓練；HTDemucs 用它原本的損失，因為那在作者的實驗裡最好 <span class="t">論文 §5.1</span>。表 1 的 SCNet L 逐槽數字和表 2「換上作者損失」那一列完全相同，所以主表的 SCNet 已經吃到作者的損失設計 <span class="t c">從表算的</span>。</p>
+<div class="duo">
+<div class="bars">
+<div class="bar"><span>HTDemucs</span><div class="tr"><div class="f" style="width:33.7%"></div></div><span class="v">2.36</span></div>
+<div class="bar"><span>Banquet</span><div class="tr"><div class="f" style="width:65.0%"></div></div><span class="v">4.55</span></div>
+<div class="bar"><span>SCNet L</span><div class="tr"><div class="f" style="width:75.1%"></div></div><span class="v">5.26</span></div>
+<div class="bar bl"><span>BS-RoFormer</span><div class="tr"><div class="f" style="width:79.0%"></div></div><span class="v">5.53</span></div>
+<div class="bar me"><span>DeFormer</span><div class="tr"><div class="f" style="width:94.1%"></div></div><span class="v">6.59</span></div>
+<div class="bar me"><span>＋對抗精修</span><div class="tr"><div class="f" style="width:99.7%"></div></div><span class="v">6.98</span></div>
+</div>
+<div><p>重畫表 1 內部測試集的 All（dB，滿格 7 dB）。</p><p>DeFormer 的參數只有 BS-RoFormer 的一半不到（156M 對 329M），BS-RoFormer 變大是因為它每個目標一個遮罩估計器，從四軌的 132M 長到 12 軌的 329M <span class="t">論文 §5.1</span>。所以這裡的領先不是靠堆參數。</p></div>
+</div>
+<p>逐槽看領先從哪來（DeFormer 減 BS-RoFormer，內部測試集）：</p>
+<div class="bars">
+<div class="bar me"><span>貝斯</span><div class="tr"><div class="f" style="width:91.7%"></div></div><span class="v">+2.75</span></div>
+<div class="bar me"><span>鼓</span><div class="tr"><div class="f" style="width:77.3%"></div></div><span class="v">+2.32</span></div>
+<div class="bar"><span>木吉他</span><div class="tr"><div class="f" style="width:49.3%"></div></div><span class="v">+1.48</span></div>
+<div class="bar"><span>鋼琴</span><div class="tr"><div class="f" style="width:43.0%"></div></div><span class="v">+1.29</span></div>
+<div class="bar"><span>鍵盤合成器</span><div class="tr"><div class="f" style="width:39.7%"></div></div><span class="v">+1.19</span></div>
+<div class="bar"><span>電吉他</span><div class="tr"><div class="f" style="width:38.7%"></div></div><span class="v">+1.16</span></div>
+<div class="bar"><span>人聲</span><div class="tr"><div class="f" style="width:34.3%"></div></div><span class="v">+1.03</span></div>
+<div class="bar"><span>西塔琴</span><div class="tr"><div class="f" style="width:25.7%"></div></div><span class="v">+0.77</span></div>
+<div class="bar"><span>弦樂</span><div class="tr"><div class="f" style="width:17.3%"></div></div><span class="v">+0.52</span></div>
+<div class="bar"><span>管樂</span><div class="tr"><div class="f" style="width:10.7%"></div></div><span class="v">+0.32</span></div>
+<div class="bar"><span>音效</span><div class="tr"><div class="f" style="width:1.7%"></div></div><span class="v">+0.05</span></div>
+<div class="bar bl"><span>有音高打擊樂</span><div class="tr"><div class="f" style="width:4.3%"></div></div><span class="v">−0.13</span></div>
+</div>
+<p>最大的兩個差距在貝斯與鼓，也就是原本四軌就有的目標；光這兩軌就貢獻了平均差 1.06 裡的 0.42 dB <span class="t c">從表算的</span>。在 MoisesDB 上，鍵盤合成器（0.99 對 1.39）和管樂（2.46 對 2.64）輸給 BS-RoFormer <span class="t">論文表 1</span>。所以「新加的軌拆得更好」這件事成立，但幅度比 All 看起來小：no-VDB 的差在內部是 0.74、在 MoisesDB 是 0.22 dB <span class="t c">從表算的</span>。</p>
+<div class="o"><div class="en">“Two sparse stems are the exception: every model scores near 0 dB on pitched percussion (PP) and sound effects (SFX).”</div><div class="zh">兩個稀疏的軌是例外：每個模型在有音高打擊樂（PP）和音效（SFX）上都接近 0 dB。</div><div class="small">論文 §5.2</div></div>
+
+<h3>附錄 F.1 與表 6：兩種信賴區間</h3>
+<p>表 1 的 All 區間以歌為單位重抽，表 6 的逐槽區間以視窗為單位重抽，各 4,000 次 <span class="t">論文附錄 F.1</span>。作者自己說明後者把同一首歌的片段當成獨立，所以只是描述性的；兩系統比較要看配對 bootstrap。</p>
+<div class="eq"><code>DeFormer：以歌 [6.01, 7.25] 寬 1.24；以視窗 [6.34, 6.81] 寬 0.47 → 2.6 倍<br>BS-RoFormer：以歌 [5.11, 6.02] 寬 0.91；以視窗 [5.36, 5.71] 寬 0.35 → 2.6 倍<br>內部測試集：6.01 − 6.02 = −0.01，兩個以歌為單位的區間重疊 0.01 dB</code></div>
+<div class="o"><div class="en">“Overlapping marginal intervals do not establish that two systems are on par, since all systems are scored on the same windows and their errors correlate.”</div><div class="zh">各自的區間重疊，不代表兩個系統打成平手，因為所有系統都在相同的視窗上評分，誤差是相關的。</div><div class="small">論文附錄 F.1。這句話本身是對的：配對檢定通常比看區間重不重疊更有力。但它也代表內部測試集需要一個配對檢定，而論文只在 MoisesDB 做了。</div></div>
+<p>證明了什麼：MoisesDB 上的領先在以歌為單位的配對 bootstrap 下顯著（+0.58，95% 區間 [+0.09, +0.97]，p=0.026）<span class="t">論文 §5.2</span>。沒證明什麼：內部測試集的 1.06 dB 有多穩，論文只給了各自的區間 <span class="t q">還不確定</span>。依配對檢定在相關誤差下通常更敏感的性質，內部的差距很可能也顯著，但這是推測 <span class="t g">推論</span>。</p>
+
+<h3>圖 5 與 §5.2：最弱的兩軌是怎麼失敗的</h3>
+<p>作者把有音高打擊樂和音效的每個預測分成四類：沒有輸出（能量比參考低 12 dB 以上）、漏成別軌（用非負最小平方擬合，其他軌的權重比目標大）、失真（殘差大於估計的一半）、正確。多數落在「沒有輸出」和「失真」，漏成別軌反而較少；成功的案例中位數分別有 13.01 和 7.26 dB <span class="t">論文 §5.2、圖 5</span>。內容會被送到音色相近的槽：鐘聲到鍵盤合成器、吉他效果到電吉他、音效的上升音到鼓。</p>
+<p>證明了什麼：0 dB 不是「完全不會」，而是中位數被大量的靜音輸出拉下來。沒證明什麼：把音效依音色重新分組會不會好，作者只在結論提出建議 <span class="t">論文 §6</span>。</p>
+
+<h3>圖 6、表 10 與附錄 P：資料量不是主因</h3>
+<p>作者用 46M 的小型 DeFormer，從 21,182 首對齊的歌裡抽出每軌約 14 小時（西塔琴能撐到的上限）共 4,880 首，和同架構在完整語料上訓練的版本比較 <span class="t">論文附錄 P</span>。</p>
+<table><thead><tr><th>槽</th><th class="num">每軌 14 小時</th><th class="num">完整語料</th><th class="num">差</th></tr></thead><tbody>
+<tr><th>鼓</th><td class="num">10.29</td><td class="num">13.47</td><td class="num">−3.18</td></tr>
+<tr><th>鍵盤合成器</th><td class="num">1.28</td><td class="num">4.00</td><td class="num">−2.72</td></tr>
+<tr><th>貝斯</th><td class="num">11.39</td><td class="num">13.84</td><td class="num">−2.45</td></tr>
+<tr><th>鋼琴</th><td class="num">2.98</td><td class="num">4.66</td><td class="num">−1.68</td></tr>
+<tr><th>西塔琴</th><td class="num">2.91</td><td class="num">2.27</td><td class="num">+0.64</td></tr>
+<tr><th>有音高打擊樂</th><td class="num">1.62</td><td class="num">1.31</td><td class="num">+0.31</td></tr>
+<tr><th>音效</th><td class="num">1.21</td><td class="num">0.90</td><td class="num">+0.31</td></tr>
+<tr><th>All</th><td class="num">4.81</td><td class="num">5.94</td><td class="num">−1.13</td></tr>
+</tbody></table>
+<div class="eq"><code>貝斯、鼓、人聲的平均 − 其餘九軌的平均：完整語料 8.29，14 小時 7.01（論文 8.28 → 7.01）<br>有音高打擊樂：完整語料 51.5 小時 → 14 小時，分數幾乎不變</code></div>
+<p>證明了什麼：把資料拉平後，哪些軌容易、哪些軌難的排序沒變，三大軌仍然領先 7 dB，支持「難易主要看音色是否獨特」<span class="t">論文 §5.2.1</span>。沒證明什麼：兩個模型的批次大小、學習率和停止規則都不同（一個早停在 41k 步、一個固定 100k 步），作者也說只能彼此比較 <span class="t">論文附錄 P</span>。西塔琴、音效、有音高打擊樂在 14 小時版本反而略高，區間重疊，可能只是雜訊 <span class="t g">推論</span>。</p>
+
+<h3>§5.2.2 與表 8：無聲時有沒有漏音</h3>
+<table><thead><tr><th>模型（MoisesDB）</th><th class="num">PES (dB)</th><th class="num">殘留 (dBFS)</th><th class="num">漏判 %</th><th class="num">誤啟動 %</th></tr></thead><tbody>
+<tr><th>Banquet</th><td class="num">−34.0</td><td class="num">約 −80</td><td class="num">11.1</td><td class="num">24.7</td></tr>
+<tr><th>HTDemucs</th><td class="num">−34.7</td><td class="num">約 −81</td><td class="num">21.2</td><td class="num">13.3</td></tr>
+<tr><th>SCNet L</th><td class="num">−13.9</td><td class="num">約 −60</td><td class="num">6.4</td><td class="num">45.8</td></tr>
+<tr><th>BS-RoFormer</th><td class="num hl2">−27.6</td><td class="num hl2">約 −74</td><td class="num">7.8</td><td class="num hl2">12.5</td></tr>
+<tr><th>只有 Fusion</th><td class="num">−15.3</td><td class="num">約 −62</td><td class="num">7.5</td><td class="num">22.6</td></tr>
+<tr><th>＋De-Mix</th><td class="num">−20.6</td><td class="num">約 −67</td><td class="num">7.7</td><td class="num">14.5</td></tr>
+<tr><th>DeFormer</th><td class="num">−21.2</td><td class="num">約 −68</td><td class="num hl">7.3</td><td class="num">14.2</td></tr>
+</tbody></table>
+<div class="eq"><code>PES：目標無聲的 1 秒框裡，預測的平均能量（越低越好）；殘留 dBFS = PES − 10·log10(44,100) ≈ PES − 46.4<br>DeFormer 對 BS-RoFormer：−21.2 − (−27.6) = +6.4 dB，DeFormer 在無聲段留下更多聲音<br>De-Mix 對只有 Fusion：PES 低 5.3 dB，誤啟動 22.6% → 14.5%</code></div>
+<p>證明了什麼：De-Mix 明顯減少無聲槽亂出聲 <span class="t">論文 §5.2.2</span>。作者也正確提醒，PES 單獨看會偏好常常輸出靜音的系統，Banquet 和 HTDemucs 的 PES 最低，但漏判率也最高 <span class="t">論文表 8 說明</span>。沒證明什麼：DeFormer 的漏判率最低，但在無聲段的殘留和誤啟動都比 BS-RoFormer 略差，這和聽測「漏音分數最高」並不完全一致 <span class="t c">從表算的</span>。可能的解釋是聽測只放有聲音的片段，或 −68 dBFS 已經低到聽不太出來 <span class="t g">推論</span>。</p>
+
+<h3>表 2 與表 9：逐步消融</h3>
+<table><thead><tr><th>設定</th><th class="num">參數</th><th class="num">內部 All</th><th class="num">內部增量</th><th class="num">MoisesDB</th><th class="num">MoisesDB 增量（p：視窗／歌／藝人）</th></tr></thead><tbody>
+<tr><th>SCNet L（原論文損失）</th><td class="num">53M</td><td class="num">5.12 [4.72, 5.65]</td><td class="num"></td><td class="num">3.58</td><td class="num"></td></tr>
+<tr><th>＋作者的損失</th><td class="num">53M</td><td class="num">5.26 [5.07, 5.43]</td><td class="num">+0.14</td><td class="num">3.74</td><td class="num">+0.16（0.02／0.11／0.17）</td></tr>
+<tr><th>放大成 SCNet XL（自己的損失）</th><td class="num">348M</td><td class="num">5.20 [4.75, 5.71]</td><td class="num">+0.08</td><td class="num">3.62</td><td class="num">+0.04（0.67／1.00／1.00）</td></tr>
+<tr><th>＋作者的損失</th><td class="num">348M</td><td class="num">5.33 [5.12, 5.51]</td><td class="num">+0.13</td><td class="num">3.56</td><td class="num">−0.06（0.27／1.00／1.00）</td></tr>
+<tr><th>＋換成 Fusion</th><td class="num">332M</td><td class="num">5.67 [5.19, 6.28]</td><td class="num">+0.34</td><td class="num">3.85</td><td class="num">+0.29（0.003／0.015／0.091）</td></tr>
+<tr><th>＋換成 De-Mix</th><td class="num">156M</td><td class="num hl">6.63 [6.08, 7.29]</td><td class="num hl">+0.96</td><td class="num hl">4.54</td><td class="num hl">+0.69（全部 ≤0.01）</td></tr>
+<tr><th>＋潛在加法損失（＝DeFormer）</th><td class="num">156M</td><td class="num">6.59 [6.34, 6.81]</td><td class="num">−0.04</td><td class="num">4.40</td><td class="num">−0.14（0.27／1.00／1.00）</td></tr>
+<tr><th>＋對抗精修</th><td class="num">156M</td><td class="num">6.98 [6.74, 7.21]</td><td class="num">+0.39</td><td class="num">4.61</td><td class="num">+0.21（0.003／0.049／0.20）</td></tr>
+</tbody></table>
+<div class="eq"><code>Fusion ＋ De-Mix = 0.34 + 0.96 = 1.30 dB（5.33 → 6.63）<br>算到最終 DeFormer：6.59 − 5.33 = 1.26 dB；參數 156 ÷ 348 = 0.45<br>放大參數 6.6 倍（53M → 348M）只多 5.20 − 5.12 = 0.08 dB</code></div>
+<p>證明了什麼：De-Mix 是最大、也最穩的一步，內部與 MoisesDB、三個抽樣層級都站得住 <span class="t">論文表 9</span>。Fusion 在藝人層級 p=0.091，沒過 0.05；精修在藝人層級 p=0.20 <span class="t">論文表 9</span>。潛在加法損失在兩個測試集都略降，作者保留它是為了「重組」的用途，不是為了分數 <span class="t">論文 §5.4</span>。沒證明什麼：「換成 De-Mix」這一步同時把參數從 332M 降到 156M，也就是說架構和寬度一起變了；每個設定只訓練一次，沒有種子變異 <span class="t g">推論</span>。</p>
+
+<h3>表 3 與附錄 O：合併回四軌還行不行</h3>
+<table><thead><tr><th>方法</th><th class="num">MUSDB18-HQ All</th><th class="num">MUSDB「其他」</th><th class="num">MoisesDB 四軌 All</th></tr></thead><tbody>
+<tr><th>SCNet L（公開權重）</th><td class="num">10.31</td><td class="num">8.21</td><td class="num">11.23</td></tr>
+<tr><th>BS-RoFormer（公開權重）</th><td class="num">10.06</td><td class="num">8.10</td><td class="num">10.97</td></tr>
+<tr><th>HTDemucs（公開權重）</th><td class="num">8.80</td><td class="num">6.45</td><td class="num">10.06</td></tr>
+<tr><th>本篇 K=4（內部語料）</th><td class="num">10.16</td><td class="num">8.25</td><td class="num">11.18</td></tr>
+<tr><th>本篇 K=12 合併成四軌</th><td class="num">9.81</td><td class="num">7.16</td><td class="num">10.88</td></tr>
+<tr><th>本篇 K=4（只用 MUSDB 訓練）</th><td class="num">10.06</td><td class="num">8.05</td><td class="num">10.98</td></tr>
+</tbody></table>
+<p>作者明說這是合理性檢查，不是排名 <span class="t">論文表 3 說明</span>。12 軌合併回四軌比原生四軌少 0.35 dB，幾乎都掉在「其他」：8.25 − 7.16 = 1.09 dB <span class="t c">從表算的</span>。只用 MUSDB 訓練的對手數字是各原論文報告的 9.69、9.80，不是作者重跑的 <span class="t">論文附錄 O</span>。另外附錄 O 說 12 軌模型會把弓拉低音提琴放進「弦樂」，合併時歸到「其他」，而 MoisesDB 把它算在貝斯，這也會讓合併版吃虧 <span class="t">論文附錄 O</span>。</p>
+
+<h3>§5.3、圖 7 與附錄 G：盲聽研究</h3>
+<p>每一軌挑 50 個片段，共 600 段（西塔琴取自內部測試集，其餘取自 MoisesDB 子集）。每個任務給評審參考分軌和一個模型輸出，只評「音質」或「漏音」其中一項，1 到 5 分；每段由 5 人評，每個「軌 × 模型」格子 250 筆評分 <span class="t">論文 §5.3、附錄 G</span>。評的是精修前的 DeFormer <span class="t">論文 §5.3</span>。</p>
+<div class="duo">
+<div class="bars">
+<div class="bar me"><span>DeFormer 音質</span><div class="tr"><div class="f" style="width:82.0%"></div></div><span class="v">4.10</span></div>
+<div class="bar bl"><span>BS-RoFormer 音質</span><div class="tr"><div class="f" style="width:71.4%"></div></div><span class="v">3.57</span></div>
+<div class="bar me"><span>DeFormer 漏音</span><div class="tr"><div class="f" style="width:81.6%"></div></div><span class="v">4.08</span></div>
+<div class="bar bl"><span>BS-RoFormer 漏音</span><div class="tr"><div class="f" style="width:72.8%"></div></div><span class="v">3.64</span></div>
+</div>
+<div><p>重畫 §5.3 的平均分數（滿分 5）。標準差分別是 0.76、0.98、0.75、0.97。</p><p>差距 0.53 和 0.44 分，大約是 BS-RoFormer 一個標準差的一半 <span class="t c">從表算的</span>。論文沒有報告顯著性檢定或效果量 <span class="t">論文 §5.3、附錄 G</span>。</p></div>
+</div>
+<div class="o"><div class="en">“We keep the dropping rule, which credits the baseline rather than our own margin.”</div><div class="zh">我們保留這條排除規則，它讓基準模型得利，而不是放大我們自己的差距。</div><div class="small">論文附錄 G。被標為「播放失敗」的評分多半落在 HTDemucs 近乎無聲的輸出上，丟掉它們等於替 HTDemucs 拿掉了最低分。</div></div>
+<p>證明了什麼：有預先設定的對照題與排除規則，而且沒有評審被排除，沒有事後挑評審的問題 <span class="t">論文附錄 G</span>。沒證明什麼：任務先到先得、分配刻意不平衡，同一位評審可能評同一段的多個系統，評審間的相關沒有被模型化 <span class="t g">推論</span>。</p>
+
+<h3>附錄 F.2、圖 12：潛在空間真的可以相加嗎</h3>
+<div class="eq"><code>整體：潛在相加再解碼的殘差 0.0088，對照的波形路徑 0.136；解碼和與混音的 SI-SDR 43.7 dB<br>兩兩：66 對槽，½(Dec_k(z_k+z_j)+Dec_j(z_k+z_j)) − Dec_k(z_k) − Dec_j(z_j) 的平均 L1 = 2.62×10⁻²<br>＝混音平均振幅的 37.6%</code></div>
+<p>作者坦白：空間在訓練目標的意義下近似可加，但任選兩軌相加並不成立 <span class="t">論文附錄 F.2</span>。這對想拿潛在向量做「重新混音」的人很重要。</p>
+
+<h3>附錄 L：成本</h3>
+<div class="eq"><code>訓練：150,000 步 × 批次 256 × 4 秒 ≈ 3,840 萬個片段，約 5×10²¹ FLOPs<br>GPU 時數粗估：23k 步 × 64 卡 + 127k 步 × 128 卡，牆鐘 101 小時 → 約 1.2 萬（論文：約 1.1 萬 H100 小時）<br>對抗精修另加約 5 千 GPU 小時；推論在一張 H100 上 4.6 倍即時</code></div>
+<p>我的粗估假設每一步花的時間相同，所以和論文的 1.1 萬有點落差 <span class="t c">從表算的</span>。重點是：重現主模型需要上萬 GPU 小時，加上不公開的語料，學術單位幾乎無法從頭重訓 <span class="t g">推論</span>。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 同一張消融表，兩種信賴區間</h3><p>表 2 裡，SCNet L 原版 [4.72, 5.65]、SCNet XL [4.75, 5.71]、Fusion [5.19, 6.28]、De-Mix [6.08, 7.29] 寬約 0.9–1.2 dB；但「換上作者損失」的兩列 [5.07, 5.43]、[5.12, 5.51] 和最終 DeFormer [6.34, 6.81] 只寬約 0.4–0.5 dB <span class="t">論文表 2</span>。後者正好等於附錄表 6 以視窗為單位的區間，前者的寬度則像表 1 以歌為單位的區間 <span class="t c">從表算的</span>。表 2 的說明沒有交代，讀者會以為作者的損失讓結果更穩定 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>2. 內部測試集沒有配對檢定</h3><p>摘要的主數字是內部測試集的 +1.06 dB <span class="t">論文摘要</span>，但配對 bootstrap 只在 MoisesDB 做（+0.58，p=0.026）<span class="t">論文 §5.2、附錄 F.1</span>。內部的兩個以歌為單位的區間只重疊 0.01 dB <span class="t c">從表算的</span>。作者附錄 F.1 自己說重疊不代表打平，那麼同樣的配對檢定也應該補在內部測試集上 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>3. 「1.30 dB」不是最終模型</h3><p>緒論與結論說 Fusion 和 De-Mix 帶來 1.30 dB，而且參數不到一半 <span class="t">論文 §1、§6</span>。這是 5.33 → 6.63，6.63 是還沒加潛在加法損失的版本；最終 DeFormer 是 6.59，相對同一基準是 1.26 dB <span class="t c">從表算的</span>。比較對象 SCNet XL 加作者損失在 MoisesDB 反而比原版低（3.56 對 3.58），拿它當基準會讓增量看起來大一點 <span class="t">論文表 9</span>。</p></div>
+<div class="card"><h3>4. 漏音分數最好，無聲段殘留卻較多</h3><p>聽測說 DeFormer 漏音最少（4.08 對 3.64）<span class="t">論文 §5.3</span>，但在目標無聲的片段，DeFormer 的殘留約 −68 dBFS，BS-RoFormer 約 −74 dBFS，誤啟動 14.2% 對 12.5% <span class="t">論文表 8</span>。§5.2.2 有提到這點，但摘要和結論只講聽測 <span class="t">論文 §5.2.2</span>。兩種「漏音」量的東西不一樣：聽測問的是有聲片段裡混進別軌，表 8 量的是該安靜時有沒有出聲 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>5. 訓練配方沒有逐項消融</h3><p>摘要說 DeFormer 結合架構與「為稀疏、偏斜監督設計的訓練配方」<span class="t">論文摘要</span>，但錨點取樣、無聲槽懲罰、重組一致性、多標籤加總，在表 2 被打包成一列「our losses」，合計只多 0.13–0.14 dB <span class="t">論文表 2</span>。錨點取樣和 p<sub>mix</sub> 根本沒有對照組，它們對稀有軌有沒有幫助不知道 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>6. 聽測的是另一個版本</h3><p>客觀分數的最佳數字來自對抗精修後的版本（6.98），聽測用的是精修前的版本 <span class="t">論文 §5.3</span>。精修會改變音色與細節，客觀與主觀兩邊的「DeFormer」不是同一個模型。論文也沒有報告聽測的顯著性檢定，只給平均與標準差 <span class="t">論文 §5.3、附錄 G</span>。</p></div>
+<div class="card"><h3>7. 語料不公開，釋出時程說法不一</h3><p>可重現性聲明寫明內部語料不釋出，釋出的是 MoisesDB 片段清單、分類對照、評分程式和預測 <span class="t">論文可重現性聲明</span>。結論說「We release our checkpoints」，倫理聲明則說程式與權重在錄取後釋出 <span class="t">論文 §6、倫理聲明</span>。附錄 J 也說片段清單會「跟著程式」一起分享 <span class="t">論文附錄 J</span>。在釋出之前，連 MoisesDB 上的 12 軌數字也無法獨立驗證 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>8. MoisesDB 子集的段數對不起來</h3><p>MoisesDB 和 12 軌分類法不同（例如弓拉低音提琴在 MoisesDB 算貝斯），所以作者挑片段、人工修正標籤，強調挑選沒用到任何模型輸出、評估前就凍結 <span class="t">論文 §5.1、附錄 I</span>，這點做得好。但附錄 I 說每種軌至少收集 50 段，§5.1 卻說總共 304 段，11 軌平均只有約 27.6 段 <span class="t c">從表算的</span>；聽測又說每軌 50 段取自這個子集 <span class="t">論文 §5.3</span>。可能是一段同時計入好幾軌，或「50」指的是候選數，論文沒有說清楚 <span class="t q">還不確定</span>。段數少也讓逐槽區間很寬，例如有音高打擊樂 0.08 [0.03, 1.20] <span class="t">論文表 6</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §3、§4.3、§5.2–5.4、附錄 E、F、G、M、N、P</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>12 軌比 4 軌難，難在音色糾纏、標籤不確定、監督稀疏偏斜。</b> 撐點：圖 1 相似度 0.45 以上、三人一致僅 56.4%、圖 2 時數差一個數量級 <span class="t">論文 §3</span>。強度：中高。但相似度只來自一個自訓的分類器。</li>
+<li><b>所以各軌要在分離時明確互動。</b> 撐點：De-Mix 在內部 +0.96、在 MoisesDB +0.69，三個抽樣層級都顯著 <span class="t">論文表 2、表 9</span>；誤啟動從 22.6% 降到 14.5% <span class="t">論文表 8</span>。強度：高。這是全文最硬的一環，但架構與參數量同時改變、只有一個種子。</li>
+<li><b>讓解碼串流讀跳接特徵（Fusion）也有幫助。</b> 撐點：內部 +0.34、MoisesDB +0.29 <span class="t">論文表 2、表 9</span>。強度：中。藝人層級 p=0.091。</li>
+<li><b>為稀疏設計的訓練配方能救稀有軌。</b> 撐點：只有打包的「our losses」+0.13–0.14 <span class="t">論文表 2</span>。強度：低。這是最弱的一環：錨點取樣與無聲懲罰沒有單獨的對照，而最稀有的有音高打擊樂、音效仍接近 0 dB。</li>
+<li><b>DeFormer 比所有重訓的對手好。</b> 撐點：內部 6.59 對 5.53，MoisesDB 配對 +0.58、p=0.026 <span class="t">論文表 1、§5.2</span>。強度：中高。內部沒有配對檢定，MoisesDB 上鍵盤合成器與管樂輸。</li>
+<li><b>人耳也聽得出差別。</b> 撐點：音質 4.10 對 3.57、漏音 4.08 對 3.64，80 位評審 <span class="t">論文 §5.3</span>。強度：中。評的是精修前版本，沒有檢定，無聲段殘留反而較多。</li>
+<li><b>哪些軌難，主要看音色而不是資料量。</b> 撐點：每軌 14 小時的等量實驗，三大軌與其餘九軌的差只從 8.29 縮到 7.01 <span class="t">論文附錄 P 表 10</span>。強度：中。小模型、不同訓練設定、只有一次。</li>
+</ol>
+
+<h3>你的版本：用公開資料檢驗最弱的一環</h3>
+<p>不需要內部語料和上萬 GPU 小時，也能檢驗「為稀疏設計的取樣與懲罰到底有沒有用」，以及「內部的 1.06 dB 經不經得起配對檢定」這一類問題。如果你的方向是學習分析，這套做法本身就值得借：以學生（而不是以每一筆作答）為單位做 bootstrap，和這裡以歌而不是以片段為單位是同一個道理；錨點取樣則是處理少見行為類別的一種平衡抽樣 <span class="t g">推論</span>。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>跑下面的程式，重算表 1、2、8、10 的平均、增量與區間寬度。再用 MoisesDB 公開的 240 首歌，照 §5.1 的作法（museval v0.4.1、1 秒窗取中位數）評分任一個公開的四軌模型，分別以片段和以歌為單位做 bootstrap，親眼看區間寬度差幾倍。</p></div>
+<div class="card"><b>第 2 週</b><p>在 MoisesDB 依藝人切出訓練與測試，挑 6 軌（貝斯、鼓、人聲、鋼琴、電吉他、管樂），訓練一個小型 SCNet（約 10M 參數），做兩組：一般隨機切片，對照錨點均勻取樣加 p<sub>mix</sub>=10%。每組 3 個種子。</p></div>
+<div class="card"><b>第 3 週</b><p>在錨點版本上再加無聲槽懲罰（式 L_absent，權重照附錄 E 從 0.14 開始，再試 0.5、1.0），用附錄 M 的 PES、漏判率、誤啟動率評估，檢查「懲罰加重會不會讓稀有軌更常輸出靜音」。</p></div>
+<div class="card"><b>第 4 週</b><p>所有比較都用以歌為單位的配對 bootstrap 報告差值與 95% 區間，並列出逐槽結果與種子間標準差。若錨點取樣的效果小於種子雜訊，就代表本篇最弱的一環在小規模下也站不住。</p></div>
+</div>
+<p>重算用的程式（只用論文表 1、2、8、10 與附錄 E、L 的數字，不需要原始資料，Python 3 標準函式庫即可）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># DeFormer (arXiv 2612.27220) 重算：只用論文表 1、2、6、8、9、10 與附錄 E、L 的數字
+slots = ["Bass","Drum","Vocl","Keys","SFX","EGtr","Pian","AGtr","Strg","Wind","PPrc","Sitr"]
+
+# 表 1 內部測試集（12 個槽）
+internal = {
+ "Banquet":     [12.72,12.20,7.69,2.93,0.24,3.72,3.21,4.65,2.35,3.46,0.29,1.15],
+ "HTDemucs":    [9.66,9.50,4.87,1.16,0.00,0.33,0.36,1.82,0.09,0.57,0.00,0.00],
+ "SCNet L":     [14.40,13.85,8.83,3.62,0.19,4.66,3.62,5.91,2.61,4.09,0.03,1.33],
+ "BS-RoFormer": [13.37,13.15,9.34,3.57,0.37,4.98,4.27,5.89,3.47,5.27,0.23,2.40],
+ "DeFormer":    [16.12,15.47,10.37,4.76,0.42,6.14,5.56,7.37,3.99,5.59,0.10,3.17],
+}
+# 表 1 MoisesDB（沒有 sitar，11 個槽）
+moises = {
+ "Banquet":     [11.17,9.84,6.64,0.28,0.00,1.28,0.90,1.35,0.37,0.64,0.00],
+ "HTDemucs":    [8.88,7.91,4.76,0.30,0.00,0.43,0.17,0.57,0.02,0.02,0.01],
+ "SCNet L":     [12.20,11.35,8.07,0.66,0.13,1.83,1.39,2.14,0.95,1.09,0.02],
+ "BS-RoFormer": [11.35,10.47,8.04,1.39,0.12,2.75,1.95,2.28,1.00,2.64,0.01],
+ "DeFormer":    [13.41,11.92,9.15,0.99,0.33,2.89,2.42,3.38,1.37,2.46,0.08],
+}
+mean = lambda xs: sum(xs) / len(xs)
+print("== All 與 no-VDB 是逐槽中位數的平均 ==")
+for name in internal:
+    a, m = internal[name], moises[name]
+    print(f"{name:12s} 內部 All {mean(a):.2f}  no-VDB {mean(a[3:]):.2f} | MoisesDB All {mean(m):.2f}  no-VDB {mean(m[3:]):.2f}")
+
+print("\n== 領先幅度 ==")
+print("內部 6.59-5.53 =", round(6.59 - 5.53, 2), "  MoisesDB 4.40-3.82 =", round(4.40 - 3.82, 2))
+wins_i = [s for s, d, b in zip(slots, internal["DeFormer"], internal["BS-RoFormer"]) if d &gt; b]
+loss_m = [s for s, d, b in zip(slots, moises["DeFormer"], moises["BS-RoFormer"]) if d &lt; b]
+print("內部贏 BS-RoFormer 的槽數", len(wins_i), "/ 12；MoisesDB 輸的槽", loss_m)
+gain = [round(d - b, 2) for d, b in zip(internal["DeFormer"], internal["BS-RoFormer"])]
+print("內部逐槽差", dict(zip(slots, gain)))
+print("其中 Bass+Drum 兩槽貢獻的平均差", round((gain[0] + gain[1]) / 12, 2), "dB")
+
+print("\n== 表 2 消融：1.30 是怎麼算的 ==")
+steps = [("SCNet XL+our losses", 5.33, 348), ("+Fusion", 5.67, 332), ("+De-Mix", 6.63, 156), ("+add. loss = DeFormer", 6.59, 156)]
+for (n0, v0, _), (n1, v1, p1) in zip(steps, steps[1:]):
+    print(f"{n1:22s} {v1 - v0:+.2f}")
+print("Fusion+De-Mix 合計", round(6.63 - 5.33, 2), "；若算到最終 DeFormer 6.59 則是", round(6.59 - 5.33, 2))
+print("參數比 156/348 =", round(156 / 348, 2), "；放大 SCNet L 到 XL 只多", round(5.20 - 5.12, 2), "dB")
+
+print("\n== 信賴區間寬度：表 1（以歌為單位）對表 2／表 6（以視窗為單位）==")
+for n, t1, t6 in [("DeFormer", (6.01, 7.25), (6.34, 6.81)), ("BS-RoFormer", (5.11, 6.02), (5.36, 5.71))]:
+    print(f"{n:12s} 歌單位寬 {t1[1]-t1[0]:.2f}  視窗單位寬 {t6[1]-t6[0]:.2f}  比例 {(t1[1]-t1[0])/(t6[1]-t6[0]):.1f} 倍")
+
+print("\n== 表 8 MoisesDB 靜音與漏音 ==")
+t8 = {"BS-RoFormer": (-27.6, 7.8, 12.5), "Fusion only": (-15.3, 7.5, 22.6), "+De-Mix": (-20.6, 7.7, 14.5), "DeFormer": (-21.2, 7.3, 14.2)}
+for n, (pes, miss, fa) in t8.items():
+    print(f"{n:12s} PES {pes} dB → 殘留約 {pes - 46.4:.0f} dBFS  漏判 {miss}%  誤啟動 {fa}%")
+print("DeFormer 比 BS-RoFormer 在靜音段多出", round(-21.2 - (-27.6), 1), "dB 殘留")
+
+print("\n== 表 10 等量資料實驗（S 模型 46M）==")
+s14  = [11.39,10.29,8.52,1.28,1.21,5.16,2.98,4.87,2.55,4.92,1.62,2.91]
+full = [13.84,13.47,9.15,4.00,0.90,5.81,4.66,6.45,3.73,5.65,1.31,2.27]
+for tag, v in [("14h", s14), ("full", full)]:
+    print(tag, "All", round(mean(v), 2), " no-VDB", round(mean(v[3:]), 2), " BDV-其他差", round(mean(v[:3]) - mean(v[3:]), 2))
+print("逐槽變化(14h-full)", dict(zip(slots, [round(a - b, 2) for a, b in zip(s14, full)])))
+
+print("\n== 附錄 E、L ==")
+w = {"l1": 1.0, "mel": 1.0, "cstft": 2.0, "absent": 0.14, "remix": 1.0, "add": 0.5}
+print("平衡器權重總和", sum(w.values()), " cstft 占比", round(w["cstft"] / sum(w.values()), 2))
+print("訓練樣本數 150k x 256 =", 150_000 * 256, " 約", round(150_000 * 256 * 4 / 3600), "小時音訊")
+print("GPU 小時估算 23k/150k*101h*64 + 127k/150k*101h*128 =",
+      round(23 / 150 * 101 * 64 + 127 / 150 * 101 * 128))
+print("聽測：每格", 50 * 5, "筆評分；600 段 x 5 位 =", 600 * 5, "筆／模型")</pre>
+<p class="small">我實際跑過這段程式，輸出和本頁表格與算式一致 <span class="t c">從表算的</span>。表 10 完整語料的 no-VDB 算出 3.86，論文寫 3.87，差在四捨五入。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. MoisesDB 已經支援超過四軌，為什麼還要自己標註 1.5 萬首？</summary><p>MoisesDB 只有 240 首，作者認為拿來評估可以，訓練當今最好的模型不夠 <span class="t">論文 §1、§3</span>。所以內部語料用來訓練，MoisesDB 只當分布外測試，而且從不用來設計、調參或挑模型 <span class="t">論文 §5.1</span>。代價是主結果建在不公開的資料上。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. De-Mix 和「一個解碼器輸出 12 個通道」有什麼不同？</summary><p>一般的子頻帶模型，目標只在輸出端分岔，彼此沒有明確互動 <span class="t">論文 §2</span>。De-Mix 在瓶頸就把特徵展開成 12 條串流，每條有自己的權重，但注意力是 12 條一起算，所以一條串流可以「看到」其他串流拿走了什麼。之後用共用解碼器，只有最後一層每槽各自；若最後一層也共用，12 條輸出幾乎一模一樣（餘弦 0.99999）<span class="t">論文 §4.2、附錄 D.2</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 「1.30 dB、參數不到一半」這句話要怎麼讀？</summary><p>是表 2 從「SCNet XL 加作者損失」（348M，5.33）到「換成 De-Mix」（156M，6.63）的差，Fusion 占 0.34、De-Mix 占 0.96 <span class="t">論文表 2</span>。最終 DeFormer 加了潛在加法損失後是 6.59，所以相對同一基準是 1.26 <span class="t c">從表算的</span>。「參數不到一半」是 156/348 = 0.45。注意 De-Mix 這一步同時換架構又縮小，無法分開兩者的效果 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 表 1 的 [6.01, 7.25] 和 [5.11, 6.02] 幾乎相碰，DeFormer 真的比較好嗎？</summary><p>區間重疊不等於沒差，因為所有系統在同樣的片段上評分，誤差相關，配對檢定通常更有力 <span class="t">論文附錄 F.1</span>。MoisesDB 的配對檢定顯著（p=0.026）<span class="t">論文 §5.2</span>。但內部測試集沒有報告配對檢定，所以嚴格說只能說「很可能較好」<span class="t q">還不確定</span>。好的回答要能說出以歌和以片段為單位的差別，以及為什麼主表用前者。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 有音高打擊樂和音效為什麼接近 0 dB？</summary><p>失敗分析顯示多半是模型乾脆不輸出（能量低於參考 12 dB 以上）或失真，漏到別軌反而較少；成功的案例中位數其實有 13.01 和 7.26 dB <span class="t">論文 §5.2、圖 5</span>。cSDR 取中位數，大量靜音輸出會把中位數拉到 0 附近 <span class="t">論文 §5.3</span>。內容常被送到音色相近的槽，例如音效的上升音被當成鼓。等量實驗也顯示多給資料沒用：有音高打擊樂從 51.5 小時降到 14 小時，分數幾乎不變 <span class="t">論文附錄 P</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 等量資料實驗能支持什麼結論？不能支持什麼？</summary><p>能支持：在每軌約 14 小時的條件下，貝斯、鼓、人聲依然遠遠領先，難易排序不太變，和「音色是否獨特」一致 <span class="t">論文附錄 P</span>。不能支持：這是 46M 的小模型、批次與學習率、停止規則都和完整語料版本不同，作者也說只能兩者互比 <span class="t">論文附錄 P</span>。而且等量是靠抽整條分軌，伴奏的組成也跟著變了 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. PES 越低越好，Banquet 的 PES 最低，為什麼它不是最好？</summary><p>PES 只看「目標無聲時預測有多大聲」，一個常常乾脆輸出靜音的系統 PES 會很漂亮。Banquet 和 HTDemucs 的 PES 最低，但漏判率（該有聲卻輸出靜音）也最高，分別 11.1% 和 21.2% <span class="t">論文表 8</span>。所以要和漏判率一起看。DeFormer 漏判率最低（7.3%），但 PES 比 BS-RoFormer 高 6.4 dB <span class="t c">從表算的</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果要把分類法改成「依音色分組」，這篇的哪些部分可以沿用、哪些要重做？</summary><p>結論建議寬泛的類別也許該依音色而不是樂器名稱來分 <span class="t">論文 §6</span>。架構可以沿用，因為 K 只是 De-Mix 展開的串流數；多標籤加總的損失也能處理一條分軌屬於多個槽的情況 <span class="t">論文附錄 H</span>。要重做的是標註（三人標註、兩兩交集）、98 → 19 → 12 的對照表、MoisesDB 子集的挑選與人工校正，以及所有對手的重訓 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇是 Meta 的 FAIR 和希伯來大學的預印本，問題是：音樂分離能不能不要只拆成鼓、貝斯、人聲和「其他」，而是直接拆成 12 軌。他們先標註了約 1.5 萬首分軌歌曲，發現難點有三個：多出來的軌彼此音色很像、連專家都只有 56.4% 標得一樣、稀有的軌資料少到一個數量級。模型 DeFormer 建在 SCNet 上，在瓶頸把混音展開成 12 條串流讓它們互相做注意力，再用共用解碼器一次輸出。內部測試集平均 6.59 dB，比最強對手多 1.06；在公開的 MoisesDB 多 0.58，配對檢定顯著；80 位評審的盲聽也給它最高分。最可信的是 De-Mix 這一步，在兩個測試集都穩定加分。要打折的是：內部的領先沒有配對檢定，消融表混用兩種信賴區間，「1.30 dB」算到的不是最終模型，無聲時的殘留反而比對手多，而且訓練資料不公開。音效和有音高的打擊樂，所有模型都還在 0 dB 附近。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 CC BY-NC-SA 4.0 授權。這個授權允許轉載與改作，但限非商業用途，而且衍生作品要用同樣授權釋出；本站只在 CC BY、CC BY-SA、CC0 三種授權下放原圖與逐段中英對照。因此本頁不放原圖、不做逐段中英對照，改成逐節中文導讀：每節用自己的話講清楚，只引一兩句短引文並附中譯。需要原文請讀「來源」裡的 HTML 或 PDF。</p>
+
+<h3>摘要</h3>
+<p>音樂分離是把立體聲混音拆回各組樂器的音軌，現在多數系統只拆成四軌。本篇提出 DeFormer，一次拆成 12 軌。從 4 到 12 需要更細緻的樂器線索，因為目標更稀疏、音色更糾纏。DeFormer 結合加強各軌互動的架構，和針對稀疏、偏斜監督的訓練配方；在內部測試集平均 6.59 dB，比同樣重新訓練的四個對手中最好的多 1.06 dB，專家盲聽在音質與漏音上也明顯領先。</p>
+<div class="o"><div class="en">“Currently, most systems separate a given mixture considering a four-stem convention: drums, bass, vocals and a residual other that absorbs every other instrument.”</div><div class="zh">目前多數系統都依四軌慣例來拆混音：鼓、貝斯、人聲，以及一個吸收其他所有樂器的「其他」。</div><div class="small">論文摘要</div></div>
+
+<h3>§1 緒論</h3>
+<p>作者先指出四軌劃分反映的是資料的樣子，不是想要的分類：乾淨、對齊的逐樂器分軌很難取得，最大的公開資料 MoisesDB 只有 240 首。標註約 1.5 萬首後，他們整理出三個在四軌以上變得更尖銳的難點：目標糾纏、標籤不確定且不互斥、監督稀疏且偏斜。三項貢獻分別是難點與失敗分析、DeFormer、以及在 MoisesDB 上可重現的 12 軌評估 <span class="t">論文 §1</span>。</p>
+<div class="o"><div class="en">“a real mix’s guitars, keys and woodwinds collapse into other, a placeholder rather than a source.”</div><div class="zh">真實混音裡的吉他、鍵盤和木管都被塞進「其他」，那只是一個佔位的格子，不是一個聲源。</div><div class="small">論文 §1</div></div>
+<div class="o"><div class="en">“Naming an isolated stem’s family is subjective, not measurement”</div><div class="zh">替一條分軌說出它屬於哪個樂器家族，是主觀判斷，不是測量。</div><div class="small">論文 §1</div></div>
+
+<h3>§2 相關研究</h3>
+<p>從非負矩陣分解、學習式遮罩，到 MUSDB18 確立四軌與 SDR 的報告慣例；波形與頻譜兩條路線後來在 HTDemucs 等混合模型會合，近年則是子頻帶模型（BSRNN、BS-RoFormer、SCNet）最強。超過四軌的研究多半限在單一樂器家族（鼓、合唱、管弦樂），或像 Banquet 那樣一次查詢一軌。明確讓各來源互相作用的設計，則來自 X-UMX、生成式分離和多模態生成的聯合注意力 <span class="t">論文 §2</span>。</p>
+<div class="o"><div class="en">“Four stems became the standard target set for reasons of data and convention rather than of method.”</div><div class="zh">四軌會成為標準目標，是因為資料與慣例，而不是方法上的理由。</div><div class="small">論文 §2</div></div>
+<div class="o"><div class="en">“We depart from these: all targets are emitted in one pass from a decoder shared across slots”</div><div class="zh">我們和這些做法不同：所有目標由一個各槽共用的解碼器一次輸出。</div><div class="small">論文 §2</div></div>
+
+<h3>§3 資料</h3>
+<p>語料依藝人切成 13,741／783／765 首。三段分析分別支撐三個難點：分類器嵌入顯示新加的軌都有相似度 0.45 以上的近親；三位專業製作人只有 56.4% 完全一致，改用兩兩交集保留 94.0% 並允許多標籤；各軌時數差一個數量級，49% 的歌只有 4 或 5 軌。訓練樣本用均勻抽出的錨點軌來組，另有 10% 機率從別首歌補空槽 <span class="t">論文 §3</span>。</p>
+<div class="o"><div class="en">“drawn uniformly over the 12 types so that rare stems anchor as often as common ones.”</div><div class="zh">在 12 種軌之間均勻抽取，讓稀有的軌和常見的軌一樣常當錨點。</div><div class="small">論文 §3</div></div>
+
+<h3>§4 方法</h3>
+<p>§4.1 把問題寫成：混音是 K 軌之和，模型要從混音還原各軌；分離發生在潛在層，每槽一個潛在向量，用共用主幹加每槽一層輸出來解碼，並把「潛在向量相加再解碼等於混音」當成次要目標。§4.2 說明架構：保留 SCNet 的 SD／SU，換掉融合與分離模組，用 De-Mix 和 Fusion 取代；位置編碼延伸成兩個軸的 FIS-RoPE。§4.3 說明損失：三種重建項，加上重組一致性、無聲槽懲罰與潛在加法三個正則項，以梯度平衡器合併，最後再用對抗損失與特徵匹配精修 5 萬步 <span class="t">論文 §4</span>。</p>
+<div class="o"><div class="en">“streams interact with one another only in De-Mix.”</div><div class="zh">串流之間只在 De-Mix 裡互相作用。</div><div class="small">論文 §4.2</div></div>
+
+<h3>§5.1 實驗設定</h3>
+<p>評估用內部測試集（2,640 段 4 秒片段）與 MoisesDB 子集（304 段，沒有西塔琴，所以平均 11 軌）。cSDR 用 museval v0.4.1，以 1 秒窗計算取中位數。四個對手（HTDemucs、SCNet、BS-RoFormer、Banquet）都在同一份語料、同樣時程下重新訓練成 12 軌 <span class="t">論文 §5.1</span>。</p>
+<div class="o"><div class="en">“MoisesDB is fully disjoint from our corpus and serves as an out-of-distribution test set; it was never used for design, tuning or model selection”</div><div class="zh">MoisesDB 和我們的語料完全不重疊，作為分布外測試集；它從未用於設計、調參或挑選模型。</div><div class="small">論文 §5.1</div></div>
+
+<h3>§5.2 客觀結果</h3>
+<p>DeFormer 在內部測試集除了有音高打擊樂以外都最好，在 MoisesDB 除了鍵盤合成器與管樂以外都最好；精修後再升到 6.98 與 4.61。失敗分析把最弱兩軌的錯誤分成無輸出、漏到別軌、失真與正確；等量資料實驗說明難易主要不由資料量決定；靜音段指標顯示 De-Mix 大幅減少誤啟動 <span class="t">論文 §5.2</span>。</p>
+<div class="o"><div class="en">“Two sparse stems are the exception: every model scores near 0 dB on pitched percussion (PP) and sound effects (SFX).”</div><div class="zh">兩個稀疏的軌是例外：每個模型在有音高打擊樂和音效上都接近 0 dB。</div><div class="small">論文 §5.2</div></div>
+
+<h3>§5.3 主觀評估</h3>
+<p>80 位有音樂製作經驗的評審，對 600 段、5 個系統的輸出分別評音質或漏音。DeFormer 兩項都最高，且分數分布最集中。作者自己聽過所有輸出，最難的情況是音域重疊、同步演奏相同音符的兩種樂器，例如電吉他與小號；Banquet 在這些情況漏音較少，但有明顯的壓縮與失真 <span class="t">論文 §5.3</span>。作者也提醒 cSDR 偏重能量大的頻段，人耳對高頻缺失更敏感。</p>
+<div class="o"><div class="en">“which the taxonomy separates but the spectrum does not.”</div><div class="zh">分類法把它們分開了，但頻譜沒有。</div><div class="small">論文 §5.3，談電吉他與小號同步演奏的情況。</div></div>
+<div class="o"><div class="en">“The cSDR measure rewards waveform agreement, impacted notably by the more energetic components of the spectrum, and could also demonstrate median collapse as happened in SFX and PP.”</div><div class="zh">cSDR 獎勵波形吻合，主要受頻譜中能量較大的成分影響，也可能出現中位數崩塌，就像音效與有音高打擊樂那樣。</div><div class="small">論文 §5.3</div></div>
+
+<h3>§5.4 消融</h3>
+<p>固定訓練目標，從 SCNet 逐步換上作者的損失、放大參數、換 Fusion、換 De-Mix、加潛在加法損失、對抗精修。放大到 348M 只多 0.08 dB；De-Mix 是最大的一步；加法損失不加分，保留是為了重組用途；精修多 0.39 dB。附錄 N 在 MoisesDB 上重做同一組比較 <span class="t">論文 §5.4、附錄 N</span>。</p>
+<div class="o"><div class="en">“In a sequential ablation with the objective held fixed, our proposed Fusion and De-Mix components improve mean cSDR by 1.30 dB over the 348M-parameter scaled SCNet baseline while using fewer than half as many parameters”</div><div class="zh">在固定目標的逐步消融中，我們提出的 Fusion 與 De-Mix 相對 348M 參數的放大版 SCNet，把平均 cSDR 提高 1.30 dB，參數卻不到一半。</div><div class="small">論文 §1，對應 §5.4 的結果。這裡的終點是未加潛在加法損失的 6.63。</div></div>
+
+<h3>§6 結論</h3>
+<p>作者重述 DeFormer 的設計與 1.30 dB 的增益，並承認音效與有音高打擊樂仍然困難：音色獨特的西塔琴即使資料少也拆得不錯，音色重疊的來源則出現輸出崩塌、跨目標漏音或分配不完整。建議未來依音色重新分類、重新標註與重訓 <span class="t">論文 §6</span>。倫理聲明說明標註與聽測由外部廠商執行，程式與權重在錄取後釋出；可重現性聲明說明內部語料不公開。</p>
+<div class="o"><div class="en">“These failure modes suggest that broad categories may benefit from partitioning by timbral profile rather than instrument name.”</div><div class="zh">這些失敗模式顯示，寬泛的類別也許該依音色特徵而不是樂器名稱來劃分。</div><div class="small">論文 §6</div></div>
+
+<h3>附錄 A–C 分類、標註與共現</h3>
+<p>附錄 A 把 98 種樂器標籤歸成 19 個家族、再歸成 12 個槽，沒有「其他」；合併回四軌時，有音高打擊樂歸到「其他」而不是鼓。附錄 B：397 位有製作背景的標註者，每條分軌 3 人，各聽 3 段不重疊的 5 秒片段。附錄 C 的共現矩陣顯示鼓、貝斯、鍵盤合成器幾乎無所不在，稀有家族總是在濃密的伴奏中學習 <span class="t">論文附錄 A–C</span>。</p>
+<div class="o"><div class="en">“maps 98 instrument labels onto 12 stems with no residual other stem”</div><div class="zh">把 98 種樂器標籤對應到 12 軌，不留殘餘的「其他」軌。</div><div class="small">論文 §1，描述附錄 A 的分類法。</div></div>
+
+<h3>附錄 D–F 架構、訓練與補充結果</h3>
+<p>附錄 D 給出完整超參數：44.1 kHz 立體聲、4 秒片段、編碼器維度 [4, 240, 480, 960]、De-Mix 6 個聯合注意力區塊、總參數 155.79M。附錄 E 說明 AdamW、峰值學習率 3×10⁻⁴、15 萬步、梯度平衡器權重與取樣細節。附錄 F.1 說明兩種 bootstrap 與配對檢定，表 6 給逐槽區間；F.2 檢驗潛在空間的加法性 <span class="t">論文附錄 D–F</span>。</p>
+<div class="o"><div class="en">“That unit treats windows as independent, which they are not”</div><div class="zh">以視窗為單位，等於把視窗當成彼此獨立，但它們並不獨立。</div><div class="small">論文附錄 F.1</div></div>
+<div class="o"><div class="en">“The space is therefore approximately additive in the sense the objective trains on, yet not in a per-set pairwise additivity manner over an arbitrary pair of slots.”</div><div class="zh">因此這個空間在訓練目標的意義下近似可加，但任選兩個槽相加並不成立。</div><div class="small">論文附錄 F.2</div></div>
+
+<h3>附錄 G 聽測流程</h3>
+<p>評審看不到系統名稱，也不知道比較了幾個模型；系統順序打亂，任務先到先得，每段 5 人。排除被標為播放失敗的評分，事先設定以對照題剔除評審的規則，結果沒有評審被剔除 <span class="t">論文附錄 G</span>。</p>
+<div class="o"><div class="en">“Raters never see system identities, nor learn how many models we compare.”</div><div class="zh">評審從未看到系統名稱，也不知道我們比較了多少個模型。</div><div class="small">論文附錄 G</div></div>
+
+<h3>附錄 H–J 完整目標函數與 MoisesDB 子集</h3>
+<p>附錄 H 寫出完整損失，說明一條分軌屬於多個槽時，用分軌與槽的二部圖連通分量把估計與參考分別加總後再比較。附錄 I 說明 MoisesDB 子集如何挑選與凍結；附錄 J 說片段清單會跟程式一起釋出 <span class="t">論文附錄 H–J</span>。</p>
+<div class="o"><div class="en">“Selection used no model outputs or separation scores, and the resulting list was frozen before evaluation.”</div><div class="zh">挑選時沒有用到任何模型輸出或分離分數，結果清單在評估前就凍結。</div><div class="small">論文附錄 I</div></div>
+
+<h3>附錄 K–L 語料與成本</h3>
+<p>表 7：總共 15,289 首、815.0 小時，其中 723.5 小時至少有兩軌同時發聲；39 種曲風，以電子（約 17%）、流行（約 13.5%）、電影配樂（約 4.9%）最多。5.9% 的分軌含一個以上的家族，1.06% 跨一個以上的槽。訓練約 1.1 萬 H100 小時，推論 4.6 倍即時 <span class="t">論文附錄 K–L</span>。</p>
+<div class="o"><div class="en">“The production stage varies across songs, from finished mixes to sketches and incomplete recordings, and mixing quality varies accordingly.”</div><div class="zh">各首歌的製作階段不同，從完成的混音到草稿與未完成的錄音都有，混音品質也隨之參差。</div><div class="small">論文附錄 K</div></div>
+
+<h3>附錄 M–N 靜音指標與 MoisesDB 消融</h3>
+<p>附錄 M 定義 PES、漏判率與誤啟動率，都用 1 秒、不重疊的框，以 −60 dBFS 為門檻，結果見表 8。附錄 N 在 MoisesDB 上重做表 2 的消融，用視窗、歌、藝人三個層級的配對 bootstrap，並做 Holm 校正，結果見表 9 <span class="t">論文附錄 M–N</span>。</p>
+<div class="o"><div class="en">“PES alone favours systems that often output silence”</div><div class="zh">單看 PES，會偏好常常輸出靜音的系統。</div><div class="small">論文附錄 M 表 8 說明</div></div>
+
+<h3>附錄 O–P 四軌對照與等量資料實驗</h3>
+<p>附錄 O：K=4 的 DeFormer 只用 MUSDB18-HQ 的 86 首訓練，沿用 12 軌模型的超參數不另調，在 50 首測試歌上評估，並在 MoisesDB 的 32 首測試歌上做泛化測試。附錄 P：46M 的小模型在每軌約 14 小時的平衡子集上訓練，和同架構的完整語料版本比較 <span class="t">論文附錄 O–P</span>。</p>
+<div class="o"><div class="en">“so we compare them with each other only, not with Table 1.”</div><div class="zh">所以我們只拿這兩者互相比較，不和表 1 比。</div><div class="small">論文附錄 P</div></div>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Tal, O., &amp; Adi, Y. (2026). <i>DeFormer: Latent-Based Music Source Separation Beyond Four Stems</i>. arXiv:2612.27220v1 [cs.SD]. 預印本。授權：CC BY-NC-SA 4.0。</p>
+<p><a href="https://arxiv.org/abs/2612.27220">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.27220v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.27220v1">PDF</a></p>
+<p class="small">本頁依 arXiv HTML 版 v1 全文精讀，引文取自該版本。因授權含非商業條款，沒有轉載原圖，圖表為依論文數字重畫。重算、推論與重做計畫為精讀者所作，不代表原作者觀點。</p>
+</div></section>

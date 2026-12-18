@@ -1,0 +1,412 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆表格</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">技術 · 精讀 · 收錄 2026-12-16</div>
+<h1>影片模型能不能每段只算 4 步、邊生成邊播放，鏡頭轉回來時還記得原本的場景？NVIDIA 說可以，但最大的贏面出在和訓練資料同源的自建測試</h1>
+<p class="small">Chao Liu、Ying Shen、Shaowei Liu、Julius Berner、Amirmojtaba Sabour、Liyuan Zhu、Alex Trevithick、Rafał Karp、Enting Liu、Shalini De Mello、Ismini Lourentzou、Arash Vahdat · 12 位作者中 8 位來自 NVIDIA，另有 University of Illinois Urbana-Champaign 2 位、University of Toronto 與 Stanford University 各 1 位 · arXiv:2612.27215v1 [cs.CV] · 2026-12-16 提交 · 預印本，未標示會議或期刊 · 正文 6 節、5 張表、5 張圖，附錄 A–G 另有 10 張表、11 張圖</p>
+<p>自迴歸影片模型一段一段生成畫面，前面的畫面存在 KV cache 裡給後面參考，所以能串流播放；但每段要跑幾十步去雜訊，長影片還會越跑越偏、記憶體越吃越多。這篇提出 Causal PDD：只用一個蒸餾階段，讓學生模型在「自己生成的歷史」上，一邊在每一小步模仿因果老師的軌跡，一邊在整個視窗上對齊雙向老師的分布；再加上可學習的 KV 壓縮與檢索，讓舊畫面壓小、需要時再撈回來。結果是每段 4 步的學生：文字生影片 60 秒的平均名次 1.50（7 個方法中第一），鏡頭控制模型在 Isekai3D-Real 回訪測試得到 0.744（第二名 0.545），14B 鏡頭控制模型在單張 GB300 上以每秒 16 幀即時生成 60 秒影片。</p>
+<p><b>但要打折：</b>在公開基準上的領先多半很小，VBench 總分只多 0.13、WBench 只多 0.4，語意分數和動態程度都不是最好。最大的差距出現在 Isekai3D-Real，而這個測試和作者訓練用的回訪資料出自同一個模擬環境集合（測試用沒見過的環境與路徑）。所有對手都由作者重新跑分，鏡頭誤差指標也是作者重新定義的。「單一階段」只指蒸餾那一步，前面仍要因果微調，用到記憶還要再多一輪記憶微調。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="a" aria-pressed="true">快不快</button>
+<button type="button" data-v="b" aria-pressed="false">好不好</button>
+<button type="button" data-v="c" aria-pressed="false">記不記得</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">每段去雜訊步數</div><div class="big" id="m1">4</div></div>
+<div><div class="small" id="m2l">單張 GB300、60 秒影片</div><div class="big" id="m2">16 fps</div></div>
+<div><div class="small" id="m3l">KV 記憶省下的峰值記憶體（30 秒）</div><div class="big" id="m3">72%</div></div>
+</div>
+<p class="small" id="mnote">4 步是 N=256 個時間步分成 L=64 的區塊，256/64=4（附錄 D.4）。16 fps 是 14B 鏡頭控制模型加 KV 記憶、每段選一次歷史、用 Wan 解碼器的 60 秒影片（§5.2、表 13，實測 16.24）。72% 是 1 − 51.52/182.27 GiB（附錄 F.6）。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>兩種監督互補，有消融撐腰：拿掉軌跡損失（PD loss），14B 學生的多樣性從 25.38 掉到 10.60、動態程度掉到 15.89；只留軌跡損失，畫質（Img）只有 59.72 <span class="t">論文表 5</span>。我用表 2 和表 5 的原始數字重算每一列的平均名次，和論文完全一致 <span class="t c">從表算的</span>。另外 4 步的學生在 WBench 上比 50 步加 CFG 的因果老師還高 1.5 與 1.7 分 <span class="t">論文附錄 F.2 表 9</span>，多樣性在兩種模型大小、兩種特徵下都是最高 <span class="t">論文附錄 F.1 表 7</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>公開基準上的領先很薄：VBench 總分 85.01 對 84.88、85.22 對 84.97 <span class="t c">從表算的</span>，WBench 81.4 對 81.0，語意分數兩組都不是第一 <span class="t">論文表 1、表 3</span>。60 秒文字生影片的動態程度 46.56，只排第 4 <span class="t c">從表算的</span>。深度生影片在 60 秒時只比 Cosmos 多 0.017 <span class="t c">從表算的</span>。所有對手都由作者重跑，動作控制的模型還要把鏡頭路徑轉成動作，作者自己說這「can lead to inaccuracies」<span class="t">論文表 3 說明</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>KV 記憶能不能類推到別的場景。它在 Isekai3D-Real 大勝，但訓練用的回訪資料也來自 Isekai3D <span class="t">論文附錄 D.2</span>；在深度生影片上，加記憶反而略低（0.828 對 0.837）<span class="t">論文表 12b</span>；WorldMemBench 的靜態記憶分數也從 0.727 降到 0.631 <span class="t">論文表 3</span>。壓縮後的 cache 仍然隨長度增長，60 秒時峰值 63.62 GiB <span class="t">論文附錄 F.6</span>，作者在結論也承認 <span class="t">論文 §6</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和每一張主要圖，看數字撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §4.1</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的表重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">本頁依 arXiv HTML 版 v1 全文精讀（含附錄 A–G），出處用章節編號（§）與表、圖編號標示。原文採 arXiv 非專屬授權，所以本頁沒有轉載原圖，圖表都是依論文數字重畫。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、各節標題、結論</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">方法型論文。提出一套蒸餾方法和一個記憶模組，在文字生影片、鏡頭控制的圖生影片、深度生影片三種任務上和大量公開模型比較，再做消融 <span class="t">論文 §1、§5</span>。</td></tr>
+<tr><td data-l="5C">脈絡 Context</td><td data-l="答案">延續 CausVid、Self Forcing、LongLive 這條「把大型影片擴散模型蒸餾成少步、因果、可串流的學生」的路線，並沿用同一群作者先前的 PDD（平行解碼蒸餾）。記憶部分和 RELIC、PackForcing、MosaiChunk、ReWorld 等同期方法比較 <span class="t">論文 §2、附錄 A</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">關鍵假設有三個：老師讀學生自己的歷史，所以軌跡損失不需要真實影片；只在 5 秒視窗上對齊雙向老師，就足以約束長影片；記憶模組在微調階段學好之後，蒸餾時可以凍結不動。前兩個有消融支撐，第三個只在一個任務上比較過 <span class="t g">推論</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 單一階段的自我強制（self-forced）蒸餾，結合因果老師的逐段軌跡匹配與雙向老師的視窗分布匹配；(2) 可學習的 KV 壓縮與逐段檢索，選擇器由模型自己的注意力監督；(3) 4 步學生在三種任務上達到最先進並能即時生成 <span class="t">論文 §1</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">細節非常完整，演算法、超參數、評估流程都在附錄。但交互參照有幾處明顯錯誤（表 2 說明寫「as in Tab. 2」、附錄 D.4 多次寫「Tabs. 2 and 2」、表 14 說明寫「as in Tab. 14」），共同第一作者的註腳位置也看不出是誰（見「對不上的地方」）。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>做影片生成、世界模型、互動式模擬的人；想知道「軌跡匹配和分布匹配怎麼合在一起」的人；需要長時間一致的串流影片（例如遊戲、機器人模擬、虛擬導覽）的人。做學習科學與教育科技的研究者，如果在考慮用生成式影片做虛擬實境導覽或模擬實驗，可以看第二輪的表 3、表 13：鏡頭轉回來場景是否一致、單卡能不能即時，是這類應用最實際的兩個問題 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>只想挑一個現成可用的影片模型的人。這篇的模型需要 GB300 等級的硬體，14B 參數，論文沒有說明權重是否公開；而且作者明說只評估生成品質與效率，沒有評估部署安全 <span class="t">論文附錄 G</span>。</p></div>
+</div>
+<h3>8 個術語</h3>
+<dl class="gloss">
+<dt>自迴歸（AR）影片生成與 KV cache</dt><dd>把影片切成一段一段（chunk，本篇 Wan 模型一段是 3 個 latent frame），每段只看前面已生成的段落。前面段落的注意力 key 與 value 存在 KV cache，後面直接讀取，所以能邊生成邊播放。</dd>
+<dt>Exposure bias 與 self forcing</dt><dd>訓練時模型看的是乾淨的真實歷史，推論時看的是自己生成、帶有誤差的歷史，兩者不一致會讓顏色過飽和、紋理變糊、動作變差。Self forcing 讓學生在訓練時就用自己生成的歷史。</dd>
+<dt>PDD 平行解碼蒸餾</dt><dd>Parallel Decoding Distillation。把老師的 N 個去雜訊時間步分成每塊 L 步的區塊，學生一次網路評估（NFE）就用 L 個輸出頭同時預測這 L 步的速度，再依步長加權平均成一步。本篇 N=256、L=64，所以每段只要 4 次評估。</dd>
+<dt>軌跡匹配與分布匹配</dt><dd>軌跡匹配是讓學生在同一個中間狀態上輸出和老師一樣的速度；分布匹配（DMD、VSD）是讓學生生成的樣本整體分布像老師。前者穩但難擴展，後者收斂快、細節銳利但容易模式崩塌、多樣性變低 <span class="t">論文附錄 A</span>。</dd>
+<dt>因果老師與雙向老師</dt><dd>因果老師是把原本的基礎模型改成「只看過去」再微調（causal SFT），所以能讀學生的歷史；雙向老師是原本的預訓練模型，一次看整個 5 秒視窗。本篇用前者教每一小步、用後者評整個視窗。</dd>
+<dt>假網路與鑑別器</dt><dd>分布匹配需要估計「學生分布的分數」，本篇用一個從雙向老師初始化、持續訓練的假網路（fake network）來估計；另外在雙向老師的中間特徵上接一個鑑別器頭，提供對抗式損失。兩者每更新 4 次，學生更新 1 次（K=4）。</dd>
+<dt>注意力槽與滑動視窗</dt><dd>attention sink 是永遠保留的第一個 latent frame；sliding window 是最近 2 個 latent frame，不壓縮。其餘舊段落在離開視窗時被壓縮。</dd>
+<dt>精細壓縮、粗略摘要與 top-k 檢索</dt><dd>每個舊段落的 KV 用 3×2×2 的時空區塊池化成精細 token（少 12 倍）；精細 token 再池化成一個粗略 key 當摘要。一個選擇器 token 讀目前段落，對所有摘要打分，挑分數最高的 10 段，把它們的精細 token 放回注意力裡。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆表格：每張表、每張圖到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 2 小時</span><span><b>只讀</b> §3–§5、附錄 B–F</span><span><b>做法</b> 能重算的就重算，寫下每張表與圖證明與沒證明的事</span></div>
+
+<h3>圖 2 與 §4.1：一個學生，兩位老師</h3>
+<p>學生和因果老師同架構、從因果老師初始化，只多了 PDD 的輸出頭 <span class="t">論文 §4.1</span>。每次訓練迭代從雜訊開始，用學生自己把一個視窗（Wan 模型是 21 個 latent frame，即 7 段）一段段生成出來，歷史全是學生自己的輸出；然後隨機挑一個區塊編號 n，所有段落都只在這個區塊上算梯度，其他區塊不留梯度 <span class="t">論文 §4.1、附錄 B 演算法 1</span>。</p>
+<div class="eq"><code>區塊速度 = 這 L 個頭預測速度的步長加權平均（式 2）<br>每段步數 = N / L = 256 / 64 = 4 次網路評估<br>總損失（學生）= L<sub>PD</sub> + L<sub>DM</sub>，L<sub>DM</sub> = L<sub>VSD</sub> + 0.03 · L<sub>GAN</sub></code></div>
+<p>L<sub>PD</sub> 在區塊內部的每一步，要求學生的頭輸出和因果老師在同一個狀態、同一段歷史下的速度一樣；L<sub>DM</sub> 在區塊終點，把整個視窗重新加一點雜訊（t 均勻取在 (s, t<sub>n</sub>]），交給雙向老師、假網路與鑑別器評分 <span class="t">論文 §4.1、式 4–8</span>。兩個損失作用在同一組頭上，所以不需要先做 ODE 初始化，也不需要額外的專家網路 <span class="t">論文 §1</span>。</p>
+<div class="o"><div class="en">“A pointwise velocity target per chunk does not directly constrain the joint distribution of the chunks in a window, which can lead to visual drift.”</div><div class="zh">每段各自的逐點速度目標，並不能直接約束一個視窗內各段的聯合分布，這可能導致畫面漂移。</div><div class="small">論文 §4.1。這句話是整個「第二位老師」存在的理由。</div></div>
+<p>證明了什麼：設計上，軌跡損失負責穩定與多樣性、分布損失負責畫質與跨段一致，表 5 的消融支持這個分工（見下）。沒證明什麼：為什麼雙向老師比因果老師更適合當分布損失的老師，作者只說「likely」是因為微調過的因果老師分數誤差較大 <span class="t">論文附錄 B.4</span>，沒有實驗驗證這個解釋 <span class="t q">還不確定</span>。</p>
+
+<h3>圖 3 與 §4.2：把舊畫面壓小，需要時再撈回來</h3>
+<p>每一層注意力的歷史分三塊：第一個 latent frame 永遠保留，最近 2 個 latent frame 不壓縮，其餘在離開視窗時逐段壓縮 <span class="t">論文 §4.2、附錄 C</span>。我用 832×480 解析度驗算附錄 C 說的 token 數：</p>
+<div class="eq"><code>latent：832/8 × 480/8 = 104 × 60；patch 2×2 後每幀 52 × 30 = 1,560 個 token<br>一段 3 幀 = 4,680 個 token；精細壓縮 3×2×2 = 12 倍 → 390 = 15 × 26 個精細 token<br>粗略壓縮 1×26×26 → 每段 1 個摘要 key</code></div>
+<p>15×26 正是附錄 C 寫的數字 <span class="t c">從表算的</span>。選擇器的訓練目標是模型自己在完整歷史上的注意力（每段取各 query 最大值再平均），鏡頭控制模型再混入相機視錐重疊分數，權重 c=0.5 <span class="t">論文式 10–11、附錄 C</span>。</p>
+<div class="o"><div class="en">“bounds the attention cost of the history independently of the video length”</div><div class="zh">讓歷史的注意力成本有上限，而且和影片長度無關。</div><div class="small">論文 §4.2。注意這裡說的是注意力的計算量，不是 cache 的儲存量；壓縮後的 cache 仍會隨長度增長（§6）。</div></div>
+<p>記憶模組在一個額外的「記憶微調」階段和骨幹一起訓練，蒸餾時凍結不動；蒸餾用的因果老師是記憶微調之前的模型，讀完整未壓縮的歷史 <span class="t">論文 §4.2</span>。也就是說，老師有完整記憶、學生只有壓縮記憶，軌跡損失會逼學生在記憶不完整時仍輸出老師的答案 <span class="t g">推論</span>。</p>
+
+<h3>表 1：5 秒文字生影片，VBench 與多樣性</h3>
+<table><thead><tr><th>方法</th><th class="num">Total</th><th class="num">Quality</th><th class="num">Semantic</th><th class="num">Div.</th></tr></thead><tbody>
+<tr><th colspan="5">Wan2.1-T2V-1.3B</th></tr>
+<tr><th>CausVid</th><td class="num">82.97</td><td class="num">84.01</td><td class="num">78.79</td><td class="num">16.18</td></tr>
+<tr><th>Self Forcing</th><td class="num">84.07</td><td class="num">84.80</td><td class="num hl2">81.12</td><td class="num">20.30</td></tr>
+<tr><th>Causal SMD</th><td class="num">84.22</td><td class="num">85.27</td><td class="num">80.02</td><td class="num">19.80</td></tr>
+<tr><th>AnyFlow-FAR（4 步）</th><td class="num">84.45</td><td class="num">85.35</td><td class="num">80.83</td><td class="num">21.05</td></tr>
+<tr><th>DistillAlign</th><td class="num">84.50</td><td class="num">85.51</td><td class="num">80.45</td><td class="num">23.49</td></tr>
+<tr><th>Causal Forcing</th><td class="num">84.88</td><td class="num">85.86</td><td class="num">80.96</td><td class="num">20.82</td></tr>
+<tr><th>Causal PDD</th><td class="num hl">85.01</td><td class="num hl">86.18</td><td class="num">80.31</td><td class="num hl">24.34</td></tr>
+<tr><th colspan="5">14B 等級</th></tr>
+<tr><th>Krea Realtime 14B</th><td class="num">84.39</td><td class="num">85.08</td><td class="num">81.61</td><td class="num">17.09</td></tr>
+<tr><th>CausalWan2.2-A14B</th><td class="num">83.25</td><td class="num">83.77</td><td class="num">81.16</td><td class="num">19.27</td></tr>
+<tr><th>CausVid-14B</th><td class="num">84.77</td><td class="num">85.66</td><td class="num">81.23</td><td class="num">13.97</td></tr>
+<tr><th>AnyFlow-FAR（4 步）</th><td class="num">84.97</td><td class="num">85.75</td><td class="num hl2">81.87</td><td class="num">19.75</td></tr>
+<tr><th>Causal PDD</th><td class="num hl">85.22</td><td class="num hl">86.14</td><td class="num">81.50</td><td class="num hl">21.80</td></tr>
+</tbody></table>
+<p class="small">Div. 是同一提示詞用 5 個種子生成的影片，V-JEPA 2 特徵兩兩 L2 距離的平均，越大越多樣 <span class="t">論文附錄 F.1 式 18</span>。橘底為該欄最高，藍底標出 Causal PDD 沒拿第一的欄位裡的第一名。</p>
+<p>證明了什麼：多樣性的領先是真的，1.3B 組比第二名 DistillAlign 多 0.85，14B 組比第二名多 2.05 <span class="t c">從表算的</span>；附錄表 7 換成 VideoMAE 特徵也一樣是第一 <span class="t">論文表 7</span>。沒證明什麼：總分的領先只有 0.13 與 0.25 <span class="t c">從表算的</span>，論文沒報種子間的變異，無法判斷是否超出雜訊 <span class="t q">還不確定</span>。語意分數在 1.3B 組排第 5（7 個中），14B 組排第 3 <span class="t c">從表算的</span>。</p>
+
+<h3>表 2：60 秒文字生影片（VBench-Long）</h3>
+<table><thead><tr><th>方法</th><th class="num">平均名次</th><th class="num">Subj.</th><th class="num">Bg.</th><th class="num">Mot.</th><th class="num">Dyn.</th><th class="num">Aes.</th><th class="num">Img.</th><th class="num">Div.</th></tr></thead><tbody>
+<tr><th>Self Forcing</th><td class="num">5.67</td><td class="num">96.56</td><td class="num">96.13</td><td class="num">98.12</td><td class="num">37.83</td><td class="num">54.75</td><td class="num">65.87</td><td class="num">19.85</td></tr>
+<tr><th>Causal Forcing</th><td class="num">5.33</td><td class="num">95.63</td><td class="num">95.12</td><td class="num">97.57</td><td class="num hl2">96.42</td><td class="num">54.63</td><td class="num">67.00</td><td class="num">11.80</td></tr>
+<tr><th>LongLive-2.0</th><td class="num">4.33</td><td class="num">97.22</td><td class="num">96.63</td><td class="num">98.75</td><td class="num">67.18</td><td class="num">54.35</td><td class="num">64.33</td><td class="num">19.55</td></tr>
+<tr><th>Rolling Forcing</th><td class="num">4.00</td><td class="num">97.65</td><td class="num">96.58</td><td class="num">98.64</td><td class="num">34.35</td><td class="num">58.58</td><td class="num">69.75</td><td class="num">18.72</td></tr>
+<tr><th>CausVid</th><td class="num">3.67</td><td class="num">97.72</td><td class="num">96.67</td><td class="num">98.16</td><td class="num">48.53</td><td class="num">57.33</td><td class="num">64.72</td><td class="num">17.07</td></tr>
+<tr><th>LongLive</th><td class="num">3.50</td><td class="num">97.59</td><td class="num">96.61</td><td class="num">98.74</td><td class="num">43.29</td><td class="num">59.43</td><td class="num">67.86</td><td class="num">16.41</td></tr>
+<tr><th>Causal PDD（1.3B）</th><td class="num hl">1.50</td><td class="num hl">98.08</td><td class="num hl">96.94</td><td class="num hl">99.04</td><td class="num">46.56</td><td class="num hl">61.79</td><td class="num hl">72.55</td><td class="num hl">23.59</td></tr>
+</tbody></table>
+<p>平均名次是 6 個指標（不含 Div.）在 7 列中的名次平均。我逐欄排名後重算，7 列全部和論文一致；Causal PDD 的名次是 1、1、1、4、1、1，平均 9/6=1.50 <span class="t c">從表算的</span>。這個學生只用 45 秒影片訓練，60 秒是外推 <span class="t">論文 §5.2</span>，推論時 KV cache 只保留固定數量的幀（注意力槽加滑動視窗）<span class="t">論文附錄 E.3</span>。</p>
+<div class="duo">
+<div class="bars">
+<div class="bar bl"><span>Causal Forcing</span><div class="tr"><div class="f" style="width:96.4%"></div></div><span class="v">96.42</span></div>
+<div class="bar"><span>LongLive-2.0</span><div class="tr"><div class="f" style="width:67.2%"></div></div><span class="v">67.18</span></div>
+<div class="bar"><span>CausVid</span><div class="tr"><div class="f" style="width:48.5%"></div></div><span class="v">48.53</span></div>
+<div class="bar me"><span>Causal PDD</span><div class="tr"><div class="f" style="width:46.6%"></div></div><span class="v">46.56</span></div>
+<div class="bar"><span>LongLive</span><div class="tr"><div class="f" style="width:43.3%"></div></div><span class="v">43.29</span></div>
+<div class="bar"><span>Self Forcing</span><div class="tr"><div class="f" style="width:37.8%"></div></div><span class="v">37.83</span></div>
+<div class="bar"><span>Rolling Forcing</span><div class="tr"><div class="f" style="width:34.4%"></div></div><span class="v">34.35</span></div>
+</div>
+<div><p>重畫表 2 的動態程度（Dyn.）。這是 Causal PDD 唯一沒拿第一的欄位。</p><p>主體一致性、背景一致性、動作平滑度這三欄，畫面動得越少越容易拿高分；動態程度則相反 <span class="t g">推論</span>。Causal Forcing 動態程度 96.42 卻在三個一致性欄位墊底，顯示這幾個指標之間有拉扯。用「平均名次」把 6 欄等權相加，會偏向動得不多但很穩的模型 <span class="t g">推論</span>。</p></div>
+</div>
+
+<h3>表 3：鏡頭控制的圖生影片，三個世界模型基準</h3>
+<table><thead><tr><th>模型</th><th class="num">WBench 平均</th><th class="num">WorldMemBench 平均</th><th class="num">Isekai3D-Real 15 秒平均</th><th class="num">LPIPS↓</th><th class="num">DINO</th><th class="num">RPA</th></tr></thead><tbody>
+<tr><th>JoyAI-Echo-1.5</th><td class="num">81.0</td><td class="num">.558</td><td class="num">.257</td><td class="num">.752</td><td class="num">.465</td><td class="num">.059</td></tr>
+<tr><th>XGEN-Jing（未公開，只有 WBench）</th><td class="num">81.0</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+<tr><th>Zing-0.5</th><td class="num">81.0</td><td class="num">.578</td><td class="num">.302</td><td class="num">.619</td><td class="num">.524</td><td class="num">.000</td></tr>
+<tr><th>SolarWM MiniMax-H3-33B</th><td class="num">80.9</td><td class="num">.549</td><td class="num">.329</td><td class="num">.650</td><td class="num">.547</td><td class="num">.090</td></tr>
+<tr><th>LingBot-World v2 Fast</th><td class="num">79.4</td><td class="num hl2">.583</td><td class="num">.244</td><td class="num">.684</td><td class="num">.416</td><td class="num">.000</td></tr>
+<tr><th>Matrix-Game 3.5</th><td class="num">75.6</td><td class="num">.304</td><td class="num hl2">.545</td><td class="num">.525</td><td class="num">.775</td><td class="num">.386</td></tr>
+<tr><th>Causal PDD</th><td class="num">81.2</td><td class="num hl">.599</td><td class="num">.691</td><td class="num">.415</td><td class="num hl">.906</td><td class="num">.583</td></tr>
+<tr><th>Causal PDD + Memory</th><td class="num hl">81.4</td><td class="num">.594</td><td class="num hl">.744</td><td class="num hl">.357</td><td class="num">.886</td><td class="num hl">.705</td></tr>
+</tbody></table>
+<p class="small">只列出 14 個對手中 WBench 前四名、WorldMemBench 對手最高者（LingBot）與 Isekai3D-Real 對手最高者（Matrix-Game 3.5）。完整 14 個對手見論文表 3。藍底為對手中最高。</p>
+<div class="o"><div class="en">“Compared with 14 recent camera- and action-controlled world models, Causal PDD takes the top place by overall score on all three benchmarks.”</div><div class="zh">和 14 個近期的鏡頭控制與動作控制世界模型相比，Causal PDD 在三個基準的總分都拿第一。</div><div class="small">論文 §5.2</div></div>
+<p>三個「第一」的份量差很多：WBench 多 0.4 分（81.4 對 81.0），WorldMemBench 多 0.016（0.599 對 0.583），Isekai3D-Real 多 0.199（0.744 對 0.545）<span class="t c">從表算的</span>。</p>
+<div class="bars">
+<div class="bar me"><span>PDD + Memory</span><div class="tr"><div class="f" style="width:74.4%"></div></div><span class="v">.744</span></div>
+<div class="bar me"><span>Causal PDD</span><div class="tr"><div class="f" style="width:69.1%"></div></div><span class="v">.691</span></div>
+<div class="bar bl"><span>Matrix-Game 3.5</span><div class="tr"><div class="f" style="width:54.5%"></div></div><span class="v">.545</span></div>
+<div class="bar"><span>Lyra 2.0</span><div class="tr"><div class="f" style="width:36.9%"></div></div><span class="v">.369</span></div>
+<div class="bar"><span>SolarWM H3-33B</span><div class="tr"><div class="f" style="width:32.9%"></div></div><span class="v">.329</span></div>
+<div class="bar"><span>WorldPlay2</span><div class="tr"><div class="f" style="width:31.9%"></div></div><span class="v">.319</span></div>
+<div class="bar"><span>Zing-0.5</span><div class="tr"><div class="f" style="width:30.2%"></div></div><span class="v">.302</span></div>
+</div>
+<p class="small">重畫表 3 的 Isekai3D-Real 15 秒平均分數，只取前七名。</p>
+<p>證明了什麼：在「鏡頭離開再回來」這種情境下，Causal PDD 的回訪畫面確實比其他模型像原本的畫面。附錄 E.1 的檢查也排除了「影片根本沒動」的作弊可能：所有模型相隔 2–3 幀的 LPIPS 都在 0.25–0.51 之間，而回訪配對比對照配對的 LPIPS 低 0.16（Causal PDD）與 0.11（加記憶），其他對手除 Matrix-Game 3.5（0.12）外都不超過 0.04 <span class="t">論文附錄 E.1</span>。</p>
+<p>沒證明什麼：Isekai3D 也是訓練資料的來源，半數 15 秒訓練視窗含有回訪 <span class="t">論文附錄 D.2</span>。測試用的是沒見過的 5 個環境、沒見過的路徑、改成照片風格的起始圖，但作者自己寫了一句：</p>
+<div class="o"><div class="en">“Still, such camera paths may be rarer in the training data of some baselines.”</div><div class="zh">不過，這類鏡頭路徑在某些對手的訓練資料裡可能比較少見。</div><div class="small">論文 §5.2</div></div>
+<p>另外，鏡頭誤差 Cam 是作者重新定義的（1 − 平移與旋轉誤差各自截到 1 後的平均）<span class="t">論文附錄 E.1</span>，WBench 和 WorldMemBench 上有些對手是作者自己跑分（表 3 的 * 與 † 標記）<span class="t">論文表 3 說明</span>。</p>
+
+<h3>表 4：深度生影片，15 秒與 60 秒</h3>
+<table><thead><tr><th>方法</th><th class="num">Judge（1–4）</th><th class="num">Mot.↓</th><th class="num">Depth↓</th><th class="num">Div.</th><th class="num">Isekai 15 秒</th><th class="num">Isekai 60 秒</th><th class="num">60 秒 DINO</th><th class="num">60 秒 RPA</th></tr></thead><tbody>
+<tr><th>Scope-VACE（LongLive-1.3B）</th><td class="num">2.64</td><td class="num">1.18</td><td class="num">1.30</td><td class="num">.673</td><td class="num">.438</td><td class="num">.413</td><td class="num">.591</td><td class="num">.242</td></tr>
+<tr><th>Scope-VACE（Krea 14B）</th><td class="num">2.71</td><td class="num">1.07</td><td class="num">1.13</td><td class="num">.767</td><td class="num">.522</td><td class="num">.539</td><td class="num">.687</td><td class="num">.470</td></tr>
+<tr><th>Cosmos3-Nano-Sim-Transfer</th><td class="num">2.57</td><td class="num">.78</td><td class="num">.81</td><td class="num">.804</td><td class="num">.681</td><td class="num">.651</td><td class="num">.720</td><td class="num hl2">.768</td></tr>
+<tr><th>SolarRenderer</th><td class="num">2.65</td><td class="num">1.07</td><td class="num">.97</td><td class="num">.732</td><td class="num">.685</td><td class="num">.646</td><td class="num hl2">.814</td><td class="num">.671</td></tr>
+<tr><th>Causal PDD</th><td class="num hl">2.87</td><td class="num hl">.73</td><td class="num hl">.71</td><td class="num hl">.815</td><td class="num hl">.837</td><td class="num hl">.668</td><td class="num">.806</td><td class="num">.683</td></tr>
+</tbody></table>
+<p class="small">左四欄是 VACE-Bench-XL（319 段），Judge 由 Gemini 3.1 Pro 評 1–4 分，Div. 用 VideoMAE 特徵、3 個種子。右四欄是 Isekai3D-Real 回訪平均分與 60 秒的兩個分項。</p>
+<div class="eq"><code>15 秒領先：0.837 − 0.685 = 0.152<br>60 秒領先：0.668 − 0.651 = 0.017<br>Causal PDD 從 15 秒到 60 秒掉了 0.169；Cosmos 只掉 0.030</code></div>
+<p>證明了什麼：在 5 秒的 VACE-Bench-XL 上，Causal PDD 四欄都最好；15 秒回訪領先很大 <span class="t c">從表算的</span>。沒證明什麼：60 秒時領先幾乎消失，DINO 輸給 SolarRenderer、RPA 輸給 Cosmos <span class="t">論文表 4</span>。這個學生是用 15 秒訓練的，60 秒靠固定大小的 KV cache 外推 <span class="t">論文附錄 E.3</span>，所以長時間回訪其實是它的弱項 <span class="t g">推論</span>。VACE-Bench-XL 是作者自建，從 OpenVidHD-0.4M 挑出 319 段（122 段以主體為中心、197 段鏡頭移動），並過濾掉和訓練資料 DINOv2 相似度 ≥0.85 的片段 <span class="t">論文附錄 E.1</span>。</p>
+
+<h3>表 5：消融，每一塊拿掉會怎樣（Wan2.1-T2V-14B，15 秒）</h3>
+<table><thead><tr><th>變體</th><th class="num">平均名次</th><th class="num">Subj.</th><th class="num">Bg.</th><th class="num">Mot.</th><th class="num">Dyn.</th><th class="num">Aes.</th><th class="num">Img.</th><th class="num">Div.</th></tr></thead><tbody>
+<tr><th>只有 PD</th><td class="num">5.75</td><td class="num">96.17</td><td class="num">95.73</td><td class="num">98.04</td><td class="num">60.87</td><td class="num">53.99</td><td class="num">59.72</td><td class="num">25.75</td></tr>
+<tr><th>拿掉 PD</th><td class="num">5.33</td><td class="num">96.23</td><td class="num">94.69</td><td class="num hl2">99.39</td><td class="num">15.89</td><td class="num">45.84</td><td class="num">65.04</td><td class="num">10.60</td></tr>
+<tr><th>DM 改用因果老師</th><td class="num">4.75</td><td class="num">96.45</td><td class="num">95.72</td><td class="num">98.04</td><td class="num hl2">69.73</td><td class="num">56.58</td><td class="num">64.63</td><td class="num">23.90</td></tr>
+<tr><th>拿掉 VSD</th><td class="num">3.67</td><td class="num">96.85</td><td class="num">95.90</td><td class="num">98.38</td><td class="num">64.98</td><td class="num">56.88</td><td class="num">65.17</td><td class="num hl2">25.96</td></tr>
+<tr><th>拿掉 GAN</th><td class="num">3.33</td><td class="num hl2">97.61</td><td class="num">96.24</td><td class="num">98.78</td><td class="num">50.78</td><td class="num">57.62</td><td class="num">63.90</td><td class="num">24.85</td></tr>
+<tr><th>用真實歷史（不 self forcing）</th><td class="num">3.00</td><td class="num">97.43</td><td class="num hl2">96.37</td><td class="num">98.45</td><td class="num">57.79</td><td class="num">57.45</td><td class="num">65.36</td><td class="num">25.58</td></tr>
+<tr><th>完整方法</th><td class="num hl">2.17</td><td class="num">97.55</td><td class="num">96.26</td><td class="num">98.68</td><td class="num">59.20</td><td class="num hl">57.68</td><td class="num hl">65.71</td><td class="num">25.38</td></tr>
+</tbody></table>
+<p>我重算 7 列的平均名次（同分取平均名次），結果和論文一致；完整方法的名次是 2、2、3、4、1、1 <span class="t c">從表算的</span>。所以「完整方法最好」是靠平均名次，它只在美學與畫質兩欄第一，其他四欄各有別的變體比較好 <span class="t c">從表算的</span>。</p>
+<p>證明了什麼：拿掉 PD 損失最傷，動態程度掉到 15.89、多樣性掉到 10.60；附錄圖 8 用未經 EMA 的原始權重追蹤訓練過程，沒有 PD 時多樣性 400 次迭代內就掉到 16.5、最後掉到 7.0，動態程度在第 1,000 次是 4、第 1,200 次跳到 99 <span class="t">論文附錄 F.1 圖 8</span>。這是「分布匹配會模式崩塌、軌跡匹配能穩住」最直接的證據。沒證明什麼：每個變體只跑一次，沒有變異估計 <span class="t q">還不確定</span>；「用真實歷史」的背景一致性反而最好，作者據此在鏡頭控制模型混入一半真實歷史 <span class="t">論文 §5.3</span>，但文字生影片的主要結果沒有這樣做，兩者的取捨沒有完整比較 <span class="t g">推論</span>。</p>
+
+<h3>圖 4、圖 5：質性比較</h3>
+<p>圖 4 是鏡頭從 3.75 秒的畫面轉開、23.75 秒再轉回來，Causal PDD 能恢復原本的建築，Matrix-Game 3.5 與 HY-World 1.5 則改變了內容；圖 5 比較多個種子的多樣性，Self Forcing 在 MiniMax-H3 上反覆出現相同構圖 <span class="t">論文 §5.2</span>。這兩張圖是精選案例，只能說明「這種情況可能發生」，不能代替表 3、表 7 的統計 <span class="t g">推論</span>。</p>
+
+<h3>速度與記憶體：§5.2、附錄表 13、表 14</h3>
+<p>鏡頭控制的 14B 學生加上 KV 記憶，60 秒影片在單張 GB300 上 16.24 fps（Wan 解碼器）或 18.09 fps（TAEHV 輕量解碼器），8 張卡 53.35 fps <span class="t">論文表 13</span>。計時從初始雜訊到最後一幀解碼，取 5 次暖機後的中位數，不含編譯與文字、圖片編碼 <span class="t">論文附錄 F.6</span>。記憶體峰值（骨幹、KV cache、取樣狀態，不含 VAE）如下：</p>
+<div class="bars">
+<div class="bar bl"><span>完整 KV · 15 秒</span><div class="tr"><div class="f" style="width:58.8%"></div></div><span class="v">107.19</span></div>
+<div class="bar bl"><span>完整 KV · 30 秒</span><div class="tr"><div class="f" style="width:100%"></div></div><span class="v">182.27</span></div>
+<div class="bar bl"><span>完整 KV · 60 秒</span><div class="tr"><div class="f" style="width:0%"></div></div><span class="v">OOM</span></div>
+<div class="bar me"><span>KV 記憶 · 15 秒</span><div class="tr"><div class="f" style="width:24.9%"></div></div><span class="v">45.47</span></div>
+<div class="bar me"><span>KV 記憶 · 30 秒</span><div class="tr"><div class="f" style="width:28.3%"></div></div><span class="v">51.52</span></div>
+<div class="bar me"><span>KV 記憶 · 60 秒</span><div class="tr"><div class="f" style="width:34.9%"></div></div><span class="v">63.62</span></div>
+</div>
+<p class="small">單位 GiB，依論文附錄 F.6 重畫。</p>
+<div class="eq"><code>15 秒：1 − 45.47 / 107.19 = 57.6% ≈ 58%<br>30 秒：1 − 51.52 / 182.27 = 71.7% ≈ 72%<br>KV 記憶 60 秒 ÷ 15 秒 = 63.62 / 45.47 = 1.40 倍</code></div>
+<p>58% 和 72% 我重算得到 <span class="t c">從表算的</span>。但「即時」要看條件：15 秒影片在 8 張卡時，完整 KV 是 54.43 fps，反而比 KV 記憶的 41.64 fps 快 <span class="t">論文表 13</span>；深度生影片的 14B 學生在單卡只有 8.45 fps，約為 16 fps 播放速度的一半，要 4 張卡（19.77 fps）才過即時 <span class="t">論文表 14</span>，<span class="t c">從表算的</span>。</p>
+
+<h3>附錄表 8–11：補充證據</h3>
+<p><b>表 8（MiniMax-H3 帶音訊生成）</b>：Gemini 3.8 Flash 盲評 10 項 1–5 分，Causal PDD 的總分 8 秒 3.56、15 秒 3.57，高於作者自己訓練的 Self Forcing 學生（3.29、3.14）與公開的 RAVEN（3.23、3.13）<span class="t">論文表 8</span>。我用三個分組平均重算總分，8 秒是 (3.60+3.47+3.59)/3=3.553，四捨五入 3.55，論文寫 3.56 <span class="t c">從表算的</span>，差異可能來自分組平均本身已四捨五入 <span class="t q">還不確定</span>。RAVEN 在閃爍與紋理兩項較高（3.76、3.77），而且 RAVEN 跑在 1376×768、兩個學生在 1024×576 <span class="t">論文表 8 說明</span>。</p>
+<p><b>表 9（老師與學生）</b>：50 步加 CFG 的因果老師 WBench 79.7，4 步學生 81.2、加記憶 81.4 <span class="t">論文表 9</span>。學生超過老師，說明分布匹配不只是「壓縮老師」，還修正了老師 <span class="t g">推論</span>。</p>
+<p><b>表 10（記憶的訓練選項）</b>：凍結記憶、不重算歷史（SGF replay）的版本在 Isekai3D-Real 的 RPA 最高（0.705），但不壓縮、加 SGF 的版本 DINO 0.918、空間回訪 87.9、門控回訪 81.6 更好 <span class="t">論文表 10</span>。作者說選擇的版本「其餘分數最多差 0.7」，我在三個「有記憶」的版本之間核對，最大差距是門控回訪的 0.5 <span class="t c">從表算的</span>，說法成立，但比較範圍只限於有記憶的版本。每段只選一次歷史（per-chunk）和每步都選相比，9 項中 7 項持平或更好 <span class="t">論文附錄 F.3</span>。</p>
+<p><b>表 11（Loopcraft，Minecraft 長影片）</b>：在同一個 1.3B 模型上換不同記憶機制，每段都限制在約 4,096 個 token，本篇記憶在 15 欄中 14 欄最好或並列最好，唯一輸的是長時距 FVD（110.5 對 FramePack 101.2）<span class="t">論文附錄 F.4</span>。</p>
+<div class="eq"><code>每段 token：768（目前段）+ 256（槽）+ 512（視窗）+ 10 × 256（檢索）= 4,096<br>歷史 token：256 + 512 + 2,560 = 3,328；完整歷史最多 252 × 256 = 64,512<br>3,328 / 64,512 = 5.2%</code></div>
+<p>3,328 與 64,512 是論文的數字，我驗算一致 <span class="t c">從表算的</span>。這是本篇記憶模組最乾淨的比較，因為所有方法共用同一個基礎模型與 token 預算。但對手都是作者改寫的版本，例如 MosaiChunk 的路由目標換成完整歷史模型的預測、PackForcing 改用擴散損失 <span class="t">論文附錄 F.4</span>，不一定代表原作的最佳表現 <span class="t g">推論</span>。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 「單一階段」只指蒸餾</h3><p>摘要說這是「single-stage distillation framework」<span class="t">論文摘要</span>，但完整流程是：鏡頭控制先做雙向微調，再做因果微調，用到記憶再做記憶微調，最後才蒸餾 <span class="t">論文附錄 D 圖 7</span>。作者在 §5.2 也承認需要因果微調，只是省掉了 Self Forcing 需要的老師軌跡預先計算 <span class="t">論文 §5.2</span>。比較訓練成本時，這些前置階段要算進去 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>2. 最大的贏面在自家資料</h3><p>Isekai3D 同時是訓練用的回訪資料和 Isekai3D-Real 測試的來源 <span class="t">論文附錄 D.2、E.1</span>；VACE-Bench-XL 也是作者自建。在第三方的 WBench 上只多 0.4 分 <span class="t c">從表算的</span>。換一個和訓練資料無關的回訪基準，差距會剩多少，目前不知道 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>3. 交互參照寫錯</h3><p>表 2 說明寫「Div. (as in Tab. 2)」，指向自己，應是表 1；附錄 D.4 多次寫「Tabs. 2 and 2」；表 14 說明寫「as in Tab. 14」，附錄 F.6 寫「Tables 14 and 14」，應是表 13 與 14 <span class="t">論文表 2、表 14、附錄 D.4、F.6</span>。不影響數字，但讀附錄時容易找錯表 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>4. 作者自己說 VBench 不準</h3><p>在附錄 F.5，作者發現 VBench 平均把真實影片排在多數模型之下，與人眼感受不符，因此深度生影片改用 VLM 評審分數 <span class="t">論文附錄 F.5</span>。但文字生影片的主要結論（表 1、表 2、表 5）仍建立在 VBench 上 <span class="t">論文 §5.2–5.3</span>。如果 VBench 在深度生影片上不可信，它在文字生影片上可不可信，論文沒討論 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>5. 記憶不是處處有用</h3><p>加了 KV 記憶後，WorldMemBench 平均從 0.599 降到 0.594，靜態記憶分項從 0.727 降到 0.631 <span class="t">論文表 3</span>；深度生影片的 Isekai 15 秒從 0.837 降到 0.828、60 秒從 0.668 降到 0.662 <span class="t">論文表 12b</span>。記憶主要在 Isekai3D-Real 的鏡頭控制任務幫上忙 <span class="t c">從表算的</span>。</p></div>
+<div class="card"><h3>6. 「即時」的條件很窄</h3><p>16 fps 是 60 秒、每段選一次歷史、單張 GB300 的數字 <span class="t">論文附錄 F.6</span>。深度生影片單卡只有 8.45 fps <span class="t">論文表 14</span>；15 秒影片在 8 張卡時，加記憶反而比完整 KV 慢（41.64 對 54.43 fps）<span class="t">論文表 13</span>。GB300 本身也不是一般實驗室會有的硬體 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>7. 共同第一作者是誰</h3><p>HTML 首頁的「*Co-first authors」註腳出現在第 6 位作者 Liyuan Zhu 旁邊，看不出哪幾位是共同第一作者 <span class="t q">還不確定</span>。引用時請以 PDF 或專案頁的標示為準。</p></div>
+<div class="card"><h3>8. 為什麼雙向老師較好，只是猜測</h3><p>用因果老師做分布匹配，理論上兩個損失會對齊同一個目標，但表 5 顯示雙向老師較好。作者的解釋是「likely because the fine-tuned causal teacher has a higher score-approximation error」<span class="t">論文附錄 B.4</span>，沒有量測分數誤差來驗證 <span class="t q">還不確定</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §4、§5.3、附錄 B、C、E、F</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>在學生自己的歷史上訓練，可以消除 exposure bias。</b> 撐點：Self Forcing 一系列前作，以及表 5「用真實歷史」的名次較差（3.00 對 2.17）<span class="t">論文 §2、表 5</span>。強度：中高。但「用真實歷史」的背景一致性最好，作者自己也在鏡頭模型混用。</li>
+<li><b>因果老師讀學生的歷史，所以逐步軌跡損失不需要真實影片。</b> 撐點：設計上成立 <span class="t">論文 §4.1</span>。強度：高。這是本篇最乾淨的想法。</li>
+<li><b>軌跡損失穩住多樣性與動態，分布損失補畫質與跨段一致。</b> 撐點：表 5、圖 8、表 7 <span class="t">論文表 5、附錄 F.1</span>。強度：高。拿掉任一方都明顯變差，而且有訓練過程曲線。</li>
+<li><b>只對齊 5 秒視窗，就能讓學生生成 45–60 秒的影片。</b> 撐點：串流訓練加重疊視窗，表 2 的 60 秒平均名次 1.50 <span class="t">論文附錄 B.5、表 2</span>。強度：中。文字生影片成立，但深度生影片 60 秒的領先幾乎消失。</li>
+<li><b>凍結的壓縮記憶可以保留遠處細節，並讓鏡頭回訪一致。</b> 撐點：表 3 Isekai3D-Real、表 10、表 11 <span class="t">論文表 3、附錄 F.3–F.4</span>。強度：中。Loopcraft 的比較最乾淨，但 Isekai3D 與訓練資料同源，WorldMemBench 與深度生影片上加記憶反而略降。這是最弱的一環。</li>
+<li><b>整體能在單張 GPU 上即時。</b> 撐點：表 13 <span class="t">論文附錄 F.6</span>。強度：中。只對鏡頭模型、GB300、60 秒、每段選一次歷史成立。</li>
+</ol>
+
+<h3>你的版本：用小模型檢驗最弱的一環</h3>
+<p>不需要 14B 和 GB300，也能檢驗本篇最可疑的地方：壓縮記憶在「和訓練資料無關的回訪」上還有沒有優勢。如果你的方向是學習分析或教育科技，這個問題也很實際：例如用生成影片做虛擬校園或實驗室導覽，學生把鏡頭轉回去時，場景要不要一樣，會影響他們對空間的理解 <span class="t g">推論</span>。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>用本頁的程式重算表 2、表 5 的平均名次與記憶體、token 數。再改用「只算 Dyn. 以外 5 欄」或「Dyn. 加倍權重」重新排名，看第一名會不會換人。</p></div>
+<div class="card"><b>第 2 週</b><p>在公開的 1.3B 因果影片模型上，用 Minecraft 或其他開放的長影片資料，只實作「注意力槽＋滑動視窗＋每段池化 12 倍＋top-k 檢索」，選擇器用模型自己的注意力當目標，先不做蒸餾。</p></div>
+<div class="card"><b>第 3 週</b><p>自己設計一組回訪測試：選一個訓練資料完全沒有的來源（例如自行錄製的室內環景影片），比較完整 KV、純滑動視窗、壓縮記憶三者在回訪幀的 LPIPS、DINO，並照附錄 E.1 做「影片有沒有在動」的對照。</p></div>
+<div class="card"><b>第 4 週</b><p>把凍結與可訓練的記憶模組各跑 3 個種子，報告平均與標準差，檢查表 10 那些 0.1–0.5 分的差距是否超出種子雜訊。</p></div>
+</div>
+<p>重算用的程式（只用論文表 1、2、3、4、5、13、附錄 C、F.4、F.6 的數字，不需要原始資料）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># pip install numpy scipy
+import numpy as np
+from scipy.stats import rankdata
+
+def avg_rank(rows):
+    # 每欄越大越好，同分取平均名次，再對 6 欄取平均
+    a = np.array(rows)
+    r = np.array([rankdata(-a[:, j], method="average") for j in range(a.shape[1])]).T
+    return r.mean(axis=1), r
+
+# 表 2：60 秒 VBench-Long（Subj, Bg, Mot, Dyn, Aes, Img）
+t2 = {"Self Forcing":    [96.56, 96.13, 98.12, 37.83, 54.75, 65.87],
+      "Causal Forcing":  [95.63, 95.12, 97.57, 96.42, 54.63, 67.00],
+      "LongLive-2.0":    [97.22, 96.63, 98.75, 67.18, 54.35, 64.33],
+      "Rolling Forcing": [97.65, 96.58, 98.64, 34.35, 58.58, 69.75],
+      "CausVid":         [97.72, 96.67, 98.16, 48.53, 57.33, 64.72],
+      "LongLive":        [97.59, 96.61, 98.74, 43.29, 59.43, 67.86],
+      "Causal PDD":      [98.08, 96.94, 99.04, 46.56, 61.79, 72.55]}
+m, r = avg_rank(list(t2.values()))
+for k, a, rr in zip(t2, m, r):
+    print("表2", k, round(a, 2), rr)          # Causal PDD 1.5，名次 1 1 1 4 1 1
+
+# 表 5：消融（同樣 6 欄）
+t5 = {"只有 PD":     [96.17, 95.73, 98.04, 60.87, 53.99, 59.72],
+      "拿掉 PD":     [96.23, 94.69, 99.39, 15.89, 45.84, 65.04],
+      "DM 因果老師": [96.45, 95.72, 98.04, 69.73, 56.58, 64.63],
+      "拿掉 VSD":    [96.85, 95.90, 98.38, 64.98, 56.88, 65.17],
+      "拿掉 GAN":    [97.61, 96.24, 98.78, 50.78, 57.62, 63.90],
+      "真實歷史":    [97.43, 96.37, 98.45, 57.79, 57.45, 65.36],
+      "完整方法":    [97.55, 96.26, 98.68, 59.20, 57.68, 65.71]}
+m, r = avg_rank(list(t5.values()))
+for k, a, rr in zip(t5, m, r):
+    print("表5", k, round(a, 2), rr)          # 完整方法 2.17，名次 2 2 3 4 1 1
+
+# 表 1、3、4：領先幅度
+print("表1 Total 領先", round(85.01 - 84.88, 2), round(85.22 - 84.97, 2))   # 0.13, 0.25
+print("表3 領先", round(81.4 - 81.0, 1), round(.599 - .583, 3), round(.744 - .545, 3))
+print("表4 Isekai 領先 15s/60s", round(.837 - .685, 3), round(.668 - .651, 3))
+
+# 附錄 F.6：記憶體峰值（GiB）
+print("省下 15s", 1 - 45.47 / 107.19, " 30s", 1 - 51.52 / 182.27)        # 0.576, 0.717
+
+# 附錄 C：832x480 時每段的 token 數
+per_frame = (832 // 16) * (480 // 16)      # VAE 下採樣 8，再 patch 2x2
+print("每幀", per_frame, "每段", 3 * per_frame, "精細", 3 * per_frame // 12)   # 1560, 4680, 390
+
+# 附錄 F.4：Loopcraft 的 token 預算
+print("每段", 768 + 256 + 512 + 10 * 256, "歷史", 256 + 512 + 10 * 256,
+      "完整歷史", 252 * 256)               # 4096, 3328, 64512
+
+# 表 13、14：即時與否（播放速度 16 fps）
+print("鏡頭 14B 單卡 60s", 16.24 / 16, " 深度 14B 單卡 15s", 8.45 / 16)</pre>
+<p class="small">我實際跑過這段程式，輸出和本頁表格與算式一致 <span class="t c">從表算的</span>。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. 為什麼需要兩位老師？只用因果老師不行嗎？</summary><p>因果老師能讀學生自己的歷史，所以拿來做逐步的軌跡匹配；但逐段的速度目標不約束整個視窗的聯合分布，容易漂移 <span class="t">論文 §4.1</span>。用因果老師做分布匹配在表 5 排第 5（4.75），比完整方法的 2.17 差 <span class="t">論文表 5</span>。作者的理由是目前沒有強的預訓練因果老師，微調出來的因果老師分數誤差可能較大，這點是推測 <span class="t">論文附錄 B.4</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. PDD 的「4 步」是怎麼來的？一步裡做了什麼？</summary><p>老師的 256 個時間步分成每塊 64 步，256/64=4 塊。每塊只做一次網路評估，64 個輸出頭同時預測這 64 步的速度，再按步長加權平均成一個區塊速度，走一步 Euler <span class="t">論文 §3、附錄 D.4</span>。推論時可以把頭融合，所以每塊就是一次評估。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 為什麼分布匹配作用在區塊終點，而不是最後的乾淨影片？</summary><p>如果在乾淨影片上匹配，要嘛每次都要為剩下所有步驟產生預測，要嘛要帶梯度展開整個取樣，作者說對 14B 模型在 C 段視窗上「prohibitive」<span class="t">論文附錄 B.4</span>。在區塊終點匹配，可以重用同一次 PD 評估，兩個損失作用在同一組頭上 <span class="t">論文 §4.1</span>。代價是要讓假網路能處理不同區塊的時間區間，作者用互不重疊的 critic 時間區間解決 <span class="t">論文附錄 B.2</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 表 2 的平均名次 1.50 可靠嗎？</summary><p>數字本身我重算一致 <span class="t c">從表算的</span>。但它把 6 個指標等權平均，其中三個一致性指標偏好動得少的影片，而 Causal PDD 的動態程度只排第 4 <span class="t g">推論</span>。另外每個方法都用自己的解析度與幀率，Self Forcing 是把 5 秒權重用滑動視窗硬跑到 60 秒 <span class="t">論文表 2 說明、附錄 F.1</span>，而 Causal PDD 是用 45 秒訓練的，比較條件並不對等。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 記憶模組為什麼要凍結？凍結有什麼風險？</summary><p>表 10 顯示凍結且不重算歷史的版本在 Isekai3D-Real 最好，也最便宜，因為重算歷史在每次學生更新都要重跑 <span class="t">論文附錄 F.3</span>。風險是：記憶模組是在記憶微調時用真實歷史（teacher forcing）學的，蒸餾時面對的是學生自己帶誤差的歷史，選擇器沒有機會適應這種誤差 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 怎麼確定 Isekai3D-Real 的高分不是因為影片根本沒動？</summary><p>附錄 E.1 做了兩個檢查：所有模型相隔 2–3 幀的 LPIPS 都在 0.25–0.51，說明都有在動；再比較回訪配對與 20 組對照配對，Causal PDD 回訪配對的 LPIPS 低 0.16、加記憶低 0.11，多數對手不超過 0.04 <span class="t">論文附錄 E.1</span>。這排除了「靜止畫面」，但沒有排除「訓練資料同源」的影響 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 學生為什麼能比老師好？</summary><p>表 9 中 4 步學生的 WBench 平均 81.2 與 81.4，高於 50 步加 CFG 的因果老師 79.7 <span class="t">論文表 9</span>。學生不只模仿因果老師，還被雙向老師與鑑別器在整個視窗上評分，而且是在自己的歷史上訓練，所以能修正因果老師的 exposure bias <span class="t g">推論</span>。物理分項從 67.9 升到 71.4、72.1，是差距最大的一項 <span class="t c">從表算的</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果要把這套方法用到 60 秒以上，第一個會遇到的問題是什麼？</summary><p>壓縮後的 KV cache 仍然隨長度增長：KV 記憶 15 秒 45.47 GiB、60 秒 63.62 GiB，增加 1.40 倍 <span class="t c">從表算的</span>。作者在結論提到之後可以把壓縮 cache 再淘汰或再壓縮 <span class="t">論文 §6</span>。另外深度生影片 60 秒時領先已經幾乎消失 <span class="t">論文表 4</span>，訓練長度和生成長度的落差也是問題。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇是 NVIDIA 主導的預印本，處理的是串流影片生成的三個老問題：每段要跑幾十步太慢、用自己生成的歷史會越跑越偏、長影片的記憶體會爆。他們的方法叫 Causal PDD，只用一個蒸餾階段，讓學生在自己的歷史上，一邊每一小步模仿因果老師，一邊整個 5 秒視窗對齊雙向老師；再用可學習的 KV 壓縮把舊畫面壓小、用選擇器把相關的段落撈回來。結果是每段只要 4 步，14B 的鏡頭控制模型在單張 GB300 上以每秒 16 幀生成 60 秒影片，鏡頭轉回去場景也大致一樣。消融很有說服力：拿掉軌跡損失，多樣性從 25 掉到 10。但要打折：公開基準上多半只贏零點幾分，最大的領先出現在和訓練資料同源的自建測試，加記憶在其他基準上甚至略降，而所謂單一階段，前面還是要先做因果微調。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 arXiv 非專屬授權（arXiv.org perpetual non-exclusive license），這個授權只允許 arXiv 散布，不允許第三方轉載或全文翻譯。因此本頁不放原圖、不做逐段中英對照，改成逐節中文導讀：每節用自己的話講清楚，只引一兩句短引文並附中譯。需要原文請讀「來源」裡的 HTML 或 PDF。</p>
+
+<h3>摘要</h3>
+<p>少步、自迴歸的影片擴散模型能低延遲地串流，但長時間會漂移、需要的上下文越來越大。既有方法在學生自己的展開上對齊老師分布，卻要額外的蒸餾階段，而且用多樣性換畫質。本篇提出單一階段的 Causal PDD，同時匹配因果老師的逐段軌跡與雙向老師的視窗分布；再加上可學習的 KV 壓縮器與選擇器，限制長時距的注意力成本。在文字生影片、鏡頭控制圖生影片、深度生影片三種任務上達到最先進與即時 <span class="t">論文摘要</span>。</p>
+<div class="o"><div class="en">“they rely on additional distillation stages and trade sample diversity for quality.”</div><div class="zh">它們仰賴額外的蒸餾階段，而且犧牲樣本多樣性來換取品質。</div><div class="small">論文摘要，指既有的自我展開蒸餾方法。</div></div>
+
+<h3>§1 緒論</h3>
+<p>作者把自迴歸影片生成的困難分成三項：生成品質（exposure bias 造成顏色過飽和、紋理模糊、動作退化）、取樣速度（每段幾十步；既有少步蒸餾要先做 ODE 軌跡初始化，而且分布匹配的交替訓練不穩、多樣性低）、長距一致性（完整 KV 線性成長，滑動視窗會丟掉遠處資訊，壓縮或遞迴又失去細節）。三個貢獻對應這三項 <span class="t">論文 §1</span>。</p>
+<div class="o"><div class="en">“This leads to a train–inference mismatch known as exposure bias”</div><div class="zh">這造成訓練與推論之間的落差，稱為 exposure bias。</div><div class="small">論文 §1</div></div>
+
+<h3>§2 相關研究</h3>
+<p>CausVid 用知識蒸餾初始化、再用 DMD 對齊雙向老師；Self Forcing 一類方法改成在學生自己的歷史上展開；同期工作有用 PDD、對中間狀態做知識蒸餾、Lagrangian flow map 等不同初始化。作者強調它們第一階段都用真實歷史，而且很少在 DMD 階段保留軌跡損失。長影片訓練沿用 LongLive 跨迭代延續狀態的做法，再加上重疊視窗與學習式 KV 壓縮 <span class="t">論文 §2</span>。</p>
+<div class="o"><div class="en">“Causal PDD instead distills in a single stage, matching the trajectory of the causal teacher on the student’s own history and the distribution of the bidirectional teacher on whole windows.”</div><div class="zh">Causal PDD 則在單一階段完成蒸餾：在學生自己的歷史上匹配因果老師的軌跡，並在整個視窗上匹配雙向老師的分布。</div><div class="small">論文 §2</div></div>
+
+<h3>§3 預備知識</h3>
+<p>使用 rectified flow（α<sub>t</sub>=1−t、σ<sub>t</sub>=t）與 Euler 取樣。PDD 把 N 個時間步分成每塊 L 步，一次評估用 L 個線性頭預測整塊的速度，區塊速度是步長加權平均；頭從老師最後一層初始化。訓練不需要資料：區塊起點來自學生自己（不留梯度），損失是學生頭與老師速度的平方差 <span class="t">論文 §3、式 1–3</span>。</p>
+<div class="o"><div class="en">“PDD learns a parallel decoder that predicts the velocities of a block of L consecutive time steps in parallel, using one linear output layer, or head, per time step.”</div><div class="zh">PDD 學一個平行解碼器，用每個時間步一個線性輸出層（頭），平行預測連續 L 個時間步的速度。</div><div class="small">論文 §3</div></div>
+
+<h3>§4.1 因果蒸餾</h3>
+<p>每次迭代，學生從雜訊開始把一個視窗一段段生成完，歷史都是自己的；挑一個區塊編號，所有段落在該區塊上算兩種損失。軌跡損失要求學生頭在每個中間狀態上輸出因果老師的速度；分布損失把區塊終點重新加雜訊，交給雙向老師、假網路與鑑別器評分。假網路與鑑別器每更新 K 次，學生更新一次 <span class="t">論文 §4.1</span>。</p>
+<div class="o"><div class="en">“Since the teacher reads history H<sub>i</sub>, the loss needs no ground-truth context.”</div><div class="zh">因為老師讀的是同一段歷史 H<sub>i</sub>，這個損失不需要真實影片當上下文。</div><div class="small">論文 §4.1</div></div>
+<div class="o"><div class="en">“due to the lack of strong pretrained causal teachers”</div><div class="zh">因為目前缺少強大的預訓練因果老師。</div><div class="small">論文 §4.1，說明分布匹配為何用雙向老師。</div></div>
+
+<h3>§4.2 KV 壓縮與檢索</h3>
+<p>每層注意力保留第一幀當注意力槽、最近幾幀當滑動視窗，其餘段落離開視窗時被精細壓縮器池化，再由粗略壓縮器濃縮成一個摘要 key。選擇器 token 讀目前段落、對摘要打分，取前 k 段的精細 token 參與注意力。選擇器的目標是模型自己在完整歷史上的注意力分布，鏡頭模型再混入相機視錐重疊。記憶模組在記憶微調階段訓練，蒸餾時凍結 <span class="t">論文 §4.2、圖 3</span>。</p>
+<div class="o"><div class="en">“bounds the attention cost of the history independently of the video length”</div><div class="zh">讓歷史的注意力成本有上限，而且和影片長度無關。</div><div class="small">論文 §4.2</div></div>
+
+<h3>§5.1 實驗設定</h3>
+<p>學生都是 4 步：文字生影片用 Wan2.1-T2V-1.3B 與 14B、帶音訊生成用 MiniMax-H3、鏡頭控制用 Wan2.1-I2V-14B、深度生影片用 Wan2.1-VACE-14B。Wan 一段 3 個 latent frame（16 fps），MiniMax-H3 一段 5 個（24 fps）。資料混合老師生成的合成影片、用 ViPE 估出相機與深度的網路影片，以及 Isekai3D 模擬環境的回訪影片 <span class="t">論文 §5.1、附錄 D.2</span>。</p>
+
+<h3>§5.2 主要結果</h3>
+<p>文字生影片 5 秒的總分與多樣性領先，60 秒平均名次第一；鏡頭控制在三個基準總分第一，加記憶後峰值記憶體在 15、30 秒少 58%、72%；深度生影片在 VACE-Bench-XL 與 Isekai3D-Real 領先。鏡頭模型加記憶在單張 GB300 即時生成 60 秒影片 <span class="t">論文 §5.2</span>。</p>
+<div class="o"><div class="en">“While our pipeline requires causal SFT to train the causal teacher, it uses a single distillation stage and avoids expensive teacher-trajectory pre-computations required for KD initialization in Self Forcing”</div><div class="zh">雖然我們的流程需要因果微調來訓練因果老師，但它只用一個蒸餾階段，而且避開了 Self Forcing 做知識蒸餾初始化所需、昂貴的老師軌跡預先計算。</div><div class="small">論文 §5.2</div></div>
+
+<h3>§5.3 消融</h3>
+<p>在 14B 文字生影片 15 秒上，逐一拿掉 PD、VSD、GAN、改用因果老師做分布匹配、改用真實歷史。拿掉 PD 時動態、美學與多樣性崩潰；用真實歷史的背景一致性最好，所以鏡頭模型混入一半真實歷史 <span class="t">論文 §5.3</span>。</p>
+<div class="o"><div class="en">“Without the PD loss, dynamics, aesthetics, and diversity collapse”</div><div class="zh">沒有 PD 損失，動態、美學與多樣性都會崩潰。</div><div class="small">論文 §5.3</div></div>
+
+<h3>§6 結論</h3>
+<p>作者總結方法與結果，並指出兩個方向：更長的時距（壓縮 cache 仍在增長）；若有強的預訓練因果老師，可以只用因果老師、省掉因果微調 <span class="t">論文 §6</span>。</p>
+<div class="o"><div class="en">“the compressed KV cache can be evicted or compressed further, as it keeps growing even though the compute per chunk stays nearly fixed.”</div><div class="zh">壓縮後的 KV cache 可以再淘汰或進一步壓縮，因為即使每段的計算量幾乎固定，它仍在持續增長。</div><div class="small">論文 §6</div></div>
+
+<h3>附錄 A 延伸相關研究</h3>
+<p>整理軌跡匹配與分布匹配的組合、在學生展開上用老師的各種做法、長展開訓練、以檢索為主的記憶方法。作者說明自己的記憶和 ReWorld 一樣在因果微調時訓練、蒸餾時凍結，和 RELIC 的固定降採樣、PackForcing 的規則式打分不同 <span class="t">論文附錄 A</span>。</p>
+<div class="o"><div class="en">“Trajectory matching stays closer to the teacher but learns a more complex map that is harder to scale, whereas distribution matching converges faster and yields sharper details but is prone to mode collapse.”</div><div class="zh">軌跡匹配比較貼近老師，但要學的映射較複雜、較難擴展；分布匹配收斂較快、細節較銳利，但容易模式崩塌。</div><div class="small">論文附錄 A</div></div>
+
+<h3>附錄 B 蒸餾細節</h3>
+<p>給出完整演算法、分布匹配的 KL 目標與 CFG 造成的「傾斜分布」、假網路的變異匹配權重、VSD 的正規化，以及串流訓練：長影片切成重疊一段的視窗，不同 GPU 錯開處理不同視窗，每次迭代只展開一個視窗，早先視窗的 KV cache 不重算 <span class="t">論文附錄 B</span>。</p>
+<div class="o"><div class="en">“history is read with the weights it was written with”</div><div class="zh">歷史是用寫入當時的權重來讀取的。</div><div class="small">論文附錄 B.5，說明串流訓練不重算舊視窗的 KV cache。</div></div>
+
+<h3>附錄 C KV 壓縮與檢索細節</h3>
+<p>注意力槽是第一個 latent frame，滑動視窗是最近 2 個，檢索 k=10 段。精細壓縮 3×2×2，在 832×480 時每段 15×26 個精細 token；粗略壓縮 1×26×26 得到一個摘要 key。選擇器 12 頭、每頭 128 維。記憶微調的選擇損失權重 5×10<sup>−3</sup> <span class="t">論文附錄 C</span>。</p>
+<div class="o"><div class="en">“freezing the memory modules without SGF-style replay achieves the best overall trade-off between performance and training cost among the evaluated KV memory variants.”</div><div class="zh">在評估過的 KV 記憶變體中，凍結記憶模組、不做 SGF 式重算，在效能與訓練成本之間取得最好的整體平衡。</div><div class="small">論文附錄 C.3</div></div>
+
+<h3>附錄 D 訓練設定</h3>
+<p>流程圖分兩階段：先做（必要時）雙向微調、因果微調與記憶微調，再做 Causal PDD 蒸餾。超參數：N=256、L=64、λ<sub>GAN</sub>=0.03、K=4、學習率 2×10<sup>−6</sup>；5 秒學生最多 250 次迭代，15 與 45 秒串流學生最多 3,000 次 <span class="t">論文附錄 D</span>。</p>
+<div class="o"><div class="en">“When a pretrained causal teacher is available, training can start directly at Stage 2”</div><div class="zh">如果已經有預訓練的因果老師，訓練可以直接從第二階段開始。</div><div class="small">論文附錄 D 圖 7</div></div>
+
+<h3>附錄 E 評估設定</h3>
+<p>說明 WorldMemBench 的四個彙總分數與重新定義的 Cam、WBench 的 158 個導航案例、自建的 VACE-Bench-XL（319 段）、Isekai3D-Real（15 秒 30 例、60 秒 15 例，5 個沒見過的環境）與 RPA@10，以及對手的設定 <span class="t">論文附錄 E</span>。</p>
+<div class="o"><div class="en">“too few to reliably tell the models apart”</div><div class="zh">太少，無法可靠地區分各模型。</div><div class="small">論文附錄 E.1，說明為何把原本只有 20 段的 VACE-Bench 擴充成 XL 版。</div></div>
+
+<h3>附錄 F 補充結果</h3>
+<p>包括：兩種特徵下的多樣性（表 7）、MiniMax-H3 的 VLM 評審（表 8）、有無 PD 的訓練曲線（圖 8）、老師與學生比較（表 9）、記憶訓練選項（表 10）、Loopcraft 記憶機制比較（表 11）、深度生影片完整指標（表 12、12b）、速度與記憶體（表 13、14）<span class="t">論文附錄 F</span>。</p>
+<div class="o"><div class="en">“However, with so few clips the scores are noisy, which makes it hard to draw conclusions”</div><div class="zh">然而片段這麼少，分數雜訊很大，很難下結論。</div><div class="small">論文附錄 F.5，談 20 段的原版 VACE-Bench。</div></div>
+
+<h3>附錄 G 倫理考量</h3>
+<p>降低影片生成的成本與延遲，能支援創作，也可能降低製作欺騙性內容、冒充與未經同意描繪的門檻；模型可能繼承預訓練骨幹與資料的偏誤 <span class="t">論文附錄 G</span>。</p>
+<div class="o"><div class="en">“We evaluate generation quality and efficiency, not deployment safety.”</div><div class="zh">我們評估的是生成品質與效率，而不是部署安全。</div><div class="small">論文附錄 G</div></div>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Liu, C., Shen, Y., Liu, S., Berner, J., Sabour, A., Zhu, L., Trevithick, A., Karp, R., Liu, E., De Mello, S., Lourentzou, I., &amp; Vahdat, A. (2026). <i>Causal Parallel Decoding Distillation for Few-Step Autoregressive Video Generation</i>. arXiv:2612.27215v1 [cs.CV]. 預印本。授權：arXiv.org perpetual non-exclusive license。</p>
+<p><a href="https://arxiv.org/abs/2612.27215">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.27215v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.27215v1">PDF</a></p>
+<p class="small">本頁依 arXiv HTML 版 v1 全文精讀，引文取自該版本。因授權限制，沒有轉載原圖，圖表為依論文數字重畫。重算、推論與重做計畫為精讀者所作，不代表原作者觀點。</p>
+</div></section>

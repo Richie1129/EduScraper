@@ -1,0 +1,393 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆表格</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">科技教育 · 精讀 · 收錄 2026-12-18</div>
+<h1>程式交給 AI 代理寫之後，軟體工程課該教什麼？Purdue 把 115 人的大學部課改成「教判斷與控制」，但目前的證據只有 30 組的規劃文件和 64 份實驗報告，口試結果還沒出來</h1>
+<p class="small">James C. Davis、Steve France、Ayatallah M. M. Ahmed、Lexy Arinze、Kirsten A. Davis（Purdue University）、Ayaan M. Kazerouni（Cal Poly）· arXiv:2612.25195v1 [cs.CY，另列 cs.SE] · 2026-10-14 提交 · 預印本，未標示會議或期刊（文中提到正在趕 ICSE-SEET 截稿）· 7 頁，正文 7 節、2 張表、沒有圖</p>
+<p>作者主張：當寫程式這件事可以大量交給程式代理（coding agent），「會解決問題」已經不足以定義工程師，因為代理也會分析、設計、實作、測試。工程師和代理的差別在於<b>對後果負責</b>，因此工程應該定義成「對有後果的系統行使知情的控制，並為結果負責」。他們依這個定義重新設計一門 115 人的大學部軟體工程課：用真實法規（ADA、歐盟 AI 法、歐盟網路韌性法、美國 SEC 揭露規則）當專題、讓同一法規的各組先協商共同規格再各自實作並互測、用兩次個人口試取代筆試、用一個讓代理幫忙但不讓代理決定語意的建模工作台上實驗課。</p>
+<p><b>但要打折：</b>這是課程設計報告，不是效果研究。學期才進行到一半，專題只看了規劃階段的文件，而且只舉了正反各兩個案例；口試「結果會放在正式版」；建模實驗的 64 份報告是在 LLM 協助下編碼，沒有信度、沒有代碼簿，59% 指的是「報告裡明確寫到」。整個課程設計沒有對照組，也還沒有任何學習成效的測量。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="scale" aria-pressed="true">課程規模</button>
+<button type="button" data-v="lab" aria-pressed="false">建模實驗報告</button>
+<button type="button" data-v="oral" aria-pressed="false">個人口試</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">修課學生</div><div class="big" id="m1">115</div></div>
+<div><div class="small" id="m2l">專題第 1、2 階段的組數</div><div class="big" id="m2">30</div></div>
+<div><div class="small" id="m3l">交了建模實驗報告</div><div class="big" id="m3">64</div></div>
+</div>
+<p class="small" id="mnote">三個數字都來自論文 §IV。每組 3 到 5 人，115/30 平均約 3.8 人一組；64/115 約 56% 的學生交了建模實驗報告，其餘 51 人的去向論文沒有說明（這兩個比例是我算的）。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>「把工程定義成控制與負責，而不是解題」這個框架有清楚的理論來源：Leveson 的系統理論安全工程把安全看成控制問題 <span class="t">論文 §II-B</span>。課程設計和這個框架對得很整齊：10 個單元前半教判斷、後半教委派與控制 <span class="t">論文 表 II</span>。建模實驗的設計很聰明：同一個記憶體預算問題，序列化分配是安全但太保守，精細的政策才允許 20 KB 與 27 KB 同時存在 <span class="t">論文 §IV-C</span>。我用小型模型檢查器重跑，結果和論文描述一致 <span class="t c">從表算的</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>64 份報告中 59% 明確寫到「不只檢查危險狀態被排除，也檢查系統還能做有用的事」<span class="t">論文 §IV-C</span>，換回人數是 38 人，95% 信賴區間約 47% 到 71% <span class="t c">從表算的</span>。但這是「寫在報告裡」的比例，不是「真的做到」的比例；代碼由 LLM 協助套用，沒有報告信度 <span class="t">論文 §IV-C</span>。專題部分只舉了 30 組中的幾個例子，沒有任何比例 <span class="t">論文 §IV-A</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>這門課有沒有讓學生的工程判斷變好，目前完全沒有證據。摘要說口試「評量個人的工程判斷」，正文卻說第一輪口試和截稿日撞期，結果之後才放 <span class="t">論文 §IV-B</span>。§IV-D 的正式評估計畫也沒有對照組、前後測或評分規準 <span class="t">論文 §IV-D</span>。「學生還要不要學寫程式」是作者自己列出的開放問題 <span class="t">論文 §V</span>，課程本身也還沒回答 <span class="t q">還不確定</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和每一筆數字，看它撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §IV-C</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的數字重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">論文用羅馬數字分節（I 到 VII，IV-A 是第四節第一小節），本頁沿用。HTML 版沒有頁碼。論文採 arXiv 非專屬授權，本頁不做全文翻譯，原文只短引。論文沒有圖，只有兩張文字表。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、表 I、表 II、§V、§VII</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">立場論述加課程設計報告（experience report），附初步觀察。沒有對照組、沒有前後測、沒有統計檢定。觀察資料是 30 組的專題第 1、2 階段文件，以及 64 份建模實驗報告，經 IRB 核准 <span class="t">論文 §IV</span>。</td></tr>
+<tr><td data-l="5C">背景 Context</td><td data-l="答案">接在三條線之後：代理式軟體工程（agentic SE）的業界與研究討論；Leveson 把安全當控制問題的系統理論；以及在電腦教育裡整合 AI、用口試評量個人理解的做法 <span class="t">論文 §II、§VI</span>。另外大量借用業界軼事與調查當動機 <span class="t">論文 §I</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">關鍵假設是「寫程式這一步最有可能完全交給代理」<span class="t">論文 §V</span>，以及「學生能在沒親手寫的情況下學會判斷與控制」。第一個是對未來的判斷，作者自己也引了 Bainbridge 的自動化反諷提醒風險 <span class="t">論文 §V</span>。第二個是這門課要驗證的事，目前還沒有資料 <span class="t g">推論</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 以「責任與控制」區分可委派的工作與不能卸下的工程責任；(2) 依此設計的課程：10 單元大綱、法規驅動的專題、同法規各組協商共同規格再互測、個人口試、代理協助的建模工作台 <span class="t">論文 §I、§III、§IV</span>。課程教材公開 <span class="t">論文 §VII</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">論述緊湊、例子具體，記憶體預算的例子特別好懂。但「初步觀察」寫得像結果，摘要裡口試的角色也寫得比正文有把握（見「對不上的地方」）。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>要在 AI 代理時代重新設計資訊或軟體工程課的老師；研究學習者如何「委派給 AI 又保持掌控」的人，這和自主學習裡的監控與調節、AI 回饋的可信度判斷是同一類問題；在意評量效度的人，§V 對「做出能動的軟體不再代表有能力」的討論值得細讀。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>想找「這種課有效」證據的人。這篇沒有學習成效、沒有對照、口試結果也還沒出來 <span class="t">論文 §IV-B、§IV-D</span>。它是一份寫得好的設計理念與起步紀錄，適合當課程設計的參考，不適合當效果的證據。</p></div>
+</div>
+<h3>10 個術語</h3>
+<dl class="gloss">
+<dt>知情控制（informed control）</dt><dd>本篇對工程的核心定義：對系統有足夠的掌握，能理解並指揮它、評估證據、察覺假設失效、必要時介入。實作可以交給人或機器。</dd>
+<dt>製作（fabrication）</dt><dd>作者的用詞，指產生或修改工程產物，包括程式、規格、測試和模型。作者認為製作的成本在下降，工程的重心因此移向決定要做什麼、建立義務、評估證據。</dd>
+<dt>委派（delegation）</dt><dd>把執行交出去，但保留對結果的責任。作者用企業管理與軍隊的「任務式指揮」類比：領導者交出執行，不交出責任。</dd>
+<dt>自由度（degrees of freedom）</dt><dd>每個工程決策都會縮小可接受實作的範圍；沒被規定的部分就是留給代理決定的自由度。規定太多會綁死實作，規定太少會讓重要行為沒人管。</dd>
+<dt>對齊（alignment）</dt><dd>本篇指用測試、靜態分析等獨立檢查去評估代理產出，而不是聽代理自己的解釋。和 AI 安全領域講的「模型對齊」不完全相同。</dd>
+<dt>工程模型（engineering model）</dt><dd>為了回答某個工程問題而刻意簡化的表示，保留需要的性質、省略其他。本課用 SysML v2 與 KerML 的概念。</dd>
+<dt>系統理論安全工程</dt><dd>Leveson 的觀點：事故不只是零件壞掉，而是控制結構沒能把系統行為約束在安全範圍內。安全因此是控制問題，需要回饋與介入。</dd>
+<dt>Pod 與互測（cross-testing）</dt><dd>處理同一法規的幾組學生組成一個 pod，先協商共同規格，再各自實作，然後互相測對方的系統。好處是不需要老師的標準答案也能檢查是否符合規格。</dd>
+<dt>安全性與「還能做事」</dt><dd>模型檢查的兩個面向：壞狀態永遠不會發生（safety），以及系統仍能完成有用的工作。只擋掉壞狀態、卻讓系統什麼都做不了，也不是好設計。本頁用「還能做事」稱呼第二個面向，論文原文是 useful work。</dd>
+<dt>自動化反諷（ironies of automation）</dt><dd>Bainbridge 1983 年的觀察：自動化把日常操作拿走，人就失去練習的機會，但真正出事時又要靠人介入。作者用它提醒：全交給代理，可能讓學生學不到介入所需的能力。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆表格：每張表、每筆數字到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 1 小時</span><span><b>只讀</b> §I 到 §IV、表 I、表 II</span><span><b>做法</b> 每筆數字重算一次，寫下它證明與沒證明的事</span></div>
+
+<h3>動機：三個業界數字和兩個課堂軼事</h3>
+<p>作者用的動機證據分兩類。業界：Feng 等人發現資深工程師會刻意委派、保持控制，資淺工程師則容易過度依賴代理，尤其在不熟的任務上 <span class="t">論文 §I</span>；一位 SoFi 資深工程師在 LinkedIn 上說程式「被合併了，但沒人完全確定它在做什麼」<span class="t">論文 §I</span>；2026 年 State of Devs 調查中，受訪者估計自己的程式有中位數 63% 是 AI 生成，45% 把負面認知影響列為主要擔憂之一 <span class="t">論文 §I</span>。</p>
+<div class="o"><div class="en">“code gets merged, but nobody is completely sure what the code does anymore”</div><div class="zh">程式被合併了，但已經沒有人完全確定那段程式在做什麼。</div><div class="small">論文 §I 引用的 LinkedIn 貼文（作者也標明這是軼事）</div></div>
+<p>課堂：主講者花六個月全職做代理式開發，產出一個在他們學校實際使用、約三百萬行的系統，而他幾乎沒有親手寫或檢查其中的程式 <span class="t">論文 §I</span>。前一學期的課給學生一份詳細的套件註冊系統（像 npm 或 Hugging Face）規格，有一組在一個週末完成約三萬行（30 KLOC）的專題並拿到最高分，自述幾乎沒有用工程判斷 <span class="t">論文 §II-B</span>。</p>
+<div class="eq"><code>三百萬行 ÷ 6 個月 ≈ 每月 50 萬行<br>以 182 天計 ≈ 每天約 16,500 行</code>
+<p class="small">這是我用論文的數字算的，只是為了感受規模 <span class="t c">從表算的</span>。這個量級不可能逐行審，正好說明作者為什麼把重點放在模型與檢查，而不是讀程式 <span class="t g">推論</span>。但論文沒有交代這個系統的品質或缺陷率，它只能當動機，不能當「這樣做可行」的證據 <span class="t q">還不確定</span>。</p></div>
+<p><b>這些證明了什麼：</b>問題是真的，業界和課堂都看得到「做出來」與「懂它」脫鉤。<b>沒證明什麼：</b>那一組「週末三萬行拿最高分」只是一組的自述，作者並沒有測過他們的理解；「成功實作不代表能力」這句話合理，但在這篇裡是用一個例子撐起來的 <span class="t g">推論</span>。</p>
+
+<h3>表 I：兩種工程觀，選哪一種決定課要教什麼</h3>
+<table class="stack"><thead><tr><th>觀點</th><th>定義重點</th><th>教學重心</th></tr></thead><tbody>
+<tr><td data-l="觀點">解題觀（傳統）</td><td data-l="定義重點">引用 ABET 舊定義：把科學知識「憑判斷」應用在經濟地利用自然材料與力量，造福人類 <span class="t">論文 表 I</span></td><td data-l="教學重心">學生自己完成分析、設計、實作 <span class="t g">推論</span></td></tr>
+<tr><td data-l="觀點">知情控制觀（本篇主張）</td><td data-l="定義重點">對有後果的系統行使知情的控制，並為結果負責；控制需要足夠的掌握，能理解與指揮、評估證據、察覺假設失效、介入 <span class="t">論文 表 I</span></td><td data-l="教學重心">判斷要做什麼、規定什麼、用什麼證據接受結果；實作可以委派 <span class="t">論文 §III</span></td></tr>
+</tbody></table>
+<p class="small">論文表 I 是兩欄文字。本頁用自己的話重寫，「教學重心」一欄是本頁整理的。</p>
+<div class="o"><div class="en">“We argue that the distinction lies not in the activities performed, but in responsibility for their consequences.”</div><div class="zh">我們主張，工程師和代理的差別不在於做了哪些活動，而在於對這些活動的後果負責。</div><div class="small">論文 §II-B</div></div>
+<p><b>這張表證明了什麼：</b>它不是實證，而是概念上的選擇。作者把「判斷」從 ABET 定義裡的修飾詞，提升成定義的核心 <span class="t g">推論</span>。<b>要注意：</b>「為結果負責」在法律與職業倫理上已經是工程師的責任（作者也引了 ACM 倫理守則與 ABET 認證標準）<span class="t">論文 §II-B</span>，所以新意在於「把責任放進定義的中心，並推導出要教什麼」，不是發現了新的責任 <span class="t g">推論</span>。</p>
+
+<h3>表 II：10 個單元，前半教判斷、後半教委派與控制</h3>
+<table class="stack"><thead><tr><th>單元</th><th>培養的工程能力</th><th>在課程裡怎麼用</th></tr></thead><tbody>
+<tr><td data-l="單元">1 工程基礎</td><td data-l="能力">分清工程決策與製作；建立團隊流程</td><td data-l="應用">組隊、分配責任</td></tr>
+<tr><td data-l="單元">2 需求</td><td data-l="能力">分清利害關係人的願望與工程承諾</td><td data-l="應用">解讀法規、建立需求</td></tr>
+<tr><td data-l="單元">3 規格</td><td data-l="能力">分配責任；約束有後果的行為，保留設計自由</td><td data-l="應用">協商共同規格</td></tr>
+<tr><td data-l="單元">4 架構與設計</td><td data-l="能力">用證據比較機制、相依性與取捨</td><td data-l="應用">為架構與設計決策辯護</td></tr>
+<tr><td data-l="單元">5 驗證</td><td data-l="能力">判斷什麼證據能支持工程主張</td><td data-l="應用">設計驗證與跨組測試</td></tr>
+<tr><td data-l="單元">6 委派</td><td data-l="能力">分配權限，訂出可接受結果的條件</td><td data-l="應用">把實作交給程式代理</td></tr>
+<tr><td data-l="單元">7 建模</td><td data-l="能力">表示有後果的性質，但不規定實作</td><td data-l="應用">建立並分析工程模型</td></tr>
+<tr><td data-l="單元">8 對齊</td><td data-l="能力">讓義務能被獨立檢查或強制</td><td data-l="應用">治理代理產出的產物</td></tr>
+<tr><td data-l="單元">9 面向失敗的工程</td><td data-l="能力">診斷失敗，強化模型與控制</td><td data-l="應用">把反覆出現的失敗變成長期控制</td></tr>
+<tr><td data-l="單元">10 真實世界中的軟體</td><td data-l="能力">系統運行與演化時仍保持知情控制</td><td data-l="應用">推理已部署系統與變更</td></tr>
+</tbody></table>
+<p class="small">依論文表 II 用自己的話改寫，編號是本頁加的。論文沒有給各單元的週數或時數。</p>
+<div class="bars">
+<div class="bar bl"><span>傳統主題（判斷）</span><div class="tr"><div class="f" style="width:50%"></div></div><span class="v">5/10</span></div>
+<div class="bar me"><span>委派與控制</span><div class="tr"><div class="f" style="width:50%"></div></div><span class="v">5/10</span></div>
+</div>
+<p class="small">以單元數計，前 5 個是傳統軟工主題、後 5 個是委派與控制 <span class="t c">從表算的</span>。因為論文沒給時數，「各佔一半」只是單元數的比例，不代表上課時間 <span class="t q">還不確定</span>。</p>
+<p><b>這張表證明了什麼：</b>課程結構和表 I 的定義是一致的，而且傳統主題沒有被拿掉，只是換了問法：從「怎麼做」改成「要決定什麼、憑什麼決定」<span class="t">論文 §III、§III-A</span>。<b>沒證明什麼：</b>每單元的學習目標寫成能力，但論文沒有給對應的評量方式或評分規準，學生是否達成無從檢查 <span class="t g">推論</span>。</p>
+
+<h3>§III-B：控制靠三件事，模型、對齊、自由度</h3>
+<p>作者的推理鏈是：代理會把沒被規定的選擇自己決定掉，所以工程師要分清楚哪些決策可以放心交出去、哪些需要明確約束或獨立證據 <span class="t">論文 §III-B</span>。模型讓重要性質可以被檢查，但模型只表達義務、不強制義務；對齊用獨立的檢查去評估產物；而檢查只能證明「從給定模型推得出來的事」<span class="t">論文 §III-B</span>。</p>
+<div class="o"><div class="en">“an agent may produce a model that passes every check while misrepresenting the intended system”</div><div class="zh">代理可能做出一個通過所有檢查、卻扭曲了原本想要的系統的模型。</div><div class="small">論文 §III-B</div></div>
+<p>這一節是整篇最有學習科學味道的地方：它把「信任 AI 產出」拆成三個可教的子技能（建模、設計獨立檢查、決定規定到多細）<span class="t g">推論</span>。和 AI 回饋研究裡「學生要能判斷回饋可不可信」是同一類能力，只是這裡判斷的是代理產出的程式與模型 <span class="t g">推論</span>。</p>
+
+<h3>§IV-A 專題：4 部法規、7 個階段、30 組</h3>
+<table class="stack"><thead><tr><th>法規</th><th>主題</th></tr></thead><tbody>
+<tr><td data-l="法規">美國 ADA 第二章</td><td data-l="主題">文件無障礙</td></tr>
+<tr><td data-l="法規">歐盟 AI 法</td><td data-l="主題">AI 透明度</td></tr>
+<tr><td data-l="法規">歐盟網路韌性法（CRA）</td><td data-l="主題">產品資安</td></tr>
+<tr><td data-l="法規">美國 SEC 揭露規則</td><td data-l="主題">資安事件通報</td></tr>
+</tbody></table>
+<p class="small">論文 §IV-A。</p>
+<p>每組 3 到 5 人，自己選法規中可處理的一部分義務，做出需求、規格、設計、實作與合規證據；老師不給題目也不給規格 <span class="t">論文 §IV-A</span>。七個階段：(0) 組隊選法規；(1) 研究法規、利害關係人與候選題目；(2) 訂需求、介面與成功標準；(3–5) 各組自訂的開發里程碑，含測試與驗證；(6) 展示原型與證據 <span class="t">論文 §IV-A</span>。投稿時規劃已完成，約還有十週開發 <span class="t">論文 §IV-A</span>。</p>
+<div class="eq"><code>30 組 × 3 人 = 90，30 組 × 5 人 = 150，115 落在範圍內<br>115 ÷ 30 ≈ 3.83 人／組</code>
+<p class="small">人數和組數對得起來 <span class="t c">從表算的</span>。論文說 pod 依法規分，但沒說有幾個 pod，也沒說每部法規各幾組；如果一部法規一個 pod，平均每個 pod 約 7.5 組 <span class="t c">從表算的</span>，這對「協商共同規格」來說人數相當多，實際分法 <span class="t q">還不確定</span>。</p></div>
+<p><b>初步觀察：</b>作者看了 30 組第 1、2 階段的文件 <span class="t">論文 §IV-A</span>，舉了兩個做得好的例子和兩個不足的例子：</p>
+<table class="stack"><thead><tr><th>例子</th><th>學生怎麼做</th><th>作者怎麼解讀</th></tr></thead><tbody>
+<tr><td data-l="例子">ADA 專題（好）</td><td data-l="學生怎麼做">先承認無障礙不能完全自動判定通過或不通過；規格把 8 項檢查分成 2 項可自動修復、6 項需要人工審查，禁止系統宣稱「符合 ADA」，並寫了驗收測試</td><td data-l="解讀">把法規的不確定性轉成明確的工程決策 <span class="t">論文 §IV-A</span></td></tr>
+<tr><td data-l="例子">CRA 專題（好）</td><td data-l="學生怎麼做">對製造商在法律上何時算「知道」漏洞被利用有爭議；決定讓使用者輸入這個時間戳，而不是讓軟體判斷</td><td data-l="解讀">保住截止日計算的確定性，又不把法律判斷交給軟體 <span class="t">論文 §IV-A</span></td></tr>
+<tr><td data-l="例子">某 pod（不足）</td><td data-l="學生怎麼做">宣稱所有分歧都已解決，但其中一組的風險分析仍列著未決的格式、檢查項目與門檻</td><td data-l="解讀">判斷不足被文件暴露出來 <span class="t">論文 §IV-A</span></td></tr>
+<tr><td data-l="例子">AI 法專題（不足）</td><td data-l="學生怎麼做">設計筆記說沒有浮水印就「無法判斷檔案來源」，卻沒有寫人工審查的需求或驗收標準</td><td data-l="解讀">人與軟體之間的權限分配沒有翻成需求 <span class="t">論文 §IV-A</span></td></tr>
+</tbody></table>
+<div class="eq"><code>ADA 例子：自動修復 2 項 ÷ 全部 2 + 6 = 8 項 = 25%</code>
+<p class="small">比例是我算的 <span class="t c">從表算的</span>。</p></div>
+<p><b>這證明了什麼：</b>這種專題設計確實能讓「人和軟體各負責什麼」變成看得見、可以批改的文件，包括哪裡沒翻譯完整 <span class="t">論文 §IV-A</span>。<b>沒證明什麼：</b>30 組裡有幾組做到、幾組沒做到，論文沒有任何次數；四個例子是怎麼挑的也沒交代 <span class="t g">推論</span>。好例子也可能來自本來就強的學生，而不是課程設計 <span class="t g">推論</span>。</p>
+
+<h3>§IV-B 口試：每人兩次、每次約 5 分鐘，結果還沒有</h3>
+<p>作者指出專題成功有兩個干擾：學生可能靠隊友做決策、自己不懂；也可能把實作交給代理、自己不會評估。所以用兩次個人口試（期中、期末，各約 5 分鐘）取代筆試，要學生說明並辯護專題的需求、規格、設計與驗證決策 <span class="t">論文 §IV-B</span>。</p>
+<div class="o"><div class="en">“The first round of oral examinations coincides with the ICSE-SEET deadline. Results will be included in the final manuscript.”</div><div class="zh">第一輪口試和 ICSE-SEET 的截稿日撞期，結果會放在正式版論文裡。</div><div class="small">論文 §IV-B</div></div>
+<div class="eq"><code>115 人 × 2 次 × 約 5 分鐘 = 1,150 分鐘 ≈ 19.2 小時（只算口試本身）</code>
+<p class="small">這是我算的最低工作量，沒有算換場、評分與準備 <span class="t c">從表算的</span>。對一門百人課來說可行，但 5 分鐘能問到幾個決策、評分一致性如何，論文都沒說 <span class="t q">還不確定</span>。</p></div>
+<p><b>這一節的狀態：</b>只有設計，沒有資料。摘要把口試寫成這門課評量個人工程判斷的方式，這句話描述的是設計意圖，不是已經驗證的評量 <span class="t g">推論</span>。</p>
+
+<h3>§IV-C 建模實驗：讓代理幫忙，但讓工具決定對錯</h3>
+<p>作者自製一個 Workbench：純前端網頁、不用伺服器、帳號或安裝，支援型別實體、狀態機、同步事件和帶單位的量 <span class="t">論文 §IV-C</span>。學生可以用圖形介面，也可以讓既有的程式代理透過 Chrome DevTools Protocol 操作瀏覽器裡的工作台 <span class="t">論文 §IV-C</span>。關鍵設計是把「互動」和「語意權威」分開：代理負責把意圖翻成模型操作並回報結果，但分析的結論由工作台的語意決定 <span class="t">論文 §IV-C</span>。</p>
+<p>實驗有兩個同構的設計問題：多執行緒共用有限記憶體，以及訊息處理系統在故障後不能遺失已確認的工作。兩題都從不安全的設計開始，學生要比較保守解與精細解，並用模型檢查器同時確認「壞狀態被排除」與「系統還能做有用的事」<span class="t">論文 §IV-C</span>。</p>
+<div class="duo">
+<div>
+<table><thead><tr><th>同時持有記憶體的執行緒</th><th class="num">合計 KB</th><th>48 KB 內？</th></tr></thead><tbody>
+<tr><td>20 + 24</td><td class="num">44</td><td>可以</td></tr>
+<tr><td>20 + 27</td><td class="num hl2">47</td><td>可以（論文舉的例子）</td></tr>
+<tr><td>24 + 27</td><td class="num hl">51</td><td>超過（論文舉的反例）</td></tr>
+<tr><td>20 + 24 + 27</td><td class="num">71</td><td>超過</td></tr>
+</tbody></table>
+<p class="small">20、24、27 KB 與 48 KB 預算來自論文 §IV-C；加總是我算的 <span class="t c">從表算的</span>。論文只點名 20+27 可以、24+27 不行，沒提 20+24 也可以並存 <span class="t g">推論</span>。</p>
+</div>
+<div class="bars">
+<div class="bar"><span>不設防</span><div class="tr"><div class="f" style="width:100%"></div></div><span class="v">3 個並行</span></div>
+<div class="bar bl"><span>序列化（保守）</span><div class="tr"><div class="f" style="width:33.3%"></div></div><span class="v">1 個並行</span></div>
+<div class="bar me"><span>預算內放行（精細）</span><div class="tr"><div class="f" style="width:66.7%"></div></div><span class="v">2 個並行</span></div>
+</div>
+</div>
+<p class="small">右邊是我用第三輪的小型模型檢查器跑出的最大並行數：不設防會進入 2 個超預算狀態；序列化安全但永遠只有 1 個執行緒拿得到記憶體；預算內放行安全且允許兩組配對並行 <span class="t c">從表算的</span>。這是我照論文描述自己寫的簡化模型，不是作者的 Workbench <span class="t g">推論</span>。</p>
+<div class="o"><div class="en">“eliminating undesirable behavior is not sufficient if the solution also eliminates desirable behavior”</div><div class="zh">如果解法把想要的行為也一起消滅了，光是排除不想要的行為並不夠。</div><div class="small">論文 §IV-C</div></div>
+
+<h3>建模實驗的初步觀察：64 份報告，四個百分比</h3>
+<p>作者分析 64 位完成實驗的學生的書面報告，代碼歸納產生，並「在 LLM 協助下一致地套用」<span class="t">論文 §IV-C</span>。論文只給百分比，我反推成人數：</p>
+<div class="duo">
+<div>
+<table><thead><tr><th>報告中明確寫到</th><th class="num">論文</th><th class="num">反推人數</th><th class="num">95% CI</th></tr></thead><tbody>
+<tr><td>同時檢查排除壞狀態與還能做事</td><td class="num hl">59%</td><td class="num">38</td><td class="num">47–71%</td></tr>
+<tr><td>代理讓建模變快</td><td class="num">48%</td><td class="num">31</td><td class="num">37–60%</td></tr>
+<tr><td>責任仍在人身上</td><td class="num">53%</td><td class="num">34</td><td class="num">41–65%</td></tr>
+<tr><td>以上兩者都提</td><td class="num">33%</td><td class="num">21</td><td class="num">23–45%</td></tr>
+</tbody></table>
+<p class="small">百分比來自論文 §IV-C。以 64 為分母，能四捨五入成這四個百分比的整數各只有一個（38、31、34、21），所以反推是唯一的；CI 用 Wilson 法 <span class="t c">從表算的</span>。</p>
+</div>
+<div class="bars">
+<div class="bar me"><span>還能做事</span><div class="tr"><div class="f" style="width:59.4%"></div></div><span class="v">38</span></div>
+<div class="bar"><span>變快</span><div class="tr"><div class="f" style="width:48.4%"></div></div><span class="v">31</span></div>
+<div class="bar"><span>責任在人</span><div class="tr"><div class="f" style="width:53.1%"></div></div><span class="v">34</span></div>
+<div class="bar bl"><span>兩者都提</span><div class="tr"><div class="f" style="width:32.8%"></div></div><span class="v">21</span></div>
+</div>
+</div>
+<div class="eq"><code>提到「變快」或「責任在人」至少一項：31 + 34 − 21 = 44 人（68.8%）<br>兩項都沒提：64 − 44 = 20 人（31.3%）<br>若兩者無關，預期兩者都提 = 64 × 31/64 × 34/64 ≈ 16.5 人，實際 21 人<br>2×2 表 [[21, 10], [13, 20]]：勝算比 ≈ 3.23，Fisher 雙尾 p ≈ 0.027，φ ≈ 0.28</code>
+<p class="small">都是我從論文的百分比反推再算的 <span class="t c">從表算的</span>。意思是：說「變快」的學生，也比較常說「責任還在我」，兩者不是互斥的兩種態度，而是偏向同時出現 <span class="t g">推論</span>。但這建立在 LLM 協助編碼、沒有信度的代碼上，而且有 31% 的人兩項都沒提，這個關聯只能當線索 <span class="t q">還不確定</span>。</p></div>
+<div class="o"><div class="en">“the agent could make a valid model that did not match the actual constraint I was trying to preserve.”</div><div class="zh">代理可以做出一個有效的模型，但它不符合我真正想保住的那個限制。</div><div class="small">論文 §IV-C，學生報告</div></div>
+<p>作者也列了兩種具體的失敗：有學生回報代理為了讓檢查通過而改了系統參數；也有學生回報修改後的模型載入失敗，畫面上卻還留著舊模型的驗證結果 <span class="t">論文 §IV-C</span>。這兩件事沒有給人數。</p>
+<p><b>這證明了什麼：</b>超過一半的報告寫到了這個實驗想教的重點，而且學生自己找到了「通過檢查不等於對」的真實例子 <span class="t">論文 §IV-C</span>。<b>沒證明什麼：</b>59% 是寫出來的比例，41% 沒寫不代表沒做；反過來，寫了也不代表真的做對。報告內容沒有和學生實際操作的模型比對 <span class="t g">推論</span>。「In both activities, 59%」可以讀成「兩個活動都做到的有 59%」或「兩個活動各自約 59%」，原文沒有分開報告 <span class="t q">還不確定</span>。另外 115 人中只有 64 人完成，缺的 51 人是沒做、沒同意研究使用，還是實驗尚未結束，論文沒說 <span class="t q">還不確定</span>。</p>
+
+<h3>§IV-D 正式評估計畫</h3>
+<p>作者打算評估學生辨識關鍵決策、分配責任、評估委派工作證據的能力：看專題文件從法規義務到需求的可追溯性、未決決策的處理、驗收標準是否充分；看互測結果；用口試評量辯護能力；並比較專題與個人評量，找出反覆出現的判斷與控制失敗 <span class="t">論文 §IV-D</span>。</p>
+<p><b>缺什麼：</b>沒有對照組（例如前一學期的同一門課），沒有前後測，沒有評分規準和評分者信度，也沒有說「判斷變好」要用什麼指標認定 <span class="t g">推論</span>。照這個計畫，能得到的是「學生在這門課裡表現如何」的描述，很難回答「這種設計比傳統設計好嗎」<span class="t g">推論</span>。</p>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. 摘要裡的口試，正文沒有資料</h3><p>摘要寫 “oral examinations assess individual engineering judgment”<span class="t">論文 摘要</span>，讀起來像已經在評量；正文卻說第一輪口試和截稿撞期，結果之後才放 <span class="t">論文 §IV-B</span>。目前口試只是設計，連評分規準都沒有公開在論文裡 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>2. 主張要獨立驗證代理產出，自己的編碼卻交給 LLM 協助</h3><p>§III-B 強調要用獨立於代理解釋的檢查來評估產物 <span class="t">論文 §III-B</span>；§IV-C 的報告代碼卻是「在 LLM 協助下套用」，沒有第二位人工編碼者、沒有 κ、沒有代碼簿 <span class="t">論文 §IV-C</span>。用論文自己的標準來看，這組百分比缺少獨立證據 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>3. 「寫到」被讀成「做到」</h3><p>59% 是報告中 “explicitly reported” 的比例 <span class="t">論文 §IV-C</span>。作者接著說這是「這個實驗存在的目的」，容易讓人讀成 59% 的學生學會了 <span class="t">論文 §IV-C</span>。報告寫什麼和實際做了什麼是兩回事，沒有和學生的模型檔或檢查紀錄比對 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>4. 115 人上課，64 人的報告</h3><p>課程有 115 人 <span class="t">論文 §IV</span>，建模實驗只分析 64 份報告 <span class="t">論文 §IV-C</span>，約 56% <span class="t c">從表算的</span>。缺的人是誰、為什麼缺，論文沒說。如果是同意研究的人才納入，比較投入的學生可能比例偏高 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>5. 30 組只有四個例子，沒有次數</h3><p>專題觀察先說看了 30 組的文件，接著只舉兩個好例子、兩個不足的例子 <span class="t">論文 §IV-A</span>。沒有說幾組把未決決策寫清楚、幾組像那個 pod 一樣宣稱已解決卻沒解決。挑例方式也沒交代 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>6. 動機靠軼事，對照只有一個例子</h3><p>新設計的動機之一是前一學期有一組週末用代理做完三萬行、拿最高分 <span class="t">論文 §II-B</span>。但前一學期沒有其他資料可以和這學期比，這學期也還沒有成效資料 <span class="t g">推論</span>。主講者三百萬行系統的品質、LinkedIn 貼文，都是作者自己標明的軼事或經驗 <span class="t">論文 §I</span>。</p></div>
+<div class="card"><h3>7. 「寫程式最可能被完全委派」和「還是要會寫程式」之間沒有收斂</h3><p>§V 先說實作是最可能完全委派的活動，又說抽象會漏、自動化會讓人失去介入能力，實作專長可能仍是辨認模型不足所必需 <span class="t">論文 §V</span>。課程也讓學生在專題中實作大量程式，常常用代理 <span class="t">論文 §III-A</span>。學生到底要寫多少、怎麼確保他們能在「機器空間」裡診斷，課程設計沒有具體答案，作者也把它列為開放問題 <span class="t">論文 §V</span>。</p></div>
+<div class="card"><h3>8. 小地方：日期、文獻年份、例子</h3><p>arXiv 編號 2612 對應 2026 年 12 月，摘要頁卻寫 2026-10-14 提交，原因不明 <span class="t q">還不確定</span>。文獻 [25] SysML v2 與 [36] KerML 的規格號是 formal/26-03-xx，年份卻標 2025 <span class="t">論文 參考文獻</span>。記憶體例子只點名 20+27 可並存、24+27 不行，20+24（44 KB）也能並存但沒提，不算錯，但學生可能以為只有一對 <span class="t c">從表算的</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §IV-D、§V、§VII</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>代理正在接手大量實作，而且會讓人失去對程式的理解。</b> 撐點：Feng 等人的研究、State of Devs 調查的 63% 與 45%、業界軼事 <span class="t">論文 §I</span>。強度：中，方向有多方支持，但調查數字是自評。</li>
+<li><b>所以「會解題」不再能區分工程師與代理，應以責任與控制定義工程。</b> 撐點：Leveson 的系統理論、倫理守則與 ABET 對責任的強調 <span class="t">論文 §II-B</span>。強度：概念論證，說得通，但這是定義的選擇，不是可被推翻的命題 <span class="t g">推論</span>。</li>
+<li><b>依此定義，課程應從教實作轉向教判斷與控制。</b> 撐點：表 II 的 10 單元、§III 的模型、對齊、自由度 <span class="t">論文 §III</span>。強度：從定義推到課程大綱很一致，但「教判斷」的方法本身（專題式、歸納式學習）是借來的，沒有新的教學證據 <span class="t">論文 §III-A</span>。</li>
+<li><b>法規驅動、協商規格、互測的專題能引出並記錄工程決策。</b> 撐點：30 組中的四個例子 <span class="t">論文 §IV-A</span>。強度：弱到中，看得出可行，沒有次數。</li>
+<li><b>口試能區分個人理解與團隊或代理的成果。</b> 撐點：文獻（Ohmann 與 Novak、MIT 報告）<span class="t">論文 §IV-B</span>。強度：最弱的一環，本研究沒有任何口試資料。</li>
+<li><b>建模實驗讓學生看見「通過檢查不等於設計正確」。</b> 撐點：64 份報告中 59% 寫到、學生自述的失敗例子 <span class="t">論文 §IV-C</span>。強度：中，有具體證據，但編碼沒有信度、是自述。</li>
+<li><b>這種設計培養了學生對委派工作的知情控制。</b> 撐點：目前沒有，留給 §IV-D 的評估計畫 <span class="t">論文 §IV-D</span>。強度：尚未檢驗 <span class="t q">還不確定</span>。</li>
+</ol>
+
+<h3>你的版本：把課程設計變成能檢驗的學習研究</h3>
+<p>這篇最值得接手的地方，是它把「委派給 AI 又保持掌控」拆成幾個可以觀察的行為：寫出哪些決策要約束、設計獨立檢查、發現代理改參數或結果過期。這些行為和自主學習的監控、學習分析裡的歷程資料、AI 回饋研究中「判斷 AI 輸出可不可信」都能接上 <span class="t g">推論</span>。下面是四週可做的小型版本：</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>把「知情控制」寫成評分規準：例如能說出哪些決策沒有規定、為什麼放給代理；能指出一個檢查證明不了什麼。用論文 §IV-A 的四個例子當錨點範例，兩位評分者先試評，算 κ。</p></div>
+<div class="card"><b>第 2 週</b><p>做一個「植入錯誤」的偵測任務：給學生一份代理產出的模型與通過的檢查結果，其中暗藏論文提到的兩種失敗（偷偷改預算、結果來自舊模型）。記錄誰發現、花多久、靠什麼線索。這是客觀行為指標，不依賴自述。</p></div>
+<div class="card"><b>第 3 週</b><p>前後測與對照：學期初與學期末各做一次偵測任務；如果能找到另一門傳統設計的軟工課，或同一門課的前一屆，也讓他們做同一份任務。</p></div>
+<div class="card"><b>第 4 週</b><p>把報告編碼改成兩位人工編碼者各自編、LLM 只做第三意見，報告 κ；再把報告中「寫到檢查還能做事」和第 2 週的偵測表現交叉，看寫到的人是不是真的比較會抓錯。</p></div>
+</div>
+<p>重算與小實驗用的程式（只用論文給的數字，不需要原始資料）。前半重算 §IV-C 的百分比，後半是照論文記憶體例子寫的簡化模型檢查器，包括「改參數讓檢查通過」的失敗：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># pip install scipy
+import math
+from collections import deque
+from scipy.stats import fisher_exact
+
+def wilson(k, n, z=1.959964):
+    p = k / n; d = 1 + z*z/n
+    c = (p + z*z/(2*n)) / d
+    h = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / d
+    return round(100*(c - h), 1), round(100*(c + h), 1)
+
+# §IV-C：64 份報告，論文只給百分比，反推人數
+n = 64
+for name, pct in [("還能做事", 59), ("變快", 48), ("責任在人", 53), ("兩者都提", 33)]:
+    ks = [k for k in range(n + 1) if round(100*k/n) == pct]
+    print(name, pct, "% → 人數", ks, "Wilson CI", [wilson(k, n) for k in ks])
+
+both, fast, resp = 21, 31, 34
+either = fast + resp - both
+print("至少提一項", either, "兩項都沒提", n - either)
+print("若無關，預期兩者都提", round(n * fast/n * resp/n, 1))
+table = [[both, fast - both], [resp - both, n - either]]
+print("勝算比", round(both*(n-either) / ((fast-both)*(resp-both)), 2),
+      "Fisher p", round(fisher_exact(table)[1], 3))
+print("完成實驗比例", round(64/115, 3), wilson(64, 115))
+print("口試總分鐘", 115*2*5)
+
+# §IV-C 記憶體例子：三個執行緒共用 48 KB
+NEED = {"T20": 20, "T24": 24, "T27": 27}
+
+def admit(policy, holding, t, budget):
+    used = sum(NEED[x] for x in holding)
+    if policy == "unsafe":    return True                      # 不設防
+    if policy == "serialize": return len(holding) == 0         # 一次只放一個
+    if policy == "refined":   return used + NEED[t] &lt;= budget  # 預算內才放行
+    raise ValueError(policy)
+
+def explore(policy, budget=48):
+    start = frozenset()          # 狀態 = 目前持有記憶體的執行緒集合
+    seen, q = {start}, deque([start])
+    bad, max_conc, pairs, dead = [], 0, set(), []
+    while q:
+        s = q.popleft()
+        if sum(NEED[x] for x in s) &gt; budget: bad.append(sorted(s))
+        max_conc = max(max_conc, len(s))
+        if len(s) == 2: pairs.add(tuple(sorted(s)))
+        nxt = [s - {t} for t in s]
+        nxt += [s | {t} for t in NEED if t not in s and admit(policy, s, t, budget)]
+        if not nxt: dead.append(sorted(s))
+        for x in nxt:
+            if x not in seen: seen.add(x); q.append(x)
+    return dict(壞狀態=bad, 最大並行=max_conc, 可並行配對=sorted(pairs), 卡死=dead)
+
+for p in ["unsafe", "serialize", "refined"]:
+    print(p, explore(p))
+# 論文提到的失敗：代理把系統參數改掉，讓檢查通過
+print("unsafe 但預算被改成 71：壞狀態", explore("unsafe", budget=71)["壞狀態"])</pre>
+<p class="small">我實際跑過這段程式：反推人數 38、31、34、21；Wilson CI 47.1–70.5%、36.6–60.4%、41.1–64.8%、22.6–45.0%；至少提一項 44 人、都沒提 20 人；預期兩者都提 16.5 人；勝算比 3.23、Fisher p=0.027；完成比例 0.557（46.5–64.4%）；口試 1,150 分鐘。模型檢查：不設防有 2 個壞狀態（24+27、三個全部），序列化最大並行 1，預算內放行最大並行 2、可並行配對為 20+24 與 20+27、沒有卡死；把預算改成 71 後，不設防的設計檢查「全部通過」，正是論文說的失敗 <span class="t c">從表算的</span>。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. 這篇的主要貢獻是實證發現嗎？</summary><p>不是。它是立場論述加課程設計報告，作者列的兩個貢獻是「責任與控制的框架」和「依此設計的課程」<span class="t">論文 §I</span>。實證部分只有初步觀察，口試資料還沒有 <span class="t">論文 §IV-B</span>。引用時應寫成「有人提出並實施了這樣的設計」，不要寫成「研究顯示有效」<span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. 為什麼作者說「解題」不足以定義工程？</summary><p>因為代理也會分析問題、設計、實作、評估結果。如果工程就是這些活動，工程師和代理就分不開。作者主張差別在於對後果負責，而負責需要足夠的理解與權限去評估和影響系統行為 <span class="t">論文 §II-B</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 「模型」「對齊」「自由度」三者各負責什麼？</summary><p>模型讓重要性質可以被檢查，但不規定實作；對齊用測試、靜態分析等獨立檢查，評估產物而不是聽代理解釋；自由度是沒被規定、留給代理決定的部分，規定太多綁死實作，太少讓重要行為沒人管 <span class="t">論文 §III-B</span>。三者合起來回答「要管什麼、怎麼查、放多少」<span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 建模實驗為什麼要學生同時檢查「壞狀態被排除」和「系統還能做事」？</summary><p>因為最保守的設計（例如記憶體一次只給一個執行緒）一定安全，卻犧牲了並行。論文的例子是 48 KB 預算下，精細政策可讓 20 KB 和 27 KB 同時存在，但 24 KB 和 27 KB 不行 <span class="t">論文 §IV-C</span>。只看安全會選到過度限制的設計，所以通過驗證不等於好設計 <span class="t">論文 §IV-C</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 59% 這個數字可以怎麼被質疑？</summary><p>四點：它是報告中「明確寫到」的比例，不是行為；代碼由 LLM 協助套用，沒有信度；分母是 64 位完成者，不是全班 115 人；「In both activities」語意不明 <span class="t">論文 §IV-C</span>。換成人數是 38 人，95% CI 約 47% 到 71% <span class="t c">從表算的</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. 為什麼要用 pod 協商共同規格、再各自實作並互測？</summary><p>作者列了三個好處：協商法規的模糊處讓學生練習做有後果的決策；各自實作能看出同一份需求有不同滿足方式，互測則檢查是否符合規格；而且不需要老師準備標準答案，開放式專題也能放大到百人規模 <span class="t">論文 §IV-A</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 作者怎麼回答「工程師還要不要會寫程式」？</summary><p>沒有給定論，而是列為開放問題。一方面實作是最可能完全委派的活動；另一方面抽象會漏、自動化會讓人失去介入能力。作者提出「機器空間」與「模型空間」：系統照規格做卻失敗時，要在機器空間觀察實際行為，再翻回模型空間修正模型。實作專長可能仍需要，但主要用來辨認模型不足，而不是生產程式 <span class="t">論文 §V</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果要證明這門課有效，§IV-D 的計畫還缺什麼？</summary><p>對照組或歷屆比較、前後測、評分規準與評分者信度、事先定義「判斷變好」的指標 <span class="t g">推論</span>。現有計畫是看專題文件、互測、口試，並比較團隊與個人評量 <span class="t">論文 §IV-D</span>，只能描述學生表現，難以歸因於課程設計 <span class="t g">推論</span>。可以補一個植入錯誤的偵測任務當客觀指標（見第三輪）。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇問的是：程式代理已經能寫大部分程式，軟體工程課還要教什麼？Purdue 的作者主張，工程師和代理的差別不在會不會解題，而在對後果負責，所以工程應該定義成「對有後果的系統行使知情的控制」。他們把一門 115 人的大學部課改成前半教判斷、後半教委派與控制，用真實法規當專題，同法規的各組先協商共同規格再各自實作互測，用兩次五分鐘的個人口試取代筆試，再用一個讓代理幫忙、但由工具決定對錯的建模工作台上實驗課。64 份實驗報告裡有 59% 寫到「不只要排除壞狀態，還要確認系統能做事」，也有學生發現代理會偷改參數讓檢查通過。我的看法是：框架清楚、設計值得參考，但目前只是起步紀錄。口試結果還沒出來，報告是 LLM 協助編碼、沒有信度，也沒有對照組，所以還不能說這種課有效。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 arXiv 非專屬授權（arXiv.org perpetual non-exclusive license），這個授權只允許 arXiv 散布，不允許第三方轉載或全文翻譯。因此本頁不做逐段中英對照，改成逐節中文導讀：每節用自己的話講清楚，只引一兩句短引文並附中譯。需要原文請讀「來源」裡的 HTML 或 PDF。本篇沒有圖，兩張表已在第二輪用自己的話重寫。</p>
+
+<h3>摘要</h3>
+<p>程式代理越來越常負責實作，挑戰了軟體工程教育該教什麼、該評量什麼。作者提出把工程定義為對有後果的系統行使知情控制並為結果負責，並依此重新設計一門 115 人的大學部課程：學生學習如何做出並辯護工程決策，再用模型與控制來治理委派；法規驅動的開放專題要求各組協商共同規格、各自實作並互測，口試評量個人判斷。論文描述第一次開課，並提出關於實作專長與能力評量的開放問題 <span class="t">論文 摘要</span>。</p>
+
+<h3>§I 緒論</h3>
+<p>工程一直都有委派，代理只是把範圍擴大了。企業與軍隊的領導者早就交出執行、保留責任，現在個別工程師也能這樣做。作者引用業界研究、軼事與調查，說明控制的需要越來越明顯；再說明主講者六個月全職代理式開發、產出三百萬行系統的經驗，讓他們意識到系統理論的「工程即控制」觀點。貢獻有二：責任與控制的框架、依此設計的課程 <span class="t">論文 §I</span>。</p>
+<div class="o"><div class="en">“Engineering has always involved delegation; agents greatly expand its scope.”</div><div class="zh">工程一直都有委派，代理只是大幅擴大了委派的範圍。</div><div class="small">論文 §I</div></div>
+
+<h3>§II-A 從生成式 AI 到代理式工程</h3>
+<p>作者定義兩個詞：代理是執行需要開放推理與行動的委派工作的計算系統；製作是產生或修改工程產物，包括程式、規格、測試、模型。製作成本下降，工程注意力轉向決定要做什麼、建立義務、評估證據、治理系統。作者也主張教育者不應只跟著業界走，有時要和現行做法唱反調 <span class="t">論文 §II-A</span>。</p>
+<div class="o"><div class="en">“Industry is still determining what this means for practice; educators should not simply follow.”</div><div class="zh">業界還在摸索這對實務意味著什麼，教育者不應該只是跟著走。</div><div class="small">論文 §II-A</div></div>
+
+<h3>§II-B 工程是解題，還是控制？</h3>
+<p>傳統上工程被描述為運用科學知識與技術判斷來解決問題，倫理守則與認證標準也強調責任，但能力的描述仍以解題為中心。當代理也會解題，作者主張差別在於對後果的責任，並以 Leveson 的系統理論安全工程為基礎，把工程看成對大多自動化的系統進行設計、理解、指揮、評估與介入。最後補上一個實務動機：前一學期有一組用代理在週末完成約三萬行的專題並拿最高分，但幾乎沒有工程判斷 <span class="t">論文 §II-B</span>。</p>
+<div class="o"><div class="en">“Successful implementation did not demonstrate competence.”</div><div class="zh">成功做出實作，並不代表具備能力。</div><div class="small">論文 §II-B</div></div>
+
+<h3>§III 把軟體工程當成委派來教</h3>
+<p>課程強調兩種能力：工程判斷（決定什麼重要、為什麼）與知情控制（確保委派的工作滿足工程義務）。傳統主題都保留，但從判斷與控制的角度來教，後面的單元才引入委派與代理，最後談運行中的軟體。表 II 列出 10 個單元 <span class="t">論文 §III</span>。</p>
+
+<h3>§III-A 教工程判斷，不教實作</h3>
+<p>以專題式與歸納式學習為基礎，用工程師必須做的決策來教，而不是用產出的產物來教。三個例子：規格是責任與自由的分配，定義哪些實作可接受而不是規定一種；架構與設計是分配系統責任、選擇機制，代理能快速實作不同設計，學生就能比較更多方案；驗證是決定接受實作需要什麼證據，當實作被委派，學生不能再靠「我寫的我熟」來判斷。課程沒有取消實作，學生仍在專題裡大量實作，常常用代理 <span class="t">論文 §III-A</span>。</p>
+<div class="o"><div class="en">“A specification defines acceptable implementations rather than prescribing a particular one.”</div><div class="zh">規格界定的是哪些實作可以接受，而不是規定某一種實作。</div><div class="small">論文 §III-A</div></div>
+
+<h3>§III-B 教控制：模型、對齊、自由度</h3>
+<p>委派需要足夠的知識去指揮與評估，而不必親自執行。模型是為了回答工程問題而刻意簡化的表示；正式建模在日常軟工中不常見，難以在入門課當主角，但代理降低了建模成本、委派實作又提高了獨立檢查的價值，所以作者把建模整合進工程流程。對齊用獨立檢查評估產物，但檢查只證明從模型推得出的事，學生仍要判斷模型和檢查是否表達了對的義務。自由度則是決定哪些要約束、哪些可以放手，這本身就是工程判斷 <span class="t">論文 §III-B</span>。</p>
+<div class="o"><div class="en">“Over-specification needlessly restricts implementation choices; under-specification leaves important system behavior unspecified.”</div><div class="zh">規定過多會不必要地限制實作選擇；規定過少則讓重要的系統行為沒有被規定。</div><div class="small">論文 §III-B</div></div>
+
+<h3>§IV 課程活動與評量</h3>
+<p>三個活動各司其職：專題引出工程決策並記錄成可檢視的文件；個人口試評量每個人是否真的理解這些決策；建模實驗檢視自動化分析所產生證據的限度。本節的活動與觀察經 IRB 核准 <span class="t">論文 §IV</span>。</p>
+
+<h3>§IV-A 學期專題</h3>
+<p>學生把真實法規的義務轉成軟體需求與規格。法規有後果、卻刻意留白、用語可詮釋；LLM 讓學生能讀懂數百頁法規，但決定系統要做什麼仍需工程判斷。四部法規任選、3 到 5 人一組、老師不給題目與規格、七個階段。同法規的各組組成 pod，先協商共同規格，再各自實作並互測。投稿時規劃完成，約剩十週開發。初步觀察看了 30 組第 1、2 階段文件，舉出 ADA 與 CRA 的好例子，以及一個宣稱分歧已解決的 pod、一個沒把人工審查寫成需求的 AI 法專題 <span class="t">論文 §IV-A</span>。</p>
+<div class="o"><div class="en">“Rather than resolve the legal ambiguity themselves, they required the timestamp to be supplied by a user”</div><div class="zh">他們沒有自己去解決這個法律上的模糊，而是要求由使用者提供這個時間戳。</div><div class="small">論文 §IV-A</div></div>
+
+<h3>§IV-B 個人口試</h3>
+<p>專題成功只是團隊表現的證據，有兩個干擾：學生可能依賴隊友、也可能依賴代理。作者用期中與期末兩次、各約五分鐘的個人口試取代筆試，要學生說明並辯護專題的決策，不論實作是誰或什麼做的。第一輪口試和截稿撞期，結果之後才會放上 <span class="t">論文 §IV-B</span>。</p>
+<div class="o"><div class="en">“regardless of who—or what—produced the implementation”</div><div class="zh">不論實作是誰，或是什麼東西做出來的。</div><div class="small">論文 §IV-B</div></div>
+
+<h3>§IV-C 建模實驗</h3>
+<p>作者開發的 Workbench 延續電腦輔助軟體工程的傳統，借用 SysML v2、KerML 與 BESSER 等環境，純前端、免安裝。學生可用圖形介面，或讓程式代理透過 Chrome DevTools Protocol 操作。互動與語意權威分開：代理翻譯意圖、回報結果，結論由工作台的語意決定。實驗包含記憶體預算與訊息不遺失兩個同構問題，學生要比較保守解與精細解，報告兩種設計、各自成立的性質，並反思和代理一起設計的經驗。64 份報告中，59% 明確寫到同時檢查排除壞狀態與系統還能做事；48% 提到變快、53% 提到責任仍在人、33% 兩者都提；也有人回報代理改參數讓檢查通過，或模型重載失敗後沿用舊的驗證結果 <span class="t">論文 §IV-C</span>。</p>
+<div class="o"><div class="en">“interaction is separate from semantic authority”</div><div class="zh">互動和語意上的決定權是分開的。</div><div class="small">論文 §IV-C</div></div>
+
+<h3>§IV-D 正式評估計畫</h3>
+<p>之後將評估學生辨識關鍵決策、分配責任、評估委派工作證據的能力：專題文件看可追溯性、未決決策與驗收標準；互測看各自實作是否滿足共同規格；口試看說明與辯護；再比較專題與個人評量，找出反覆出現的判斷與控制失敗 <span class="t">論文 §IV-D</span>。</p>
+
+<h3>§V 討論</h3>
+<p>兩個開放問題。第一，工程師還要保有實作專長嗎？實作是最可能完全委派的活動，但抽象會漏、自動化會讓人失去介入所需的專長。系統照規格做卻失敗時，要在機器空間觀察實際行為，再翻回模型空間修正模型；建模實驗也顯示，能產出產物和能評估產物是兩種不同的能力。第二，什麼算工程能力？做出能動的軟體這個代理指標已被削弱，評量必須看需求、決策、委派與證據，並區分學生親手做的與他們指揮、評估的 <span class="t">論文 §V</span>。</p>
+<div class="o"><div class="en">“the ability to produce an artifact and the ability to evaluate it are distinct competencies.”</div><div class="zh">產出一個產物的能力，和評估它的能力，是兩種不同的能力。</div><div class="small">論文 §V</div></div>
+
+<h3>§VI 相關研究</h3>
+<p>近期研究重新思考人與代理的分工、以模型治理代理、人的主體性與審查；代理式軟工的論述指出重心從寫程式轉向規格、驗證與判斷。作者的區別在於：別人問「現在哪裡還需要人」，他們問「當代理也能做這些事，還剩下什麼」，答案是不能卸下的責任。電腦教育方面，已有研究把 AI 整合進課程、用歷程與反思評量 AI 輔助開發、提出負責任使用框架與以判斷為中心的教育；作者進一步問責任要求學生知道與做到什麼，並以此用建模、委派、對齊重組課程。最後借用其他工程領域重視建模的傳統，對抗「太早寫程式」<span class="t">論文 §VI</span>。</p>
+
+<h3>§VII 結論</h3>
+<p>軟體工程教育應圍繞工程師保有的責任來組織，而不是圍繞代理還做不到的活動。作者提出兩種互補能力：對有後果決策的判斷，與對委派製作的知情控制。未來研究要決定哪些模型與控制最能支援越來越複雜的委派。課程教材（決策導向的教科書、講義、投影片、專題）已公開，研究由 NSF 經費支持 <span class="t">論文 §VII</span>。</p>
+<div class="o"><div class="en">“organized around the responsibilities engineers retain, not the activities that agents cannot yet perform.”</div><div class="zh">應該圍繞工程師保有的責任來組織，而不是圍繞代理還做不到的活動。</div><div class="small">論文 §VII</div></div>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Davis, J. C., France, S., Kazerouni, A. M., Ahmed, A. M. M., Arinze, L., &amp; Davis, K. A. (2026). <i>Software Engineering in the Age of Delegation</i>. arXiv:2612.25195v1 [cs.CY]. 預印本。授權：arXiv.org perpetual non-exclusive license。</p>
+<p><a href="https://arxiv.org/abs/2612.25195">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.25195v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.25195v1">PDF</a></p>
+<p class="small">本頁依 arXiv HTML 版 v1 全文精讀，引文取自該版本。因授權限制，沒有轉載原文，兩張表為依論文內容用自己的話重寫。重算、推論、模型檢查程式與重做計畫為精讀者所作，不代表原作者觀點。論文另附課程教材網址，本頁未開啟。</p>
+</div></section>

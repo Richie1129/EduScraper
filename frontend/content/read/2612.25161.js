@@ -1,0 +1,8 @@
+{
+const M={lr:[["47 位不及格中抓到","33 位"],["警報中真的不及格","33/166"],["整體正確率","0.620"],"測試集 387 筆，47 筆不及格。33 和 133 是論文 §4.1 的數字；166 = 33 + 133，精確度 33/166 = 0.20，與表 7 相符。這個模型會把 43% 的測試樣本標成高風險。"],xgb:[["47 位不及格中抓到","14 位"],["警報中真的不及格","14/49"],["整體正確率","0.824"],"召回率 0.30、精確度 0.29、正確率 0.824 來自論文表 7；14 與 49 是我由這些比例反推，回代後與表 7 完全相符。警報比較準，但漏掉三分之二。"],all:[["47 位不及格中抓到","0 位"],["警報中真的不及格","沒有警報"],["整體正確率","0.879"],"「全部猜及格」的正確率 0.879 是論文 §4.1 自己報告的。五個模型的正確率都比它低，所以在這個任務上只看正確率沒有意義。"]};
+const bs=document.querySelectorAll("#machine button");
+bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",x===b));const v=M[b.dataset.v];[1,2,3].forEach(i=>{document.getElementById("m"+i).textContent=v[i-1][1];document.getElementById("m"+i+"l").textContent=v[i-1][0]});document.getElementById("mnote").textContent=v[3]}));
+const ls=document.querySelectorAll("#full button"),full=document.getElementById("full");
+ls.forEach(b=>b.addEventListener("click",()=>{ls.forEach(x=>x.setAttribute("aria-pressed",x===b));full.classList.remove("zh","en");if(b.dataset.l!=="both")full.classList.add(b.dataset.l)}));
+const cp=document.getElementById("copy");cp&&cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("code").textContent);cp.textContent="已複製"}catch(e){cp.textContent="請手動選取複製"}});
+{const fix=()=>document.querySelectorAll("table.stack").forEach(t=>{const h=[...t.querySelectorAll("thead th")].map(x=>x.textContent);t.querySelectorAll("tbody tr").forEach(r=>[...r.children].forEach((c,i)=>{if(!c.dataset.l&&h[i])c.dataset.l=h[i]}))});fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});}}

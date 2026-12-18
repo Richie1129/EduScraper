@@ -1,0 +1,375 @@
+<nav class="top"><div class="in">
+<a class="home" href="/">← 回每日論文</a>
+<a href="#verdict">判斷</a>
+<a href="#r1">第一輪：要不要讀</a>
+<a href="#r2">第二輪：拆表格</a>
+<a href="#gap">對不上的地方</a>
+<a href="#r3">第三輪：自己重做</a>
+<a href="#quiz">教授會問的 8 題</a>
+<a href="#talk">一分鐘講稿</a>
+<a href="#full">逐節導讀</a>
+<a href="#src">來源</a>
+</div></nav>
+
+<header class="band hero"><div class="in">
+<div class="kicker">科技教育 · 精讀 · 收錄 2026-12-18</div>
+<h1>沒有同學可以對打時，讓 GPT-5.2 當變異測試遊戲的對手行不行？防守很強、整個研究花不到 10 美元，但它太常喊「等價」，學生放棄的突變很多其實殺得死</h1>
+<p class="small">Aaron Prott、Gordon Fraser、Steffen Herbold（三位都在 University of Passau，德國）· arXiv:2612.25184v1 [cs.CY；另列 cs.SE] · abs 頁寫 2026-10-14 提交 · 已被 Koli Calling 2026 接受 · 正文 7 節、9 張表、13 張圖</p>
+<p>Code Defenders 是一款把變異測試（mutation testing）做成對戰的教學遊戲：攻擊方改壞一個 Java 類別製造「突變」，防守方寫 JUnit 測試把突變抓出來。問題是它需要真人對手。作者把 LLM 接進遊戲當攻擊方或防守方，請 24 位大學生各打兩場 30 分鐘的一對一：一場對同學、一場對 LLM。結果是 LLM 防守方的覆蓋率和突變分數都明顯高於學生，學生攻擊方覺得更有挑戰；LLM 攻擊方的突變被殺的比例和學生差不多；整個研究的 LLM 費用不到 10 美元。</p>
+<p><b>但要打折：</b>只有 24 人、兩個類別、一個模型、每個角色一種策略，而且類別和對手類型綁在一起（較難的 ByteVector 有 15/19 場是對 LLM）。學生知道會遇到 AI，也認得出 LLM 防守方，所以「更有挑戰」可能部分來自預期。LLM 攻擊方的「差不多」底下藏著兩個弱點：一出生就被殺的突變多三倍、四分之三的突變擠在同一個方法。最大的教學風險是等價對決：LLM 防守方提出 51 次等價挑戰，學生只贏回 3 次，而被挑戰的突變中至少 22 個其實殺得死。作者也明說沒有測學習成效。</p>
+
+<div class="panel" id="machine">
+<div class="row" role="group" aria-label="切換檢視">
+<button type="button" data-v="def" aria-pressed="true">LLM 當防守方</button>
+<button type="button" data-v="att" aria-pressed="false">LLM 當攻擊方</button>
+<button type="button" data-v="duel" aria-pressed="false">等價對決與成本</button>
+</div>
+<div class="grid">
+<div><div class="small" id="m1l">LLM 防守方的突變分數（ByteVector）</div><div class="big" id="m1">78.5%</div></div>
+<div><div class="small" id="m2l">學生防守方（同一類別）</div><div class="big" id="m2">28.8%</div></div>
+<div><div class="small" id="m3l">LLM 防守方贏下的對局</div><div class="big" id="m3">2/12</div></div>
+</div>
+<p class="small" id="mnote">78.5% 與 28.8% 來自論文表 4；2/12 來自 §5.1。分數高卻很少贏，是因為遊戲計分獎勵「活得夠久」的突變，不是 LLM 放水。</p>
+</div>
+</div></header>
+
+<section class="band" id="verdict"><div class="in">
+<h2>三個判斷</h2>
+<div class="three">
+<div class="card okc"><h3>站得住</h3>
+<p>LLM 防守方的測試組比學生強：行覆蓋率配對差 +33.9 個百分點、突變分數 +38.3，兩個類別方向都一樣 <span class="t">論文 §5.1 表 3、表 4</span>。我只用表 3 的 n 和效果量 r 就把四個 RQ1 的 Holm p 值（.004、.005、.067、.004）全部重算出來，數字一字不差 <span class="t c">從表算的</span>。</p></div>
+<div class="card warn"><h3>要打折</h3>
+<p>「學生攻擊方對 LLM 覺得更有挑戰」p<sub>Holm</sub>=.039 <span class="t">論文 表 3</span>。這個 p 值正好等於「8 對非零差異全為正」的精確檢定乘以 5，所以 12 人裡大約只有 8 人真的給了不同分數 <span class="t c">從表算的</span>。學生知道 AI 會出現，而且多半認得出 LLM 防守方 <span class="t">論文 §4.1、§5.2</span>，預期本身就可能拉高挑戰感 <span class="t g">推論</span>。</p></div>
+<div class="card open"><h3>還沒證明</h3>
+<p>學生有沒有因此學得更好：作者明說只量了遊戲行為與主觀感受，沒有量學習 <span class="t">論文 §4.3</span>。作者提出的改法（終局放慢、等價挑戰前先評估、目標方法要分散）也都還沒實作或測試 <span class="t">論文 §5.3</span> <span class="t q">還不確定</span>。</p></div>
+</div>
+<h3>這頁怎麼讀</h3>
+<p>照 Keshav 的三輪讀法：第一輪只看標題、摘要、各節標題和結論，決定要不要讀下去；第二輪拆每一張表和主要的圖，看數字撐不撐得起主張；第三輪假裝自己要重做這個研究，找出隱藏假設。每一句判斷後面都有標籤，說明它從哪來：</p>
+<div class="legend"><span><span class="t">論文 §5.1</span> 論文原文寫的</span><span><span class="t c">從表算的</span> 我用論文的表重算</span><span><span class="t g">推論</span> 我的推論，論文沒說</span><span><span class="t q">還不確定</span> 目前證據不足</span></div>
+<p class="note">這份 HTML 版沒有頁碼，所以出處用章節編號（§）與表號、圖號標示。論文採 arXiv 非專屬授權，本頁不放原圖，關鍵數字用表格與長條重畫。</p>
+</div></section>
+
+<section class="band zone" id="r1"><div class="in">
+<div class="kicker">第一輪</div>
+<h2>要不要讀：5C 一次看完</h2>
+<div class="round"><span><b>時間</b> 10 分鐘</span><span><b>只讀</b> 標題、摘要、三個 RQ、各節標題、三個 Answer 方框、結論</span><span><b>做法</b> 填 5C，決定要不要往下讀</span></div>
+<table class="stack"><thead><tr><th>5C</th><th>這篇的答案</th></tr></thead><tbody>
+<tr><td data-l="5C">類型 Category</td><td data-l="答案">系統設計加受試者內的對照使用者研究。每位學生固定一個角色，各打一場對同學、一場對 LLM，順序對抗平衡 <span class="t">論文 §4.1</span>。不是學習成效實驗 <span class="t">論文 §4.3</span>。</td></tr>
+<tr><td data-l="5C">背景 Context</td><td data-l="答案">接在 Code Defenders 的一系列教學研究（Rojas 2017、Fraser 2019）、GPT-3.5 助教在同平台的研究（Mezzaro 2024），以及把 LLM 放進 Code Defenders 當基準測試的 CDBench（Romazanov 2026）之後 <span class="t">論文 §6</span>。</td></tr>
+<tr><td data-l="5C">假設合理嗎 Correctness</td><td data-l="答案">關鍵假設是「一場 30 分鐘的對局表現與感受，可以代表這個對手適不適合教學」。作者自己承認這只描述練習機會與感受，不是學習 <span class="t">論文 §4.3</span>。另一個隱藏假設是兩個類別難度可比，但作者自己的數據顯示 ByteVector 明顯較難，而且對 LLM 的場次大多落在它上面 <span class="t">論文 §4.1</span>。</td></tr>
+<tr><td data-l="5C">貢獻 Contributions</td><td data-l="答案">(1) 把 LLM 攻擊方與防守方實作進 Code Defenders 並開源；(2) 24 人的對照研究，比較兩種角色的效果與對學生的影響；(3) 指出教室部署需要能調的四個旋鈕：節奏、目標多樣性、修正次數、等價挑戰政策 <span class="t">論文 §1、§5.3、§7</span>。</td></tr>
+<tr><td data-l="5C">寫得清楚嗎 Clarity</td><td data-l="答案">很清楚，每個 RQ 都有一句 Answer，也主動在兩個類別分層檢查結論。但有幾個數字對不起來（修正失敗的對話、每場測試數、配對人數），見「對不上的地方」。</td></tr>
+</tbody></table>
+<div class="two">
+<div class="card"><h3>要繼續讀的人</h3><p>做程式教育、軟體測試教學、遊戲化學習的人；想把 LLM 當「對手」或「同儕」而不是助教放進學習活動的人；研究 AI 對學習動機與自我調整影響、需要設計 LLM 互動節奏的人。</p></div>
+<div class="card"><h3>讀到這裡就夠的人</h3><p>只想知道「LLM 能不能讓學生學得更好」的人。這篇沒有前後測，也沒有比較學習成效 <span class="t">論文 §4.3</span>。</p></div>
+</div>
+<h3>8 個術語</h3>
+<dl class="gloss">
+<dt>變異測試、突變（mutant）</dt><dd>對程式做小小的語法改動（例如把 &gt;= 改成 &gt;），看測試能不能發現。改過的版本叫突變。</dd>
+<dt>殺死與存活</dt><dd>有一個測試在原程式通過、在突變上失敗，就說突變被殺死；否則它存活。被殺比例就是突變分數（mutation score）。</dd>
+<dt>等價突變與等價對決</dt><dd>有些改動不會改變程式行為，任何測試都殺不死，叫等價突變；一般而言無法自動判定。Code Defenders 讓防守方「宣稱等價」，攻擊方必須寫出殺得死的測試，否則認輸。</dd>
+<dt>Stillborn（一出生就死）</dt><dd>突變一提交就被場上已有的測試殺死。比例高代表攻擊方一直撞上已經被覆蓋的地方。</dd>
+<dt>Evasion rate（閃避率）</dt><dd>覆蓋到這個突變的測試中，沒能殺死它的比例。越高代表突變越隱蔽。</dd>
+<dt>Killing set（殺光所需測試數）</dt><dd>用貪婪法一個個挑「殺掉最多剩餘突變」的測試，直到所有殺得死的突變都被殺光，需要幾個測試。數字小代表這些突變擠在少數地方。</dd>
+<dt>Wilcoxon 符號等級檢定、Hodges-Lehmann Δ、r</dt><dd>配對、小樣本、不假設常態時的檢定。Δ 是配對差的穩健中位數估計，r 是 rank-biserial 相關，1 代表每一對方向都一樣。</dd>
+<dt>Holm 校正</dt><dd>同時做多個檢定時控制假陽性：p 值由小到大分別乘上剩下的檢定數。本篇 RQ1 有 4 個、RQ2 有 5 個檢定。</dd>
+</dl>
+</div></section>
+
+<section class="band" id="r2"><div class="in">
+<div class="kicker">第二輪</div>
+<h2>拆表格：每張表到底證明了什麼</h2>
+<div class="round"><span><b>時間</b> 1 小時</span><span><b>只讀</b> §3 系統、§4 研究設計、§5 結果、9 張表、13 張圖</span><span><b>做法</b> 每張表重算一次，寫下它證明與沒證明的事</span></div>
+
+<h3>系統（§3、圖 1–4）：LLM 跟學生走同一條驗證管線</h3>
+<p>教師可以替一場遊戲加入 LLM 攻擊方、防守方或兩者，各自選模型與策略（圖 2）；每次動作至少間隔 30 秒，這個預設值來自過去課堂裡人類單次動作的節奏 <span class="t">論文 §3.1</span>。教師可以看每個測試或突變背後的提示與回覆紀錄（圖 3）<span class="t">論文 §3.1</span>。</p>
+<p>防守策略先一次寫完整個 JUnit 測試組（只給原始類別，不給現有突變），之後每回合隨機挑一個「還有活突變的方法」寫單一測試，最多兩個斷言 <span class="t">論文 §3.3</span>。攻擊策略分兩段：先看每個方法的「覆蓋測試數、已殺、仍存活」三個數字挑一個方法（圖 4），再只改那個方法 <span class="t">論文 §3.3</span>。被驗證管線退回時最多修正三次 <span class="t">論文 §3.4</span>。</p>
+<div class="o"><div class="en">“Mutating one selected method at a time avoids invalid full-class edits, but it also narrows the attacker’s style.”</div><div class="zh">一次只改一個選定的方法，可以避免整個類別改壞，但也讓攻擊方的風格變窄。</div><div class="small">論文 §3.2</div></div>
+<p>等價挑戰規則很簡單：LLM 防守方每次正常動作前，如果有突變已經撐過至少 10 個測試，就隨機挑一個宣稱等價，<b>這一步完全不呼叫 LLM</b> <span class="t">論文 §3.2、§3.5</span>。後面會看到，這條規則就是最大教學風險的來源，而它其實是策略設計，不是模型能力 <span class="t g">推論</span>。</p>
+<p>一個公平性上的讓步：人類攻擊方不能改註解，但 LLM 常常加解釋性註解，所以驗證時忽略 LLM 突變中的註解 <span class="t">論文 §3.4</span>。</p>
+
+<h3>表 1：類別分配和對手類型綁在一起</h3>
+<table><thead><tr><th>類別</th><th class="num">程式行</th><th class="num">註解行</th><th class="num">方法數</th><th class="num">學生對學生</th><th class="num">LLM 攻擊</th><th class="num">LLM 防守</th></tr></thead><tbody>
+<tr><th>ByteVector</th><td class="num">154</td><td class="num">94</td><td class="num">11</td><td class="num">4</td><td class="num hl">7</td><td class="num hl">8</td></tr>
+<tr><th>CharRange</th><td class="num">87</td><td class="num">112</td><td class="num">13</td><td class="num">8</td><td class="num">4</td><td class="num">4</td></tr>
+</tbody></table>
+<p class="small">論文 §4.1 表 1（括號內的回合分配省略）。橘底是對 LLM 的場次。</p>
+<div class="eq"><code>ByteVector 中有 LLM 的場次 = (7 + 8) / (4 + 7 + 8) = 15/19 = 79%<br>CharRange 中有 LLM 的場次 = (4 + 4) / (8 + 4 + 4) = 8/16 = 50%<br>總場次 = 4 + 7 + 8 + 8 + 4 + 4 = 35</code>
+<p class="small">和論文 §4.1 的 15/19、8/16、35 場一致 <span class="t c">從表算的</span>。</p></div>
+<p><b>這張表證明了什麼：</b>每位學生兩場一定在不同類別，所以每一個配對比較都同時換了對手和類別 <span class="t">論文 §4.1、§4.3</span>。ByteVector 又是學生覺得比較難的那個。作者的補救是每個比較都在兩個類別各看一次方向，這做得好；但每層只有 3 到 8 對，只能看方向不能檢定 <span class="t">論文 §4.2</span>。</p>
+<div class="o"><div class="en">“so a pooled comparison could credit the LLM with part of a class effect.”</div><div class="zh">所以合併比較時，可能把一部分類別造成的效果算到 LLM 頭上。</div><div class="small">論文 §4.1</div></div>
+<p>參與者：24 位必修「軟體測試」課的大學生，20 到 57 歲（平均 23.7），之前在課堂玩過四次真人版。JUnit 經驗差很多：14 人不到半年、7 人至少一年；五題 JUnit 小考平均 3.88 <span class="t">論文 §4.1</span>。一場因為學生自己加入錯的遊戲而排除 <span class="t">論文 §4.1</span>。</p>
+
+<h3>表 2：14 個指標，分兩種層次</h3>
+<p>防守方看行覆蓋率、突變分數、單一測試的殺傷率、「新殺」數與勝率；攻擊方看沒被殺比例、閃避率、一出生就死比例、存活時間與得分、方法分散度、殺光所需測試數；兩方共用有效率、樂趣與挑戰自評、對對手的感知、成本、退回與修正 <span class="t">論文 §4.2 表 2</span>。</p>
+<p>要注意兩個層次：殺傷率、閃避率、一出生就死比例、有效率是<b>把所有提交合併</b>算的，產量大的玩家權重較大；推論檢定則先把每場或每人彙整成一個值 <span class="t">論文 §4.2</span>。所以表 5 到表 8 的百分比是描述，不是檢定結果 <span class="t g">推論</span>。另外，「沒被殺」是對整個研究所有測試（kill map）算的，不等於真的等價 <span class="t">論文 §4.3</span>。</p>
+
+<h3>表 3：九個配對檢定，我從 n 和 r 把 RQ1 的 p 值全部重算出來</h3>
+<table class="stack"><thead><tr><th>比較（LLM 減學生）</th><th class="num">n</th><th class="num">Δ</th><th>95% CI</th><th class="num">r</th><th class="num">p<sub>Holm</sub></th></tr></thead><tbody>
+<tr><td data-l="比較">RQ1 防守方行覆蓋率（百分點）</td><td class="num" data-l="n">12</td><td class="num hl" data-l="Δ">+33.9</td><td data-l="CI">[+6.7, +58.0]</td><td class="num" data-l="r">+0.97</td><td class="num" data-l="p">0.004</td></tr>
+<tr><td data-l="比較">RQ1 防守方突變分數（百分點）</td><td class="num" data-l="n">12</td><td class="num hl" data-l="Δ">+38.3</td><td data-l="CI">[+14.4, +61.5]</td><td class="num" data-l="r">+0.92</td><td class="num" data-l="p">0.005</td></tr>
+<tr><td data-l="比較">RQ1 攻擊方對學生測試的閃避率（百分點）</td><td class="num" data-l="n">11</td><td class="num" data-l="Δ">+17.5</td><td data-l="CI">[−0.8, +34.9]</td><td class="num" data-l="r">+0.64</td><td class="num" data-l="p">0.067</td></tr>
+<tr><td data-l="比較">RQ1 殺光所有突變所需測試數</td><td class="num" data-l="n">11</td><td class="num hl" data-l="Δ">−6.5</td><td data-l="CI">[−9.0, −5.0]</td><td class="num" data-l="r">−1.00</td><td class="num" data-l="p">0.004</td></tr>
+<tr><td data-l="比較">RQ2 攻擊方挑戰感（1–5）</td><td class="num" data-l="n">12</td><td class="num hl" data-l="Δ">+1.0</td><td data-l="CI">[+0.5, +2.0]</td><td class="num" data-l="r">+1.00</td><td class="num" data-l="p">0.039</td></tr>
+<tr><td data-l="比較">RQ2 攻擊方樂趣（1–5）</td><td class="num" data-l="n">12</td><td class="num" data-l="Δ">+0.5</td><td data-l="CI">[0.0, +1.0]</td><td class="num" data-l="r">+0.57</td><td class="num" data-l="p">0.656</td></tr>
+<tr><td data-l="比較">RQ2 防守方挑戰感（1–5）</td><td class="num" data-l="n">10</td><td class="num" data-l="Δ">+0.5</td><td data-l="CI">[0.0, +2.0]</td><td class="num" data-l="r">+0.52</td><td class="num" data-l="p">0.656</td></tr>
+<tr><td data-l="比較">RQ2 防守方樂趣（1–5）</td><td class="num" data-l="n">10</td><td class="num" data-l="Δ">−0.5</td><td data-l="CI">[−1.5, +0.5]</td><td class="num" data-l="r">−0.57</td><td class="num" data-l="p">0.656</td></tr>
+<tr><td data-l="比較">RQ2 防守方無效提交（百分點）</td><td class="num" data-l="n">11</td><td class="num" data-l="Δ">+12.1</td><td data-l="CI">[−5.1, +33.3]</td><td class="num" data-l="r">+0.52</td><td class="num" data-l="p">0.590</td></tr>
+</tbody></table>
+<p class="small">論文 §4.2 表 3。橘底為 Holm 校正後顯著的效果。RQ1 是「同一位學生對手」配對，RQ2 是「同一位學生」配對。</p>
+<div class="eq"><code>rank-biserial r = (W<sub>+</sub> − W<sub>−</sub>) / [n(n+1)/2]，所以 W<sub>−</sub> = n(n+1)/2 × (1 − |r|) / 2<br>覆蓋率：n=12、r=.97 → W<sub>−</sub>=1 → 精確雙尾 p = 4/4096 = .00098<br>突變分數：n=12、r=.92 → W<sub>−</sub>=3 → p = 10/4096 = .00244<br>閃避率：n=11、r=.64 → W<sub>−</sub>=12 → p = .0674<br>殺光測試數：n=11、r=−1 → W<sub>−</sub>=0 → p = 2/2048 = .00098<br>Holm（乘 4、3、2、1 再取累積最大）→ .004、.004、.005、.067</code>
+<p class="small">四個數字和表 3 完全一致 <span class="t c">從表算的</span>。這代表作者用的是不含並列的精確 Wilcoxon 檢定，而且表格內部自洽。</p></div>
+<p><b>RQ2 那個 .039 怎麼來的：</b>五個 RQ2 檢定中它最小，所以 Holm 乘 5，原始 p ≈ .0078。精確 Wilcoxon 的 p 只能是 2/2<sup>k</sup> 這類數字，而 5 × 2/2<sup>8</sup> = .039，剛好吻合 <span class="t c">從表算的</span>。也就是 12 位攻擊方中大約 8 位給了不同分數（全都是對 LLM 較高），另外約 4 位前後一樣 <span class="t g">推論</span>。r=1.00 指的是「沒有人反方向」，不是「每個人都變了」。</p>
+
+<h3>表 4 與圖 5：LLM 防守方的覆蓋率，十分鐘內就到頂</h3>
+<div class="bars">
+<div class="bar"><span>ByteVector 學生覆蓋</span><div class="tr"><div class="f" style="width:48.7%"></div></div><span class="v">48.7%</span></div>
+<div class="bar me"><span>ByteVector LLM 覆蓋</span><div class="tr"><div class="f" style="width:96%"></div></div><span class="v">96.0%</span></div>
+<div class="bar"><span>CharRange 學生覆蓋</span><div class="tr"><div class="f" style="width:75.8%"></div></div><span class="v">75.8%</span></div>
+<div class="bar me"><span>CharRange LLM 覆蓋</span><div class="tr"><div class="f" style="width:98.5%"></div></div><span class="v">98.5%</span></div>
+<div class="bar bl"><span>ByteVector 學生突變分數</span><div class="tr"><div class="f" style="width:28.8%"></div></div><span class="v">28.8%</span></div>
+<div class="bar me"><span>ByteVector LLM 突變分數</span><div class="tr"><div class="f" style="width:78.5%"></div></div><span class="v">78.5%</span></div>
+<div class="bar bl"><span>CharRange 學生突變分數</span><div class="tr"><div class="f" style="width:57.1%"></div></div><span class="v">57.1%</span></div>
+<div class="bar me"><span>CharRange LLM 突變分數</span><div class="tr"><div class="f" style="width:89.6%"></div></div><span class="v">89.6%</span></div>
+</div>
+<p class="small">論文 §5.1 表 4（各組平均）。橘色為 LLM 防守方。</p>
+<p>差距：ByteVector 覆蓋率差 47.3、突變分數差 49.7 個百分點；CharRange 差 22.7 與 32.5 <span class="t c">從表算的</span>。在較難的 ByteVector 上差距大一倍，而對 LLM 防守方的 12 場有 8 場落在 ByteVector <span class="t">論文 表 1</span>，所以表 3 合併出來的 +33.9、+38.3 有一部分是類別效果。不過作者確認兩個類別方向都一樣 <span class="t">論文 §5.1</span>，結論本身站得住。</p>
+<p>圖 5（各組平均累積覆蓋率隨時間）顯示 LLM 防守方十分鐘內覆蓋 86.4% 後持平，學生同時只到 21.9%，但一直往上爬到結束 <span class="t">論文 §5.1、圖 5</span>。這張圖證明的是「節奏不同」，不是「學生最後追不上」：圖上看不到學生 30 分鐘後若繼續會到哪裡 <span class="t g">推論</span>。</p>
+
+<h3>表 5 與圖 6：殺傷率和「新殺」是兩種品質</h3>
+<table><thead><tr><th>防守方</th><th class="num">殺傷率</th><th class="num">每個測試的新殺</th><th class="num">有效測試數</th></tr></thead><tbody>
+<tr><th>學生</th><td class="num">36.0%</td><td class="num hl">1.11</td><td class="num">341</td></tr>
+<tr><th>LLM</th><td class="num hl">49.5%</td><td class="num">0.48</td><td class="num">495</td></tr>
+</tbody></table>
+<p class="small">論文 §5.1 表 5。殺傷率是對研究中所有突變算；新殺是提交當下殺掉「還活著」的突變數。</p>
+<p><b>這張表證明了什麼：</b>LLM 的測試廣（對所有突變都比較會殺），學生的測試準（針對眼前那個活突變）<span class="t">論文 §5.1</span>。圖 6 的兩個 ByteVector 範例正好對應：LLM 那個殺傷率 54.4%、新殺 4；學生那個 44.2%、新殺 13 <span class="t">論文 圖 6</span>。對教學來說，「先鋪滿再反應」的 LLM 策略會讓學生少了「看到活突變、針對它補測試」的練習機會，這是我的推論，論文沒有量 <span class="t g">推論</span>。</p>
+<p>LLM 平均每場 495/12 ≈ 41 個有效測試 <span class="t c">從表算的</span>；前五分鐘就交 8.9 個，學生是 1.4 個 <span class="t">論文 §5.2</span>。</p>
+
+<h3>表 6：有效率，LLM 測試比較少「期望寫錯」</h3>
+<table class="stack"><thead><tr><th>種類</th><th>作者</th><th class="num">提交</th><th class="num">編譯失敗</th><th class="num">在原程式就失敗</th><th class="num">有效</th></tr></thead><tbody>
+<tr><td data-l="種類">防守測試</td><td data-l="作者">學生</td><td class="num" data-l="提交">638</td><td class="num" data-l="編譯失敗">146（22.9%）</td><td class="num hl" data-l="原程式失敗">151（23.7%）</td><td class="num" data-l="有效">341（53.4%）</td></tr>
+<tr><td data-l="種類">防守測試</td><td data-l="作者">LLM</td><td class="num" data-l="提交">673</td><td class="num" data-l="編譯失敗">145（21.5%）</td><td class="num" data-l="原程式失敗">33（4.9%）</td><td class="num" data-l="有效">495（73.6%）</td></tr>
+<tr><td data-l="種類">突變</td><td data-l="作者">學生</td><td class="num" data-l="提交">1,054</td><td class="num" data-l="編譯失敗">93（8.8%）</td><td class="num" data-l="原程式失敗">不適用</td><td class="num" data-l="有效">961（91.2%）</td></tr>
+<tr><td data-l="種類">突變</td><td data-l="作者">LLM</td><td class="num" data-l="提交">487</td><td class="num" data-l="編譯失敗">2（0.4%）</td><td class="num" data-l="原程式失敗">不適用</td><td class="num" data-l="有效">485（99.6%）</td></tr>
+<tr><td data-l="種類">對決測試</td><td data-l="作者">學生</td><td class="num" data-l="提交">42</td><td class="num" data-l="編譯失敗">21（50.0%）</td><td class="num" data-l="原程式失敗">8</td><td class="num" data-l="有效">13（31.0%）</td></tr>
+<tr><td data-l="種類">對決測試</td><td data-l="作者">LLM</td><td class="num" data-l="提交">39</td><td class="num" data-l="編譯失敗">0</td><td class="num" data-l="原程式失敗">0</td><td class="num" data-l="有效">39（100%）</td></tr>
+</tbody></table>
+<p class="small">論文 §5.1 表 6；括號內百分比除了論文已寫的，其餘是我用提交數除的 <span class="t c">從表算的</span>。</p>
+<p>我檢查了每一列「編譯失敗＋原程式失敗＋有效＝提交」，六列都成立；有效測試 341+495+13+39=888、有效突變 961+485=1,446，和 §4.2 的總數一致 <span class="t c">從表算的</span>。</p>
+<p><b>這張表證明了什麼：</b>學生和 LLM 的編譯錯誤率差不多，差在「測試在原程式就失敗」：學生 23.7%、LLM 4.9%，也就是學生常常把預期行為寫錯 <span class="t">論文 §5.1</span>。圖 6 的學生 CharRange 測試就是誤解了 isNotIn 的語意 <span class="t">論文 圖 6</span>。</p>
+<p><b>沒證明什麼：</b>這張表在遊戲規則篩掉之後才記錄。學生被規則擋下的嘗試沒有留紀錄，LLM 的卻在對話紀錄裡（表 9），所以 LLM 的 99.6% 突變有效率高估了它的順暢程度 <span class="t">論文 §5.1、§5.3</span>。學生對決測試一半編譯不過，這是後面等價對決吃虧的技術原因之一 <span class="t c">從表算的</span>。</p>
+
+<h3>表 7 與圖 7、8：突變的命運</h3>
+<table class="stack"><thead><tr><th>攻擊方 → 防守方</th><th class="num">沒被任何測試殺</th><th class="num">閃避率</th><th class="num">一出生就死</th><th class="num">突變數</th></tr></thead><tbody>
+<tr><td data-l="配對">學生 → 學生</td><td class="num" data-l="沒被殺">7.0%</td><td class="num" data-l="閃避率">43.6%</td><td class="num" data-l="出生就死">4.9%</td><td class="num" data-l="突變數">531</td></tr>
+<tr><td data-l="配對">LLM → 學生</td><td class="num" data-l="沒被殺">5.4%</td><td class="num" data-l="閃避率">49.2%</td><td class="num hl" data-l="出生就死">15.7%</td><td class="num" data-l="突變數">485</td></tr>
+<tr><td data-l="配對">學生 → LLM</td><td class="num hl2" data-l="沒被殺">13.0%</td><td class="num" data-l="閃避率">50.3%</td><td class="num hl" data-l="出生就死">35.6%</td><td class="num" data-l="突變數">430</td></tr>
+</tbody></table>
+<p class="small">論文 §5.1 表 7（合併所有突變）。531+485+430=1,446 <span class="t c">從表算的</span>。</p>
+<p>圖 7 把每個有效突變的結局分成四類。論文給了「學生 → LLM」這一列的三個數字，第四個可以補出來 <span class="t c">從表算的</span>：</p>
+<div class="bars">
+<div class="bar"><span>一出生就死</span><div class="tr"><div class="f" style="width:35.6%"></div></div><span class="v">35.6%</span></div>
+<div class="bar bl"><span>之後被測試殺</span><div class="tr"><div class="f" style="width:32.7%"></div></div><span class="v">32.7%</span></div>
+<div class="bar me"><span>等價對決中失去</span><div class="tr"><div class="f" style="width:9.8%"></div></div><span class="v">9.8%</span></div>
+<div class="bar"><span>撐到遊戲結束</span><div class="tr"><div class="f" style="width:21.9%"></div></div><span class="v">21.9%</span></div>
+</div>
+<p class="small">35.6%、9.8%、21.9% 出自論文 §5.1；32.7% = 100 − 35.6 − 9.8 − 21.9，是我補算的。對學生防守方時，撐到結束的是 60.1% <span class="t">論文 §5.1</span>。</p>
+<p>圖 8 是以各突變自己的提交時間對齊的存活曲線：對 LLM 防守方，非一出生就死的突變中位 196 秒就被殺，一半在 2.7 分鐘內消失；對學生是 758 秒 <span class="t">論文 §5.1、圖 8</span>。在對決中解決的突變被設為設限資料，因為對決沒有時間戳 <span class="t">論文 圖 8 說明</span>。</p>
+<p><b>這張表證明了什麼：</b>LLM 防守方把弱突變擋在門口，但學生對它交出的突變有 13.0% 沒被任何測試殺死，高於學生對學生的 7.0% <span class="t">論文 §5.1</span>。作者把這解讀成「學生變得比較挑」 <span class="t">論文 §5.2</span>。<b>沒證明什麼：</b>沒被殺不等於高明，也可能是等價突變；圖 9 的 LLM 例子就是等價改寫，作者自己也說「抗測試不一定代表巧妙」 <span class="t">論文 §5.2、§4.3</span>。</p>
+<p><b>LLM 攻擊方：</b>沒被殺比例 5.4% 和學生的 7.0% 接近、閃避率較高，但一出生就死的比例是學生的三倍 <span class="t">論文 表 7</span>。而閃避率的優勢取決於類別：7 對 ByteVector 的中位差 +33.1、4 對 CharRange 是 −11.0 <span class="t">論文 §5.1</span>。</p>
+<div class="o"><div class="en">“so the higher evasion belongs to the harder class rather than to the attacker.”</div><div class="zh">所以較高的閃避率屬於較難的類別，而不是屬於攻擊方。</div><div class="small">論文 §5.1</div></div>
+<p>兩個類別都成立的只有一件事：LLM 突變比較「窄」，殺光它們所需的測試每場少了中位 6 個，11 對全部同方向 <span class="t">論文 §5.1、表 3</span>。</p>
+
+<h3>表 8：等價對決，LLM 防守方的挑戰讓學生吃大虧</h3>
+<table class="stack"><thead><tr><th>攻擊方 → 防守方</th><th class="num">挑戰數（佔突變）</th><th class="num">攻擊方證明可殺</th><th class="num">認輸</th><th class="num">輸掉</th><th class="num">作廢</th></tr></thead><tbody>
+<tr><td data-l="配對">學生 → 學生</td><td class="num" data-l="挑戰">20（3.8%）</td><td class="num" data-l="證明">7</td><td class="num" data-l="認輸">3</td><td class="num" data-l="輸掉">7</td><td class="num" data-l="作廢">3</td></tr>
+<tr><td data-l="配對">LLM → 學生</td><td class="num" data-l="挑戰">41（8.5%）</td><td class="num hl2" data-l="證明">34</td><td class="num" data-l="認輸">0</td><td class="num" data-l="輸掉">7</td><td class="num" data-l="作廢">0</td></tr>
+<tr><td data-l="配對">學生 → LLM</td><td class="num" data-l="挑戰">51（11.9%）</td><td class="num hl" data-l="證明">3</td><td class="num hl" data-l="認輸">22</td><td class="num hl" data-l="輸掉">21</td><td class="num" data-l="作廢">5</td></tr>
+</tbody></table>
+<p class="small">論文 §5.1 表 8。作廢指挑戰還沒解決前就被一般測試殺掉；認輸和輸掉都算等價。</p>
+<div class="eq"><code>20/531 = 3.8%　41/485 = 8.5%　51/430 = 11.9%<br>每列加總：7+3+7+3 = 20　34+0+7+0 = 41　3+22+21+5 = 51</code>
+<p class="small">與表 8 一致 <span class="t c">從表算的</span>。</p></div>
+<p><b>這張表證明了什麼：</b>LLM 攻擊方被挑戰時 34/41 能寫出殺死自己突變的測試，所以它突變「沒被殺」比例低，不是因為觀察到的測試太少 <span class="t">論文 §5.1</span>。反過來，學生面對 LLM 的 51 次挑戰只贏 3 次，而依 kill map，被挑戰的突變中至少 22 個其實殺得死，學生因此丟了 550 分，對同學時只丟 71 分 <span class="t">論文 §5.2</span>。學生在這些對局交的 26 個對決測試只有 8 個有效 <span class="t">論文 §5.2</span>。</p>
+<div class="o"><div class="en">“The main pedagogical risk appeared in equivalence duels.”</div><div class="zh">主要的教學風險出現在等價對決。</div><div class="small">論文 §5.2</div></div>
+<p>作者的判斷很到位：宣稱一個殺得死的突變是等價，本身不是錯，證明非等價正是對決要練的技能；問題是挑戰來得比學生能回應的速度快，練習就變成認輸 <span class="t">論文 §5.2</span>。</p>
+
+<h3>RQ2 與圖 9–11：學生的感受與玩法</h3>
+<p><b>學生防守方（對 LLM 攻擊方）：</b>樂趣、挑戰感都沒有顯著差異，而且在兩個類別間不穩定：挑戰感中位差在 ByteVector 是 +1、CharRange 是 0，樂趣則方向相反；每場測試 15.4 對 15.6 個、突變分數 42.1% 對 43.7%，幾乎一樣 <span class="t">論文 §5.2</span>。LLM 攻擊方提交間隔中位 33 秒，並沒有比學生的 21 與 24 秒快；認出它是 AI 的人，理由是它集中在少數方法 <span class="t">論文 §5.2</span>。</p>
+<p><b>學生攻擊方（對 LLM 防守方）：</b>挑戰感中位數從 2.0 升到 3.5；樂趣平均 3.33 對 2.83，不顯著，而且只來自 CharRange 配對 <span class="t">論文 §5.2</span>。每場有效突變從 44.2 降到 35.8，但得分反而從 75.7 升到 81.3 <span class="t">論文 §5.2</span>。</p>
+<div class="eq"><code>每場突變：對 LLM 防守 430 / 12 = 35.8；學生對學生 531 / 12 = 44.25<br>對照：LLM 攻擊方 485 / 11 = 44.1</code>
+<p class="small">35.8 與 44.2 我用表 1、表 7 重算一致 <span class="t c">從表算的</span>。</p></div>
+<div class="o"><div class="en">“the denser LLM suite lifts that score without making the mutants better.”</div><div class="zh">LLM 測試組比較密，會把分數拉高，但不代表突變變好了。</div><div class="small">論文 §5.2，說明突變每撐過一個測試就得一分。</div></div>
+<p>圖 9 列出三個沒被殺的突變：兩個學生突變只在 short 範圍外或陣列超過 32767 位元組時才有作用，LLM 那個只是把 break 換成等效寫法 <span class="t">論文 圖 9</span>。圖 10（樂趣與挑戰的分布）、圖 11（對手技術、機智程度、像人還是像 AI 的評分）是發散堆疊長條圖，文字只給了方向：攻擊方明顯傾向判斷 LLM 防守方是 AI，防守方則分不太出來 <span class="t">論文 §5.2</span>。原因很直接：LLM 防守方中位 24 秒就交出第一個測試，學生要 408 秒 <span class="t">論文 §5.2</span>。</p>
+<p>最後的問卷：22 份回答中 9 人正面、8 人負面，兩個角色的中位數都是中立的 3 <span class="t">論文 §5.2</span>。所以「學生歡迎 AI 對手」並沒有被支持，比較準確的說法是「意見分歧」 <span class="t g">推論</span>。</p>
+
+<h3>RQ3、表 9 與圖 12、13：部署要調的旋鈕與成本</h3>
+<p><b>節奏：</b>最後五分鐘交的突變有 72.2% 撐到結束，之前交的只有 46.3%。LLM 攻擊方有 15.7% 的突變落在這個「安全區」，學生是 9.7% <span class="t">論文 §5.3</span>。</p>
+<div class="eq"><code>固定節奏、平均分布時，落在最後 5 分鐘的比例 = 5 / 30 = 16.7%</code>
+<p class="small">LLM 的 15.7% 幾乎就是均勻節奏的期望值，所以它不是刻意搶終局，而是「不會停」；反而是學生在最後放慢了 <span class="t g">推論</span>。作者據此建議加入終局減速或截止 <span class="t">論文 §5.3</span>。</p></div>
+<p><b>目標多樣性：</b>LLM 攻擊方每場平均只改 3.2 個方法、76.0% 的突變集中在一個方法；學生改 10.8 個方法、最大方法只佔 26.1% <span class="t">論文 §5.3</span>。兩個類別各只有 11 與 13 個方法 <span class="t">論文 表 1</span>，學生幾乎每個方法都碰過 <span class="t g">推論</span>。LLM 有 62.7% 的突變改了多行，學生只有 6.1%；圖 13 的例子把一個 XOR 藏在 14 行看似改動、其實是恆等式的程式碼裡 <span class="t">論文 §5.3、圖 13</span>。</p>
+<table><thead><tr><th>角色</th><th>指標</th><th class="num">數值</th></tr></thead><tbody>
+<tr><th>防守方</th><td>每場平均輸入／輸出 token</td><td class="num">105k ／ 8k</td></tr>
+<tr><th>防守方</th><td>編譯錯誤修正／原程式失敗修正／規則修正</td><td class="num">145 ／ 33 ／ 57</td></tr>
+<tr><th>攻擊方</th><td>每場平均輸入／輸出 token</td><td class="num">80k ／ 28k</td></tr>
+<tr><th>攻擊方</th><td>編譯錯誤修正／規則修正（其中重複突變）</td><td class="num">2 ／ 303（268）</td></tr>
+</tbody></table>
+<p class="small">論文 §5.3 表 9。</p>
+<p>攻擊方 303 次規則修正中 268 次是重複突變，佔 88.4% <span class="t c">從表算的</span>。它近乎完美的編譯率，其實是因為大部分白工在更早的「重複」規則就被擋掉，和一出生就死的比例高是同一個問題：一直重複 <span class="t">論文 §5.3</span>。</p>
+<div class="eq"><code>由 105k·p<sub>入</sub> + 8k·p<sub>出</sub> = $0.30、80k·p<sub>入</sub> + 28k·p<sub>出</sub> = $0.54 解出<br>p<sub>入</sub> ≈ $1.77／百萬 token，p<sub>出</sub> ≈ $14.2／百萬 token<br>整個研究 ≈ 12 場防守 × 0.30 + 11 場攻擊 × 0.54 = $9.54 &lt; $10</code>
+<p class="small">論文寫依 2026 年 7 月 gpt-5.2 價格，防守每場約 0.30、攻擊每場約 0.54 美元，整個研究不到 10 美元 <span class="t">論文 §5.3</span>；單價與 9.54 是我反推的 <span class="t c">從表算的</span>。攻擊方每場較貴，因為輸出 token 多三倍以上。</p></div>
+<p>修正通常值得：攻擊方 203 次需要修正的對話中 190 次最後成功，防守方 117 次中 107 次，初始測試組 22 次中 19 次 <span class="t">論文 §5.3</span>。圖 12 是同一個 enlarge(1)→enlarge(2) 突變的兩邊：LLM 被挑戰時用三行測試殺掉自己的版本，學生寫的對決測試有三個編譯錯誤，最後認輸 <span class="t">論文 圖 12</span>。</p>
+<div class="o"><div class="en">“Pace and claim policy are set by the strategy, not the model”</div><div class="zh">節奏和等價挑戰政策是由策略決定的，不是由模型決定的。</div><div class="small">論文 §5.3</div></div>
+</div></section>
+
+<section class="band zone" id="gap"><div class="in">
+<h2>對不上的地方</h2>
+<div class="two">
+<div class="card"><h3>1. arXiv 編號與提交日期不一致</h3><p>編號 2612 照 arXiv 慣例代表 2026 年 12 月，但摘要頁與 HTML 版都寫 v1 提交於 2026-10-14 <span class="t">arXiv 摘要頁</span>。論文內文提到 2026 年 7 月的價格與 6 月 27 日查閱的參考資料，和 10 月提交相容 <span class="t">論文 §5.3、參考文獻</span>。本頁照摘要頁記為 10 月 14 日，但兩者為何不一致，我無法確認 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>2. 修正失敗的對話：26 個還是 23 個</h3><p>依 §5.3，需要修正但沒成功的對話是 (203−190)+(117−107)+(22−19)=26 個 <span class="t c">從表算的</span>；但同一段說「只有 14 個用完次數，8 個被遊戲結束截斷，1 個沒有回覆」，合計 23 個 <span class="t">論文 §5.3</span>。差 3 個沒有交代 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>3. 配對的防守方是 10 位還是 11 位</h3><p>表 1 有 11 場 LLM 攻擊方對局（7 場 ByteVector、4 場 CharRange），RQ1 閃避率用 n=11，RQ2 的無效提交也是 n=11；但樂趣與挑戰用 n=10，§4.1 也寫「10 位配對的防守方中 7 位在 ByteVector」<span class="t">論文 §4.1、表 1、表 3</span>。少掉的那位最可能是缺一份問卷，但論文沒說 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>4. 「每場 15.4 個測試」的分母</h3><p>用 §5.2 的無效率 52.6% 與 40.3% 和表 6 的 638 次提交反推，學生防守方對 LLM 約有 154 個有效測試、對同學約 187 個 <span class="t c">從表算的</span>。187/12≈15.6 吻合，但 154/11≈14.0，要除以 10 才是論文寫的 15.4 <span class="t g">推論</span>。這可能和第 3 點的 10 位有關，但我無法確認 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>5. 等價對決失去的比例 9.8% 對 10.0%</h3><p>表 8 中學生對 LLM 的認輸 22 加輸掉 21 是 43 個，43/430=10.0%；圖 7 與 §5.1 寫 9.8%，相當於 42 個 <span class="t c">從表算的</span>。差一個突變，可能是某個「遊戲結束時仍未決」的對決歸類不同 <span class="t q">還不確定</span>。</p></div>
+<div class="card"><h3>6. 摘要說 LLM 攻擊方「大致相當」</h3><p>摘要寫 “LLM attackers largely matched student attackers” <span class="t">論文摘要</span>。但正文顯示：閃避率的優勢來自較難的類別、一出生就死的比例是學生三倍、76% 突變擠在一個方法 <span class="t">論文 §5.1、§5.3</span>。「被殺比例相當」是真的，「整體相當」會讓讀者高估 <span class="t g">推論</span>。另外表 3 寫殺光所需測試數 Δ=−6.5，正文寫「中位少 6.0 個」，前者是 Hodges-Lehmann 估計、後者是中位差，不是錯，但正文沒說明 <span class="t">論文 §5.1、表 3</span>。</p></div>
+<div class="card"><h3>7. 勝率列為指標，但只報了一半</h3><p>表 2 把勝率列為 RQ1 指標，正文只說攻擊方贏 28/35 場、LLM 防守方贏 2/12 場 <span class="t">論文 §5.1</span>。由此推得學生防守方在其餘 23 場贏了 5 場（21.7%），比 LLM 防守方的 16.7% 還高 <span class="t c">從表算的</span>。LLM 攻擊方的勝率沒有報告。這更說明「分數」和「教學價值」都不能用勝負衡量，作者的論點反而更強 <span class="t g">推論</span>。</p></div>
+<div class="card"><h3>8. 挑戰感上升，可能是預期效應</h3><p>學生知道研究裡會有 LLM 對手 <span class="t">論文 §4.1</span>，攻擊方又明顯認得出 LLM 防守方 <span class="t">論文 §5.2</span>。作者把「可能推斷出對手身分」列為內部效度威脅 <span class="t">論文 §4.3</span>，但沒有比較「認為是 AI」和「認為是人」的學生評分是否不同，這個資料其實已經有了 <span class="t g">推論</span>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="r3"><div class="in">
+<div class="kicker">第三輪</div>
+<h2>自己重做：論證鏈與你的版本</h2>
+<div class="round"><span><b>時間</b> 2–3 小時</span><span><b>只讀</b> §4.3 效度威脅、§5.3、§7</span><span><b>做法</b> 把論證拆成鏈，找最弱的一環，設計自己的重做</span></div>
+<h3>論證鏈：每一環靠什麼撐</h3>
+<ol class="chain">
+<li><b>LLM 玩家可以接進遊戲，走和學生一樣的驗證與計分。</b> 撐點：§3 的實作與開源程式碼 <span class="t">論文 §3、§7</span>。強度：高，但有一個讓步（忽略 LLM 突變的註解）<span class="t">論文 §3.4</span>。</li>
+<li><b>LLM 防守方比學生強。</b> 撐點：表 3、表 4，兩個類別方向一致，p 值可重算 <span class="t c">從表算的</span>。強度：高，是全篇最穩的發現。</li>
+<li><b>LLM 攻擊方和學生相當。</b> 撐點：表 7 的沒被殺比例 5.4% 對 7.0%、表 8 的 34/41 <span class="t">論文 §5.1</span>。強度：中偏弱，合併計算、閃避率受類別主導、一出生就死與集中度明顯較差。</li>
+<li><b>學生攻擊方面對 LLM 覺得更有挑戰，玩法變得更挑。</b> 撐點：挑戰感 p<sub>Holm</sub>=.039、每場突變減少、沒被殺比例上升 <span class="t">論文 §5.2</span>。強度：中，約 8 人改變評分，有預期效應，沒被殺也可能是等價。</li>
+<li><b>教室部署可行，成本低。</b> 撐點：表 9 與 9.54 美元的反推 <span class="t c">從表算的</span>。強度：成本這部分高，但只適用 gpt-5.2 與這兩種策略 <span class="t">論文 §4.3</span>。</li>
+<li><b>調整節奏、多樣性、修正上限、挑戰政策就能變成好的教學對手。</b> 撐點：無，只有建議 <span class="t q">還不確定</span>。</li>
+<li><b>這樣的練習會轉成學習。</b> 撐點：無，作者明說未測 <span class="t">論文 §4.3、§7</span>。這是最弱的一環，也是學習科學最能接手的地方。</li>
+</ol>
+
+<h3>你的版本：把「對手」當成可調的回饋來源</h3>
+<p>從學習科學的角度看，這篇的 LLM 防守方其實是一個非常密集的即時回饋源：學生每交一個突變，半數在 2.7 分鐘內就被殺。它也碰到 AI 回饋研究常見的問題：回饋太快、太多時，學生可能放棄而不是學習（等價對決的 22 次認輸）。如果你做的是 AI 回饋、自主學習或學習分析，可以把「對手強度與節奏」當成自變項，把「學生是否從回饋中改進」當成依變項 <span class="t g">推論</span>。</p>
+<div class="week">
+<div class="card"><b>第 1 週</b><p>用開源的 Code Defenders 架兩種 LLM 防守策略：原版（10 測試門檻就挑戰）與教學版（挑戰前先用現有測試池評估、每 5 分鐘最多一次、最後 5 分鐘停止挑戰）。兩個類別都先由兩位助教試玩，估計難度。</p></div>
+<div class="card"><b>第 2 週</b><p>設計前後測：除了 JUnit 小考，加入「判斷一個突變是否等價並寫出區分測試」的題目，直接量對決要練的能力。對手身分改成事先告知或全部隱藏兩種條件之一，處理預期效應。</p></div>
+<div class="card"><b>第 3 週</b><p>受試者間設計：學生隨機分到原版或教學版，各打兩場同類別的對局，避免本篇類別與對手綁在一起的問題。記錄每次對決的時間戳，讓對決結果也能進存活分析。</p></div>
+<div class="card"><b>第 4 週</b><p>分析：後測差異、對決勝率、認輸比例；再用對局紀錄做學習分析，看「被挑戰後多久交出有效對決測試」是否預測後測，連結到回饋素養中的「理解與使用回饋」。</p></div>
+</div>
+<p>重算用的程式（只用表 3、表 6、表 9 的數字，不需要原始資料，純 Python）：</p>
+<div class="cp"><button type="button" id="copy">複製程式</button></div>
+<pre id="code"># 只用論文報告的 n、r 與表格數字，不需要原始資料（純 Python）
+def wilcoxon_exact_p(n, w_minus):
+    # n 對、沒有並列時，W- &lt;= w_minus 的雙尾精確 p
+    counts = [1] + [0] * (n * (n + 1) // 2)
+    for k in range(1, n + 1):
+        for s in range(len(counts) - 1, k - 1, -1):
+            counts[s] += counts[s - k]
+    return min(1.0, 2 * sum(counts[:w_minus + 1]) / 2 ** n)
+
+def w_minus_from_r(n, r):
+    # rank-biserial r = (W+ - W-) / 總等級和
+    total = n * (n + 1) / 2
+    return round(total * (1 - abs(r)) / 2)
+
+rq1 = {"覆蓋率": (12, 0.97), "突變分數": (12, 0.92),
+       "閃避率": (11, 0.64), "殺光所需測試數": (11, -1.00)}
+raw = {k: wilcoxon_exact_p(n, w_minus_from_r(n, r)) for k, (n, r) in rq1.items()}
+# Holm：由小到大乘 (m - i)，再取累積最大值
+m, run, holm = len(raw), 0.0, {}
+for i, (k, p) in enumerate(sorted(raw.items(), key=lambda x: x[1])):
+    run = max(run, min(1.0, (m - i) * p))
+    holm[k] = round(run, 3)
+print(holm)   # 覆蓋率 .004、殺光 .004、突變分數 .005、閃避率 .067
+
+# RQ2：攻擊方挑戰感 p_Holm = .039，是五個檢定中最小的，Holm 乘 5
+for k in range(6, 13):
+    print(k, "對非零差異全為正 -&gt;", round(5 * 2 / 2 ** k, 4))   # k = 8 時 0.039
+
+# 表 6：有效比例
+for who, (sub, valid) in {"學生測試": (638, 341), "LLM 測試": (673, 495),
+                          "學生突變": (1054, 961), "LLM 突變": (487, 485)}.items():
+    print(who, f"{valid / sub:.1%}")
+
+# 表 9：用兩種對局的 token 量反推每百萬 token 單價，再算整個研究的花費
+a, b, c, d = 105, 8, 80, 28          # 千 token：防守輸入、輸出；攻擊輸入、輸出
+det = a * d - b * c
+p_in = (0.30 * d - b * 0.54) / det * 1000
+p_out = (a * 0.54 - 0.30 * c) / det * 1000
+print(f"輸入約 ${p_in:.2f}/M、輸出約 ${p_out:.2f}/M")
+print("12 場防守 + 11 場攻擊 =", round(12 * 0.30 + 11 * 0.54, 2))   # 9.54</pre>
+<p class="small">我實際執行過這段程式，輸出與論文表 3、表 6 的數字一致；單價是由四捨五入後的 token 量與費用反推，只是近似值 <span class="t c">從表算的</span>。</p>
+</div></section>
+
+<section class="band zone" id="quiz"><div class="in">
+<h2>教授會問的 8 題</h2>
+<p class="small">先自己想答案再打開。勾選代表你答得出來。</p>
+<details><summary>1. LLM 防守方的突變分數高很多，為什麼 12 場只贏 2 場？</summary><p>因為 Code Defenders 的計分是突變每撐過一個測試，攻擊方就得一分；只要突變活一下就有分，所以全部 35 場中攻擊方贏了 28 場 <span class="t">論文 §5.1</span>。LLM 防守方測試又多（每場約 41 個），活著的突變反而撐過更多測試、替攻擊方加分，學生分數也因此從 75.7 升到 81.3 <span class="t">論文 §5.2</span>。所以作者不用勝負，而用「替學生創造的練習機會」來評估對手。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>2. 每個配對的兩場都在不同類別，這會造成什麼問題？作者怎麼處理？</summary><p>對手類型和類別完全混在一起，而且 ByteVector 較難、又有 15/19 場對 LLM，合併比較可能把類別效果算給 LLM <span class="t">論文 §4.1</span>。作者在兩個類別各看一次配對差的方向，只要方向不一致就明說，例如閃避率 <span class="t">論文 §4.1、§5.1</span>。缺點是每層只有 3 到 8 對，無法檢定。更好的設計是讓每位學生兩場用同一個類別、或隨機分派類別到條件 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>3. 「學生攻擊方覺得更有挑戰」的證據有多強？</summary><p>p<sub>Holm</sub>=.039，r=1.00，n=12 <span class="t">論文 表 3</span>。但 .039 正好等於 8 對全正差異的精確檢定乘 5，表示大約 4 位學生前後評分一樣 <span class="t c">從表算的</span>。學生知道會有 AI，也多半認出了 LLM 防守方，挑戰感可能部分來自預期 <span class="t g">推論</span>。所以它是有方向一致性的中等證據，不是強證據。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>4. 學生對 LLM 交出的突變「沒被殺」比例比較高，能說他們變得更高明嗎？</summary><p>不能直接說。沒被殺是相對於研究中所有測試，不等於非等價 <span class="t">論文 §4.3</span>；圖 9 就有等價的例子，作者也說抗測試不一定代表巧妙 <span class="t">論文 §5.2</span>。比較合理的說法是學生變得比較挑，因為每場突變變少；要證明變高明，需要人工或工具判定等價，再比較非等價突變的閃避率 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>5. 等價對決為什麼是最大的教學風險？是模型的問題嗎？</summary><p>LLM 防守方對 11.9% 的學生突變提出挑戰，學生只贏 3 次，被挑戰的突變中至少 22 個其實殺得死，學生因此丟了 550 分 <span class="t">論文 §5.2、表 8</span>。但挑戰規則（撐過 10 個測試就隨機挑一個）完全不呼叫 LLM <span class="t">論文 §3.5</span>，所以這是策略設計的問題。學生對決測試一半編譯不過，也顯示他們缺的是這項技能的鷹架，而不只是時間 <span class="t c">從表算的</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>6. LLM 攻擊方的突變 99.6% 有效，為什麼作者說這高估了它？</summary><p>表 6 只記錄通過遊戲規則的提交。LLM 的對話紀錄顯示攻擊方有 303 次被規則退回而修正，其中 268 次是重複突變 <span class="t">論文 §5.3 表 9</span>。它的白工在更早的步驟就被擋下，和一出生就死 15.7% 是同一個問題：一直在同幾個方法重複。學生被規則擋下的嘗試則沒有紀錄，所以兩邊其實無法公平比較 <span class="t">論文 §4.3</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>7. 為什麼用 Wilcoxon 和 Holm？效果量 r=1.00 代表什麼？</summary><p>每組只有 10 到 12 對、資料是比例或 1 到 5 分的評分，不能假設常態，所以用配對的 Wilcoxon 符號等級檢定 <span class="t">論文 §4.2</span>。每個 RQ 有多個檢定，Holm 控制族系錯誤率但降低檢定力 <span class="t">論文 §4.3</span>。rank-biserial r=1.00 表示所有非零差異都同方向，不代表每個人都有差異，也不代表差異很大 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+<details><summary>8. 如果要證明 LLM 對手對學習有幫助，你會怎麼設計？</summary><p>作者自己列出下一步：比較不同模型（包含自架模型）、設計會隨學生調整的策略、量測練習是否轉成學習 <span class="t">論文 §7</span>。我的做法是受試者間隨機分派原版與教學版策略、兩場用同一類別、加入能直接測「寫出區分等價的測試」的前後測，並把對決時間戳記下來做存活分析 <span class="t g">推論</span>。</p><p><label class="small"><input type="checkbox" class="ok"> 我答得出來</label></p></details>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>一分鐘講稿</h2>
+<div class="say">這篇 Koli Calling 2026 的論文來自德國 Passau 大學，要解決一個很實際的問題：變異測試的對戰遊戲 Code Defenders 很受學生歡迎，但沒有對手就不能玩。作者把 GPT-5.2 接進遊戲當攻擊方或防守方，請 24 位大學生各打一場對同學、一場對 LLM。結果 LLM 防守方的覆蓋率和突變分數都比學生高三四十個百分點，學生攻擊方覺得更有挑戰，整個研究的 API 費用不到 10 美元。但有兩個地方要小心：第一，LLM 攻擊方雖然被殺的比例和學生差不多，卻一直重複改同一個方法；第二，也是最大的風險，LLM 防守方的等價挑戰規則太頻繁，學生 51 次只贏 3 次，很多其實殺得死的突變就這樣放棄了。作者說得很清楚，節奏和挑戰政策是策略決定的，不是模型。我的看法是：這是一個很好用、很便宜的練習對手原型，但還沒有證據說它讓學生學得更好，下一步需要有前後測的實驗。</div>
+</div></section>
+
+<section class="band zone" id="full"><div class="in">
+<h2>逐節導讀</h2>
+<p>原文採 arXiv 非專屬授權（arXiv.org perpetual non-exclusive license），這個授權只允許 arXiv 散布，不允許第三方轉載或全文翻譯。因此本頁不放原圖、不做逐段中英對照，改成逐節中文導讀：每節用自己的話講清楚，只引一兩句短引文並附中譯。需要原文請讀「來源」裡的 HTML 或 PDF。</p>
+
+<h3>摘要</h3>
+<p>Code Defenders 讓學生透過互相對戰練習寫測試與突變，但這也讓學生依賴有合適的對手：自學時需要別的玩家，課堂上需要兩隊都保持活躍且勢均力敵。作者把 LLM 接進遊戲當攻擊方與防守方，用 gpt-5.2 驅動，請 24 位大學生各對同學與 LLM 打一場。LLM 防守方覆蓋率與突變分數較高，LLM 攻擊方大致和學生相當；攻擊方對 LLM 防守方覺得更有挑戰、交出更少但更多沒被殺的突變；整個研究 LLM 費用不到 10 美元 <span class="t">論文摘要</span>。</p>
+<div class="o"><div class="en">“Generating tests is a common use case for LLMs, but that does not make them meaningful players.”</div><div class="zh">產生測試是 LLM 常見的用途，但這不代表它們就是有意義的玩家。</div><div class="small">論文摘要</div></div>
+
+<h3>§1 緒論</h3>
+<p>測試很重要卻難教，學生常把它當成寫程式之後的附帶工作。變異測試讓測試的價值變具體，但等價突變、覆蓋與偵錯能力的差別都很抽象。Code Defenders 用遊戲解決動機問題，卻也因為是多人對戰，限制了個人練習與課堂平衡。作者的設計目標不是會贏的 LLM，而是可控制的教學對手，並提出三個研究問題：效果、對學生的影響、部署的控制與成本 <span class="t">論文 §1</span>。</p>
+<div class="o"><div class="en">“The design target is therefore not an LLM that merely wins, but one that can be deployed as a controllable teaching opponent.”</div><div class="zh">因此設計目標不是一個只會贏的 LLM，而是一個可以部署、可以控制的教學對手。</div><div class="small">論文 §1</div></div>
+
+<h3>§2 背景</h3>
+<p>§2.1 說明測試在課程中常被擠壓，自動回饋與測試生成工具都沒有解釋「為什麼這個測試有用」，遊戲化與變異測試則提供互動的目標。§2.2 定義突變、殺死、突變分數與等價問題。§2.3 介紹 Code Defenders 的兩種角色、計分與等價對決，並指出過去研究都假設有真人對手 <span class="t">論文 §2</span>。</p>
+<div class="o"><div class="en">“This matters in education because students need to learn that not every surviving mutant points to a missing test.”</div><div class="zh">這在教育上很重要，因為學生需要學到：不是每個存活的突變都代表少了一個測試。</div><div class="small">論文 §2.2</div></div>
+
+<h3>§3 Code Defenders 的 LLM 玩家</h3>
+<p>LLM 玩家讀取遊戲狀態、選動作、提交測試或突變，走和學生相同的驗證與計分。§3.1 是執行面：教師選模型與策略、動作最短間隔預設 30 秒、支援 OpenAI 與 Ollama、可看對話紀錄。§3.2 是策略：防守先鋪整組測試再逐一反應；攻擊先挑方法再只改那個方法；等價挑戰在突變撐過 10 個測試時觸發。§3.3 是提示設計（圖 4），§3.4 是最多三次的修正與忽略註解的例外，§3.5 是等價對決的攻擊方回應 <span class="t">論文 §3</span>。</p>
+<div class="o"><div class="en">“The model is not given direct access to the underlying game records, opponent identities, or the full history of previous conversations.”</div><div class="zh">模型無法直接取得遊戲底層紀錄、對手身分，或先前對話的完整歷史。</div><div class="small">論文 §3.3</div></div>
+
+<h3>§4 研究設計</h3>
+<p>§4.1：2026 年 2 月，24 位必修軟體測試課的學生自願參加、有課程加分但不影響成績；每人固定一個角色，打兩場 30 分鐘一對一，對同學與對 LLM 順序對抗平衡；兩個類別 ByteVector 與 CharRange，每人各打一個；對手身分隱藏但學生知道會有 LLM；一場排除，剩 35 場。模型為 gpt-5.2-2025-12-11，溫度 1、推理強度 none。§4.2：kill map、14 個指標、雙尾 Wilcoxon 加 Holm 校正、類別分層。§4.3：內部、外部、建構、結論效度的威脅 <span class="t">論文 §4</span>。</p>
+<div class="o"><div class="en">“They also concern gameplay, practice opportunities, and perceived experience over two 30-minute games, not whether students learned more.”</div><div class="zh">這些結果也只關於兩場 30 分鐘對局中的遊戲行為、練習機會與感受，而不是學生有沒有學到更多。</div><div class="small">論文 §4.3</div></div>
+
+<h3>§5.1 RQ1：當對手的效果</h3>
+<p>勝負不適合當標準，因為攻擊方贏了 35 場中的 28 場。LLM 防守方覆蓋率與突變分數顯著較高，十分鐘內覆蓋到頂；它的測試殺傷率較高、新殺較少，測試在原程式就失敗的比例遠低於學生。LLM 防守方把弱突變擋在門口、追殺很快，但只贏 2/12 場。LLM 攻擊方的沒被殺比例接近學生，閃避率優勢來自較難的類別，突變較窄、一出生就死的多；被挑戰時 34/41 能證明可殺 <span class="t">論文 §5.1</span>。</p>
+<div class="o"><div class="en">“The LLM’s weakness was repetition”</div><div class="zh">LLM 的弱點是重複。</div><div class="small">論文 §5.1，說明 LLM 攻擊方。</div></div>
+
+<h3>§5.2 RQ2：對學生的影響</h3>
+<p>學生防守方面對 LLM 攻擊方時，樂趣、挑戰、玩法、感知都差不多。學生攻擊方面對 LLM 防守方時，挑戰感顯著上升，突變變少但得分略升，沒被殺比例較高，而且能認出對手是 AI。最大的教學風險在等價對決：學生 51 次只贏 3 次、丟 550 分。最後問卷 22 份中 9 正 8 負 <span class="t">論文 §5.2</span>。</p>
+<div class="o"><div class="en">“but was not a transparent substitute for a peer.”</div><div class="zh">但它並不是一個讓人察覺不出來的同儕替身。</div><div class="small">論文 §5.2，描述 LLM 防守方。</div></div>
+
+<h3>§5.3 RQ3：教室部署</h3>
+<p>行為控制：最後五分鐘交的突變更容易撐到結束，需要終局減速；LLM 攻擊方集中在 3.2 個方法、常用多行改寫偽裝一個真改動，需要可調的目標選擇；等價挑戰要先評估或控制頻率。技術可靠度：防守方主要卡在編譯，攻擊方主要卡在重複突變規則。成本：每場防守約 0.30 美元、攻擊約 0.54 美元，全研究不到 10 美元，給一百位學生各一場不到 100 美元 <span class="t">論文 §5.3</span>。</p>
+<div class="o"><div class="en">“Its near-perfect compile rate therefore overstates how smoothly it played”</div><div class="zh">因此它近乎完美的編譯成功率，高估了它實際玩得有多順。</div><div class="small">論文 §5.3，描述 LLM 攻擊方。</div></div>
+
+<h3>§6 相關研究</h3>
+<p>原始 Code Defenders 需要兩個真人；單人模式只用快照；123 位學生、197 場隊伍賽的整學期研究發現投入高但難以平衡。Mezzaro 等人 2024 在同平台用 GPT-3.5 當助教，學生常要完整答案、相信錯的程式碼。LLM 生成測試與突變的研究多半只看產出本身；CDBench 讓模型互打做基準。本篇則是 LLM 與學生在一般對局中互動 <span class="t">論文 §6</span>。</p>
+<div class="o"><div class="en">“casts the LLM as an opponent rather than a supportive chatbot.”</div><div class="zh">把 LLM 定位成對手，而不是提供協助的聊天機器人。</div><div class="small">論文 §6</div></div>
+
+<h3>§7 結論</h3>
+<p>LLM 防守方測試組較強但很少贏，LLM 攻擊方被殺比例與學生相當但較窄；攻擊方對 LLM 覺得更有挑戰、樂趣沒有顯著差異；學生在等價對決中常放棄其實殺得死的突變。作者認為這些差異正是教學對手的設計空間，建議公開地把 LLM 當教學對手呈現。LLM 玩家已併入 Code Defenders 的開源程式碼 <span class="t">論文 §7</span>。</p>
+<div class="o"><div class="en">“Future work should compare models, including self-hosted ones, design strategies that adapt to the student, and measure whether the practice turns into learning.”</div><div class="zh">未來研究應該比較不同模型（包括自架模型）、設計能隨學生調整的策略，並量測這些練習是否轉成學習。</div><div class="small">論文 §7</div></div>
+</div></section>
+
+<section class="band" id="src"><div class="in">
+<h2>來源</h2>
+<p>Prott, A., Fraser, G., &amp; Herbold, S. (2026). <i>AI Defenders: Large Language Model Opponents for Practising Mutation Testing in Code Defenders</i>. arXiv:2612.25184v1 [cs.CY]. 已被 Koli Calling 2026 接受。授權：arXiv.org perpetual non-exclusive license。</p>
+<p><a href="https://arxiv.org/abs/2612.25184">arXiv 摘要頁</a> · <a href="https://arxiv.org/html/2612.25184v1">HTML 全文</a> · <a href="https://arxiv.org/pdf/2612.25184v1">PDF</a></p>
+<p class="small">本頁的重算、推論與重做計畫為精讀者所作，不代表原作者觀點。出處以章節、表號與圖號標示，因 HTML 版沒有頁碼。研究經費來自 DFG 計畫 FR 2955/3-3 <span class="t">論文致謝</span>。</p>
+</div></section>
